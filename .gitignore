@@ -40,3 +40,8 @@ sysinfo.txt
 
 # Gradle / Android temporary files
 .gradle/
+
+
+.utmp/
+.vscode/
+*.sln
