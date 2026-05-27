@@ -1,0 +1,451 @@
+using UnityEngine;
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine.UI;
+
+public class GameManager : MonoBehaviour
+{
+    [Header("UI Global")]
+    public TextMeshProUGUI textoOroComponente; 
+    public TextMeshProUGUI textoNivelProgreso; // NUEVO: Para poner en pantalla "Nivel 1 (Punk 3/10)" o "¡JEFE!"
+    public TextMeshProUGUI textoVidaEnemigo;   // NUEVO: Para la barra de vida del punk actual
+    public TextMeshProUGUI textoTemporizador;  // NUEVO: Solo se activa en los Jefes (30s)
+    public Slider sliderVidaEnemigo;
+    public UnityEngine.UI.Image imagenEnemigo; // El componente que acabamos de crear en el Paso 1
+   private List<Sprite> spritesPunksNormales = new List<Sprite>();
+    
+    [Header("Configuración del Prefab")]
+    public GameObject heroePrefab;       
+    public Transform contenedorHeroes;   
+
+    // Variables de economía y daño
+    private double oroActual = 0;
+    private double dañoPorClick = 1; // El daño de tus dedos (mejorado por el Héroe 0)
+    private double dañoPorSegundoTotal = 0;
+
+    // Lógica del sistema de oleadas / Punk Slayer
+    [Header("Sistema Punk Slayer")]
+    public int nivelActual = 1;
+    public int punksDerrotados = 0;
+    public const int PUNKS_PARA_JEFE = 10;
+
+    private double enemigoVidaMaxima;
+    private double enemigoVidaActual;
+    private float tiempoJefeRestante = 30f;
+    private bool esNivelDeJefe = false;
+
+    [HideInInspector]
+    public List<UIHeroe> listaUIHeroes = new List<UIHeroe>();
+    public List<Heroe> listaHeroes;
+
+    [Header("Sistema de Texto Flotante")]
+    public GameObject prefabTextoDaño;       // Aquí arrastraremos el Prefab que acabamos de hacer
+    public Transform contenedorTextoDaño;   // El Canvas o el panel donde nacerán los textos
+
+    private Vector3 posicionOriginalBicho;
+    private bool posicionGuardada = false;
+
+    private void Start()
+{
+    listaUIHeroes.Clear();
+
+    // FUERZA DE BLOQUEO INICIAL:
+    if (listaHeroes.Count > 0)
+    {
+        listaHeroes[0].desbloqueado = true; // El primer héroe siempre disponible
+        
+        // Forzamos que los demás empiecen bloqueados hasta que el anterior suba de nivel
+        for (int i = 1; i < listaHeroes.Count; i++)
+        {
+            listaHeroes[i].desbloqueado = false;
+        }
+    }
+
+    // Creación física de los prefabs
+    for (int i = 0; i < listaHeroes.Count; i++)
+    {
+        GameObject nuevaFilaGO = Instantiate(heroePrefab, contenedorHeroes);
+        nuevaFilaGO.name = $"FilaHeroe_{i}";
+
+        UIHeroe scriptUI = nuevaFilaGO.GetComponentInChildren<UIHeroe>();
+        if (scriptUI != null)
+        {
+            scriptUI.Inicializar(i, this);
+            listaUIHeroes.Add(scriptUI);
+        }
+    }
+    
+    GenerarEnemigo();
+    CalcularDañoBanda();
+    ActualizarInterfaz();
+}
+
+    private void Update()
+    {
+        // 1. DAÑO PROGRESIVO CONTINUO (Fluido fotograma a fotograma)
+        // Multiplicar por Time.deltaTime hace que si tu banda hace 60 de DPS, 
+        // se aplique exactamente 1 de daño en cada frame si vas a 60 FPS. ¡Súper suave!
+        if (dañoPorSegundoTotal > 0 && enemigoVidaActual > 0)
+        {
+            AtacarEnemigo(dañoPorSegundoTotal * Time.deltaTime);
+        }
+
+        // 2. Control del reloj del Jefe (Solo si el NIVEL ACTUAL es múltiplo de 10)
+        if (esNivelDeJefe)
+        {
+            tiempoJefeRestante -= Time.deltaTime;
+            if (tiempoJefeRestante <= 0)
+            {
+                FalloJefe();
+            }
+            ActualizarTextoTemporizador();
+        }
+    }
+
+    // ANTES: RegistrarClick (Daba oro). AHORA: Golpea al Punk con tu daño por click
+    public void RegistrarClick()
+    {
+        // Detiene el tembleque anterior por si el jugador clica a velocidad sobrehumana
+        StopCoroutine("CorrutinaTembleque"); 
+    
+    // Inicia el efecto de sacudida
+        StartCoroutine("CorrutinaTembleque");
+        
+        AtacarEnemigo(dañoPorClick);
+
+        CrearTextoDaño(dañoPorClick, false);
+    }
+
+    private void AtacarEnemigo(double daño)
+    {
+        if (enemigoVidaActual <= 0) return;
+
+        enemigoVidaActual -= daño;
+        if (enemigoVidaActual <= 0)
+        {
+            enemigoVidaActual = 0;
+            EnemigoMuere();
+        }
+        ActualizarInterfaz();
+    }
+
+    private void EnemigoMuere()
+    {
+        // 1. Recompensa de oro basada en la vida del bicho
+        double oroGanado = System.Math.Max(1, System.Math.Floor(enemigoVidaMaxima / 5));
+        oroActual += oroGanado;
+
+        // 2. CONTROL DE AVANCE DE NIVELES (Sistema Clicker Heroes)
+        if (esNivelDeJefe)
+        {
+            // ¡Derrotaste al Boss del nivel 10, 20, 30...!
+            nivelActual++;
+            punksDerrotados = 0;
+            esNivelDeJefe = false; 
+            Debug.Log($"¡JEFE DERROTADO! Avanzando al nivel {nivelActual} (Zona normal)");
+        }
+        else
+        {
+            punksDerrotados++;
+            
+            // Si ya has matado los 10 punks de este nivel normal, PASAS AL SIGUIENTE NIVEL
+            if (punksDerrotados >= PUNKS_PARA_JEFE)
+            {
+                nivelActual++;      // Pasas al siguiente nivel (ej: del 1 al 2)
+                punksDerrotados = 0; // Reseteas el contador para el nuevo nivel
+                
+                // ¿El nuevo nivel al que acabamos de entrar es un jefe? (Nivel 10, 20, 30...)
+                if (nivelActual % 10 == 0)
+                {
+                    esNivelDeJefe = true;
+                    tiempoJefeRestante = 30f; // Activamos el reloj de 30s para el Boss
+                    Debug.Log($"¡ALERTA! Has entrado al Nivel {nivelActual}. ¡ZONA DE JEFE!");
+                }
+                else
+                {
+                    esNivelDeJefe = false;
+                    Debug.Log($"Nivel completado. Entrando al Nivel {nivelActual} (0/10 punks)");
+                }
+            }
+        }
+
+        GenerarEnemigo();
+        ActualizarInterfaz();
+    }
+
+   private void FalloJefe()
+    {
+        // Si se acaba el tiempo del jefe, te devuelve al nivel anterior (ej: del 10 al 9) 
+        // para que farmees los 10 punks de ahí y consigas oro para mejorar a Manolo.
+        esNivelDeJefe = false;
+        nivelActual--; 
+        punksDerrotados = 0;
+        
+        Debug.Log($"¡El Jefe te ha pateado! Volviendo al nivel {nivelActual} a farmear.");
+        GenerarEnemigo();
+        ActualizarInterfaz();
+    }
+
+    private void GenerarEnemigo()
+{
+    ComprobarTipoDePiso(nivelActual);
+    double vidaBaseCalculada = 10 * System.Math.Pow(1.35, nivelActual);
+
+    if (esNivelDeJefe)
+    {
+        enemigoVidaMaxima = System.Math.Floor(vidaBaseCalculada * 10);
+    }
+    else
+    {
+        enemigoVidaMaxima = System.Math.Floor(vidaBaseCalculada);
+    }
+
+    enemigoVidaActual = enemigoVidaMaxima;
+
+    // <- MODIFICACIÓN AQUÍ: Ajustamos los topes del Slider automáticamente
+    if (sliderVidaEnemigo != null)
+    {
+        sliderVidaEnemigo.maxValue = (float)enemigoVidaMaxima;
+        sliderVidaEnemigo.value = (float)enemigoVidaActual;
+    }
+    if (imagenEnemigo != null && spritesPunksNormales != null && spritesPunksNormales.Count > 0)
+        {
+            // Elegimos un punk aleatorio de la lista para que no sea monótono
+            int indiceAleatorio = Random.Range(0, spritesPunksNormales.Count);
+            imagenEnemigo.sprite = spritesPunksNormales[indiceAleatorio];
+        }
+}
+
+    public void RecalcularTodo() 
+    {
+        CalcularDañoBanda();
+        ActualizarInterfaz();
+    }
+
+    private void CalcularDañoBanda()
+    {
+        // El Héroe ID 0 es tu Punk Slayer de Clics (Netrunner)
+        if (listaHeroes.Count > 0 && listaHeroes[0].nivel > 0)
+        {
+            dañoPorClick = 1 + listaHeroes[0].ObtenerDañoActual();
+        }
+        else
+        {
+            dañoPorClick = 1;
+        }
+
+        // El resto de héroes aportan daño por segundo pasivo
+        double dañoPasivoSuma = 0;
+        for (int i = 1; i < listaHeroes.Count; i++)
+        {
+            dañoPasivoSuma += listaHeroes[i].ObtenerDañoActual();
+        }
+        dañoPorSegundoTotal = dañoPasivoSuma;
+    }
+
+    public void ComprarHeroe(int indiceHeroe)
+    {
+        Heroe heroeAComprar = listaHeroes[indiceHeroe];
+        double coste = heroeAComprar.ObtenerPrecioActual();
+
+        if (oroActual >= coste)
+        {
+            oroActual -= coste;
+            heroeAComprar.nivel++;
+            
+            listaUIHeroes[indiceHeroe].ActualizarTexto();
+            ComprobarDesbloqueos(); 
+            RecalcularTodo();
+        }
+    }
+
+    public void ComprarMejora(int indiceHeroe, int indiceMejora)
+    {
+        Heroe heroe = listaHeroes[indiceHeroe];
+        if (indiceMejora < heroe.listaMejoras.Count)
+        {
+            Mejora mejora = heroe.listaMejoras[indiceMejora];
+            if (!mejora.comprada && oroActual >= mejora.coste && heroe.nivel >= mejora.nivelNecesario)
+            {
+                oroActual -= mejora.coste;
+                mejora.comprada = true;
+                
+                listaUIHeroes[indiceHeroe].ActualizarUICompleta(); 
+                RecalcularTodo();
+            }
+        }
+    }
+
+    private void ActualizarInterfaz()
+    {
+        // 1. Formateamos el oro actual
+        if (textoOroComponente != null) 
+            textoOroComponente.text = FormatearNumero(oroActual) + " ₵"; // O " Créditos"
+
+        // 2. Formateamos la vida actual y máxima del punk
+        if (textoVidaEnemigo != null)
+        {
+            string vidaActualStr = FormatearNumero(enemigoVidaActual);
+            string vidaMaxStr = FormatearNumero(enemigoVidaMaxima);
+            textoVidaEnemigo.text = $"HP: {vidaActualStr} / {vidaMaxStr}";
+        }
+        if (sliderVidaEnemigo != null)
+        {
+        sliderVidaEnemigo.value = (float)enemigoVidaActual;
+        }
+
+        if (textoNivelProgreso != null)
+        {
+            if (esNivelDeJefe)
+                textoNivelProgreso.text = $"Nivel {nivelActual} - <color=#FF6B6B>¡CIBER-JEFE!</color>";
+            else
+                textoNivelProgreso.text = $"Nivel {nivelActual} ({punksDerrotados}/{PUNKS_PARA_JEFE})";
+        }
+
+        if (!esNivelDeJefe && textoTemporizador != null)
+        {
+            textoTemporizador.text = ""; 
+        }
+    }
+
+    private void ActualizarTextoTemporizador()
+    {
+        if (textoTemporizador != null)
+        {
+            textoTemporizador.text = $"Tiempo: <color=#FF3333>{tiempoJefeRestante:F1}s</color>";
+        }
+    }
+
+    private void ComprobarDesbloqueos()
+    {
+        for (int i = 0; i < listaHeroes.Count - 1; i++)
+        {
+            if (listaHeroes[i].nivel >= 1)
+            {
+                int siguienteHeroe = i + 1;
+                if (listaHeroes[siguienteHeroe].desbloqueado == false)
+                {
+                    listaHeroes[siguienteHeroe].desbloqueado = true;
+                    listaUIHeroes[siguienteHeroe].ActualizarVisibilidad();
+                }
+            }
+        }
+    }
+    // Esta función recibe cualquier número (double) y decide cómo pintarlo
+    public string FormatearNumero(double numero)
+    {
+        // Si el número es menor a 100.000, lo mostramos normal con 1 decimal
+        if (numero < 1000000)
+        {
+            return numero.ToString("F1");
+        }
+        
+        // Si es 100.000 o más, activamos la notación científica.
+        // "E2" convertirá, por ejemplo, 1.250.000 en 1.25E06 (ó 1.25e+06)
+        return numero.ToString("E2");
+    }
+    private System.Collections.IEnumerator CorrutinaTembleque()
+    {
+    if (imagenEnemigo != null)
+    {
+        // Guardamos la posición original en el primer clic para que no se desfase si spameas rápido
+        if (!posicionGuardada)
+        {
+            posicionOriginalBicho = imagenEnemigo.transform.localPosition;
+            posicionGuardada = true;
+        }
+
+        float duracion = 0.1f;   // Lo que dura el meneo (una décima de segundo)
+        float fuerza = 20f;      // Intensidad del tembleque en píxeles
+        float tiempoPasado = 0f;
+
+        while (tiempoPasado < duracion)
+        {
+            // Generamos un desvío aleatorio en X e Y
+            float offsetX = Random.Range(-fuerza, fuerza);
+            float offsetY = Random.Range(-fuerza, fuerza);
+
+            imagenEnemigo.transform.localPosition = new Vector3(
+                posicionOriginalBicho.x + offsetX, 
+                posicionOriginalBicho.y + offsetY, 
+                posicionOriginalBicho.z
+            );
+
+            tiempoPasado += Time.deltaTime;
+            yield return null; // Espera al siguiente frame
+        }
+
+        // Nos aseguramos de dejarlo clavado en su centro original al terminar
+        imagenEnemigo.transform.localPosition = posicionOriginalBicho;
+        }
+    }
+    private void ComprobarTipoDePiso(int pisoActual)
+{
+    // 1. ¿Es un piso de Súper Boss de fin de centuria? (100, 200, 300...)
+    if (pisoActual % 100 == 0)
+    {
+        CambiarFaccionDeEnemigos("SuperBosses/SuperBoss_" + pisoActual);
+        Debug.Log($"¡ALERTA MÁXIMA! Súper Jefe en el piso {pisoActual}");
+    }
+    else
+    {
+        // 2. Calculamos la Zona actual con el truco matemático
+        int zonaActual = ((pisoActual - 1) / 100) + 1;
+
+        // 3. ¿Es un piso de Boss de zona intermedio? (10, 20... 110, 120...)
+        if (pisoActual % 10 == 0)
+        {
+            CambiarFaccionDeEnemigos("Zona_" + zonaActual + "/Bosses");
+            Debug.Log($"Jefe de sector en el piso {pisoActual} (Zona {zonaActual})");
+        }
+        // 4. Si no, es un masilla común y corriente de esa zona
+        else
+        {
+            CambiarFaccionDeEnemigos("Zona_" + zonaActual + "/Normales");
+        }
+    }
+}
+
+    private void CambiarFaccionDeEnemigos(string nombreCarpeta)
+    {
+        // Vaciamos los enemigos de la zona anterior
+        if (spritesPunksNormales != null)
+        {
+            spritesPunksNormales.Clear();
+        }
+
+        // Cargamos los nuevos Sprites desde Assets/Resources/Enemigos/[nombreCarpeta]
+        Sprite[] spritesCargados = Resources.LoadAll<Sprite>("Enemigos/" + nombreCarpeta);
+        
+        // Los metemos en la lista que usa tu función GenerarEnemigo()
+        spritesPunksNormales = new List<Sprite>(spritesCargados);
+    }
+    public void CrearTextoDaño(double cantidadDaño, bool esCritico = false)
+{
+    if (prefabTextoDaño == null || contenedorTextoDaño == null) return;
+
+    // 1. Instanciamos el número dentro del Canvas
+    GameObject nuevoTexto = Instantiate(prefabTextoDaño, contenedorTextoDaño);
+
+    // 🔥 FIJAR ESCALA: Esto evita que Unity lo haga invisible o gigante
+    nuevoTexto.transform.localScale = Vector3.one;
+
+    // 2. Le damos una posición ligeramente aleatoria
+    float offsetX = Random.Range(-80f, 80f);
+    float offsetY = Random.Range(-80f, 80f);
+    nuevoTexto.transform.localPosition = new Vector3(offsetX, offsetY, 0);
+
+    // 3. Formateamos el número
+    string textoFinal = "-" + FormatearNumero(cantidadDaño);
+
+    // 4. Elegimos el color
+    Color colorElegido = esCritico ? Color.yellow : new Color(1f, 0.4f, 0f);
+
+    // 5. Arrancamos el script del texto flotante
+    TextoFlotante scriptTexto = nuevoTexto.GetComponent<TextoFlotante>();
+    if (scriptTexto != null)
+    {
+        scriptTexto.Inicializar(textoFinal, colorElegido);
+    }
+}
+}
