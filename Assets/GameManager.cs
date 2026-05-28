@@ -180,12 +180,26 @@ public class GameManager : MonoBehaviour
 
         // Si estás en un piso ya completado, solo farmeas.
         // No seguimos contando 0/10, 1/10, 2/10...
+       // Si estás en un piso ya completado
         if (EstaFarmeandoPisoCompletado())
         {
-            GenerarEnemigo();
-            ActualizarInterfaz();
-            MarcarGuardadoPendiente();
-            return;
+            if (avanceAutomatico)
+            {
+                Debug.Log($"AUTO ON: volviendo al piso máximo desbloqueado {nivelMaximoDesbloqueado}.");
+
+                CambiarNivelManual(nivelMaximoDesbloqueado, false);
+
+                GuardarPartida();
+                return;
+            }
+            else
+            {
+                // AUTO OFF: te quedas farmeando este piso
+                GenerarEnemigo();
+                ActualizarInterfaz();
+                MarcarGuardadoPendiente();
+                return;
+            }
         }
 
         // Si estás en el piso máximo, sí estás progresando
@@ -400,8 +414,16 @@ public class GameManager : MonoBehaviour
             }
             else if (EstaFarmeandoPisoCompletado())
             {
-                textoNivelProgreso.text =
-                    $"Piso {nivelActual}/{nivelMaximoDesbloqueado} - <color=#FFD700>FARMEANDO</color>";
+                if (avanceAutomatico)
+                {
+                    textoNivelProgreso.text =
+                        $"Piso {nivelActual}/{nivelMaximoDesbloqueado} - <color=#00FFAA>AUTO AVANCE</color>";
+                }
+                else
+                {
+                    textoNivelProgreso.text =
+                        $"Piso {nivelActual}/{nivelMaximoDesbloqueado} - <color=#FFD700>FARMEANDO</color>";
+                }
             }
             else
             {
