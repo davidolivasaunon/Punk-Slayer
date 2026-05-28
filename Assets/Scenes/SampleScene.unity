@@ -2237,7 +2237,7 @@ MonoBehaviour:
   - nombre: Heroe 3
     nivel: 0
     precioBase: 150
-    "da\xF1oBase": 3
+    "da\xF1oBase": 5
     factorCrecimiento: 1.07
     desbloqueado: 0
     fotoDelHeroe: {fileID: 0}
@@ -2273,7 +2273,7 @@ MonoBehaviour:
   - nombre: Heroe 4
     nivel: 0
     precioBase: 800
-    "da\xF1oBase": 12
+    "da\xF1oBase": 20
     factorCrecimiento: 1.07
     desbloqueado: 0
     fotoDelHeroe: {fileID: 0}
@@ -2309,7 +2309,7 @@ MonoBehaviour:
   - nombre: Heroe 5
     nivel: 0
     precioBase: 4000
-    "da\xF1oBase": 50
+    "da\xF1oBase": 75
     factorCrecimiento: 1.07
     desbloqueado: 0
     fotoDelHeroe: {fileID: 0}
@@ -2345,7 +2345,7 @@ MonoBehaviour:
   - nombre: Heroe 6
     nivel: 0
     precioBase: 20000
-    "da\xF1oBase": 200
+    "da\xF1oBase": 300
     factorCrecimiento: 1.07
     desbloqueado: 0
     fotoDelHeroe: {fileID: 0}
@@ -2381,7 +2381,7 @@ MonoBehaviour:
   - nombre: Heroe 7
     nivel: 0
     precioBase: 100000
-    "da\xF1oBase": 850
+    "da\xF1oBase": 1200
     factorCrecimiento: 1.07
     desbloqueado: 0
     fotoDelHeroe: {fileID: 0}
@@ -2417,7 +2417,7 @@ MonoBehaviour:
   - nombre: Heroe 8
     nivel: 0
     precioBase: 500000
-    "da\xF1oBase": 4000
+    "da\xF1oBase": 6000
     factorCrecimiento: 1.07
     desbloqueado: 0
     fotoDelHeroe: {fileID: 0}
@@ -2453,7 +2453,7 @@ MonoBehaviour:
   - nombre: Heroe 9
     nivel: 0
     precioBase: 2500000
-    "da\xF1oBase": 15000
+    "da\xF1oBase": 20000
     factorCrecimiento: 1.07
     desbloqueado: 0
     fotoDelHeroe: {fileID: 0}
@@ -2489,7 +2489,7 @@ MonoBehaviour:
   - nombre: Heroe 10
     nivel: 0
     precioBase: 12000000
-    "da\xF1oBase": 75000
+    "da\xF1oBase": 120000
     factorCrecimiento: 1.07
     desbloqueado: 0
     fotoDelHeroe: {fileID: 0}
@@ -2524,6 +2524,7 @@ MonoBehaviour:
       descripcion: 
   "prefabTextoDa\xF1o": {fileID: 583143578282844318, guid: cf38576479720d44bb261adab096e038, type: 3}
   "contenedorTextoDa\xF1o": {fileID: 1874265737}
+  intervaloAutoguardado: 10
 --- !u!4 &1817002357
 Transform:
   m_ObjectHideFlags: 0

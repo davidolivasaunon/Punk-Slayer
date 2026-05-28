@@ -1,0 +1,36 @@
+using System;
+using System.Collections.Generic;
+
+[Serializable]
+public class SaveData
+{
+    public int saveVersion = 1;
+
+    // Pensado para futuro online/rankings
+    public string playerId;
+
+    // Progreso principal
+    public double oroActual;
+    public int nivelActual;
+    public int punksDerrotados;
+
+    // Estado de jefe
+    public bool esNivelDeJefe;
+    public float tiempoJefeRestante;
+
+    // Fecha del último guardado, útil para ganancias offline más adelante
+    public long ultimaFechaGuardadoUtcTicks;
+
+    // Héroes y mejoras
+    public List<HeroeSaveData> heroes = new List<HeroeSaveData>();
+}
+
+[Serializable]
+public class HeroeSaveData
+{
+    public int idHeroe;
+    public int nivel;
+    public bool desbloqueado;
+
+    public List<bool> mejorasCompradas = new List<bool>();
+}

@@ -1,4 +1,5 @@
 using UnityEngine;
+using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine.UI;
@@ -44,22 +45,19 @@ public class GameManager : MonoBehaviour
 
     private Vector3 posicionOriginalBicho;
     private bool posicionGuardada = false;
+    [Header("Sistema de Guardado")]
+    [SerializeField] private float intervaloAutoguardado = 10f;
 
+    private float tiempoDesdeUltimoGuardado = 0f;
+    private bool guardadoPendiente = false;
+    private string playerId = "";
     private void Start()
 {
     listaUIHeroes.Clear();
 
-    // FUERZA DE BLOQUEO INICIAL:
-    if (listaHeroes.Count > 0)
-    {
-        listaHeroes[0].desbloqueado = true; // El primer héroe siempre disponible
-        
-        // Forzamos que los demás empiecen bloqueados hasta que el anterior suba de nivel
-        for (int i = 1; i < listaHeroes.Count; i++)
-        {
-            listaHeroes[i].desbloqueado = false;
-        }
-    }
+    PrepararEstadoInicialHeroes();
+
+    CargarPartidaSiExiste();
 
     // Creación física de los prefabs
     for (int i = 0; i < listaHeroes.Count; i++)
@@ -74,10 +72,16 @@ public class GameManager : MonoBehaviour
             listaUIHeroes.Add(scriptUI);
         }
     }
-    
+
+    ComprobarDesbloqueos();
+
     GenerarEnemigo();
     CalcularDañoBanda();
+
+    ActualizarTodasLasFilasHeroes();
     ActualizarInterfaz();
+
+    Debug.Log("Ruta de guardado: " + SaveManager.ObtenerRutaGuardado());
 }
 
     private void Update()
@@ -100,6 +104,7 @@ public class GameManager : MonoBehaviour
             }
             ActualizarTextoTemporizador();
         }
+        GestionarAutoguardado();
     }
 
     // ANTES: RegistrarClick (Daba oro). AHORA: Golpea al Punk con tu daño por click
@@ -171,6 +176,7 @@ public class GameManager : MonoBehaviour
 
         GenerarEnemigo();
         ActualizarInterfaz();
+        MarcarGuardadoPendiente();
     }
 
    private void FalloJefe()
@@ -184,6 +190,7 @@ public class GameManager : MonoBehaviour
         Debug.Log($"¡El Jefe te ha pateado! Volviendo al nivel {nivelActual} a farmear.");
         GenerarEnemigo();
         ActualizarInterfaz();
+        MarcarGuardadoPendiente();
     }
 
     private void GenerarEnemigo()
@@ -211,7 +218,7 @@ public class GameManager : MonoBehaviour
     if (imagenEnemigo != null && spritesPunksNormales != null && spritesPunksNormales.Count > 0)
         {
             // Elegimos un punk aleatorio de la lista para que no sea monótono
-            int indiceAleatorio = Random.Range(0, spritesPunksNormales.Count);
+            int indiceAleatorio = UnityEngine.Random.Range(0, spritesPunksNormales.Count);
             imagenEnemigo.sprite = spritesPunksNormales[indiceAleatorio];
         }
 }
@@ -256,6 +263,7 @@ public class GameManager : MonoBehaviour
             listaUIHeroes[indiceHeroe].ActualizarTexto();
             ComprobarDesbloqueos(); 
             RecalcularTodo();
+            GuardarPartida();
         }
     }
 
@@ -272,6 +280,7 @@ public class GameManager : MonoBehaviour
                 
                 listaUIHeroes[indiceHeroe].ActualizarUICompleta(); 
                 RecalcularTodo();
+                GuardarPartida();
             }
         }
     }
@@ -362,8 +371,8 @@ public class GameManager : MonoBehaviour
         while (tiempoPasado < duracion)
         {
             // Generamos un desvío aleatorio en X e Y
-            float offsetX = Random.Range(-fuerza, fuerza);
-            float offsetY = Random.Range(-fuerza, fuerza);
+            float offsetX = UnityEngine.Random.Range(-fuerza, fuerza);
+            float offsetY = UnityEngine.Random.Range(-fuerza, fuerza);
 
             imagenEnemigo.transform.localPosition = new Vector3(
                 posicionOriginalBicho.x + offsetX, 
@@ -421,31 +430,195 @@ public class GameManager : MonoBehaviour
         spritesPunksNormales = new List<Sprite>(spritesCargados);
     }
     public void CrearTextoDaño(double cantidadDaño, bool esCritico = false)
-{
-    if (prefabTextoDaño == null || contenedorTextoDaño == null) return;
-
-    // 1. Instanciamos el número dentro del Canvas
-    GameObject nuevoTexto = Instantiate(prefabTextoDaño, contenedorTextoDaño);
-
-    // 🔥 FIJAR ESCALA: Esto evita que Unity lo haga invisible o gigante
-    nuevoTexto.transform.localScale = Vector3.one;
-
-    // 2. Le damos una posición ligeramente aleatoria
-    float offsetX = Random.Range(-80f, 80f);
-    float offsetY = Random.Range(-80f, 80f);
-    nuevoTexto.transform.localPosition = new Vector3(offsetX, offsetY, 0);
-
-    // 3. Formateamos el número
-    string textoFinal = "-" + FormatearNumero(cantidadDaño);
-
-    // 4. Elegimos el color
-    Color colorElegido = esCritico ? Color.yellow : new Color(1f, 0.4f, 0f);
-
-    // 5. Arrancamos el script del texto flotante
-    TextoFlotante scriptTexto = nuevoTexto.GetComponent<TextoFlotante>();
-    if (scriptTexto != null)
     {
-        scriptTexto.Inicializar(textoFinal, colorElegido);
+        if (prefabTextoDaño == null || contenedorTextoDaño == null) return;
+
+        // 1. Instanciamos el número dentro del Canvas
+        GameObject nuevoTexto = Instantiate(prefabTextoDaño, contenedorTextoDaño);
+
+        // 🔥 FIJAR ESCALA: Esto evita que Unity lo haga invisible o gigante
+        nuevoTexto.transform.localScale = Vector3.one;
+
+        // 2. Le damos una posición ligeramente aleatoria
+        float offsetX = UnityEngine.Random.Range(-80f, 80f);
+        float offsetY = UnityEngine.Random.Range(-80f, 80f);
+        nuevoTexto.transform.localPosition = new Vector3(offsetX, offsetY, 0);
+
+        // 3. Formateamos el número
+        string textoFinal = "-" + FormatearNumero(cantidadDaño);
+
+        // 4. Elegimos el color
+        Color colorElegido = esCritico ? Color.yellow : new Color(1f, 0.4f, 0f);
+
+        // 5. Arrancamos el script del texto flotante
+        TextoFlotante scriptTexto = nuevoTexto.GetComponent<TextoFlotante>();
+        if (scriptTexto != null)
+        {
+            scriptTexto.Inicializar(textoFinal, colorElegido);
+        }
     }
-}
+    private void PrepararEstadoInicialHeroes()
+    {
+        if (listaHeroes == null || listaHeroes.Count == 0) return;
+
+        listaHeroes[0].desbloqueado = true;
+
+        for (int i = 1; i < listaHeroes.Count; i++)
+        {
+            listaHeroes[i].desbloqueado = false;
+        }
+    }
+
+    private void CargarPartidaSiExiste()
+    {
+        SaveData data = SaveManager.Cargar();
+
+        if (data == null)
+        {
+            playerId = Guid.NewGuid().ToString();
+            Debug.Log("Nueva partida. PlayerId generado: " + playerId);
+            return;
+        }
+
+        playerId = string.IsNullOrEmpty(data.playerId)
+            ? Guid.NewGuid().ToString()
+            : data.playerId;
+
+        oroActual = data.oroActual;
+        nivelActual = Mathf.Max(1, data.nivelActual);
+        punksDerrotados = Mathf.Clamp(data.punksDerrotados, 0, PUNKS_PARA_JEFE - 1);
+
+        // En tu juego, todo nivel múltiplo de 10 es jefe.
+        esNivelDeJefe = nivelActual % 10 == 0;
+
+        if (esNivelDeJefe)
+        {
+            tiempoJefeRestante = data.tiempoJefeRestante > 0 ? data.tiempoJefeRestante : 30f;
+        }
+        else
+        {
+            tiempoJefeRestante = 30f;
+        }
+
+        if (data.heroes != null)
+        {
+            foreach (HeroeSaveData heroeGuardado in data.heroes)
+            {
+                if (heroeGuardado.idHeroe < 0 || heroeGuardado.idHeroe >= listaHeroes.Count)
+                    continue;
+
+                Heroe heroe = listaHeroes[heroeGuardado.idHeroe];
+
+                heroe.nivel = Mathf.Max(0, heroeGuardado.nivel);
+                heroe.desbloqueado = heroeGuardado.desbloqueado;
+
+                if (heroeGuardado.mejorasCompradas != null)
+                {
+                    for (int i = 0; i < heroeGuardado.mejorasCompradas.Count; i++)
+                    {
+                        if (i < heroe.listaMejoras.Count)
+                        {
+                            heroe.listaMejoras[i].comprada = heroeGuardado.mejorasCompradas[i];
+                        }
+                    }
+                }
+            }
+        }
+
+        Debug.Log("Partida aplicada correctamente.");
+    }
+
+    public void GuardarPartida()
+    {
+        if (listaHeroes == null) return;
+
+        if (string.IsNullOrEmpty(playerId))
+        {
+            playerId = Guid.NewGuid().ToString();
+        }
+
+        SaveData data = new SaveData();
+
+        data.playerId = playerId;
+        data.oroActual = oroActual;
+        data.nivelActual = nivelActual;
+        data.punksDerrotados = punksDerrotados;
+        data.esNivelDeJefe = esNivelDeJefe;
+        data.tiempoJefeRestante = tiempoJefeRestante;
+        data.ultimaFechaGuardadoUtcTicks = DateTime.UtcNow.Ticks;
+
+        data.heroes.Clear();
+
+        for (int i = 0; i < listaHeroes.Count; i++)
+        {
+            Heroe heroe = listaHeroes[i];
+
+            HeroeSaveData heroeData = new HeroeSaveData();
+            heroeData.idHeroe = i;
+            heroeData.nivel = heroe.nivel;
+            heroeData.desbloqueado = heroe.desbloqueado;
+
+            heroeData.mejorasCompradas.Clear();
+
+            for (int j = 0; j < heroe.listaMejoras.Count; j++)
+            {
+                heroeData.mejorasCompradas.Add(heroe.listaMejoras[j].comprada);
+            }
+
+            data.heroes.Add(heroeData);
+        }
+
+        SaveManager.Guardar(data);
+
+        guardadoPendiente = false;
+        tiempoDesdeUltimoGuardado = 0f;
+    }
+
+    private void MarcarGuardadoPendiente()
+    {
+        guardadoPendiente = true;
+    }
+
+    private void GestionarAutoguardado()
+    {
+        if (!guardadoPendiente) return;
+
+        tiempoDesdeUltimoGuardado += Time.deltaTime;
+
+        if (tiempoDesdeUltimoGuardado >= intervaloAutoguardado)
+        {
+            GuardarPartida();
+        }
+    }
+
+    private void ActualizarTodasLasFilasHeroes()
+    {
+        for (int i = 0; i < listaUIHeroes.Count; i++)
+        {
+            if (listaUIHeroes[i] != null)
+            {
+                listaUIHeroes[i].ActualizarUICompleta();
+                listaUIHeroes[i].ActualizarVisibilidad();
+            }
+        }
+    }
+
+    private void OnApplicationPause(bool pausado)
+    {
+        if (pausado)
+        {
+            GuardarPartida();
+        }
+    }
+
+    private void OnApplicationQuit()
+    {
+        GuardarPartida();
+    }
+
+    [ContextMenu("Borrar partida guardada")]
+    public void BorrarPartidaGuardadaDebug()
+    {
+        SaveManager.BorrarGuardado();
+    }
 }
