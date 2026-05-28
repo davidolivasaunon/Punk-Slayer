@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine.UI;
+using Random = UnityEngine.Random;
 
 public class GameManager : MonoBehaviour
 {
@@ -356,15 +357,94 @@ public class GameManager : MonoBehaviour
     // Esta función recibe cualquier número (double) y decide cómo pintarlo
     public string FormatearNumero(double numero)
     {
-        // Si el número es menor a 100.000, lo mostramos normal con 1 decimal
-        if (numero < 1000000)
+        if (double.IsNaN(numero))
+            return "0";
+
+        if (double.IsInfinity(numero))
+            return "∞";
+
+        bool esNegativo = numero < 0;
+        double valor = Math.Abs(numero);
+
+        // Números muy pequeños
+        if (valor < 1)
         {
-            return numero.ToString("F1");
+            if (valor == 0)
+                return "0";
+
+            return (esNegativo ? "-" : "") + valor.ToString("0.##");
         }
-        
-        // Si es 100.000 o más, activamos la notación científica.
-        // "E2" convertirá, por ejemplo, 1.250.000 en 1.25E06 (ó 1.25e+06)
-        return numero.ToString("E2");
+
+        // Números pequeños: sin sufijo
+        if (valor < 1000)
+        {
+            string formatoPequeño;
+
+            if (valor < 10)
+                formatoPequeño = "0.##";
+            else if (valor < 100)
+                formatoPequeño = "0.#";
+            else
+                formatoPequeño = "0";
+
+            return (esNegativo ? "-" : "") + valor.ToString(formatoPequeño);
+        }
+
+        /*
+        * Sufijos:
+        * K  = miles
+        * M  = millones
+        * B  = billones estilo anglosajón
+        * T  = trillones estilo anglosajón
+        * Qa = quadrillion
+        * Qi = quintillion
+        * Sx = sextillion
+        * Sp = septillion
+        * Oc = octillion
+        * No = nonillion
+        * Dc = decillion
+        *
+        * A partir de 1e36 pasamos a notación científica.
+        */
+        if (valor >= 1e36)
+        {
+            return (esNegativo ? "-" : "") + valor.ToString("0.##E+0");
+        }
+
+        string[] sufijos =
+        {
+            "",   // 10^0
+            "K",  // 10^3
+            "M",  // 10^6
+            "B",  // 10^9
+            "T",  // 10^12
+            "Qa", // 10^15
+            "Qi", // 10^18
+            "Sx", // 10^21
+            "Sp", // 10^24
+            "Oc", // 10^27
+            "No", // 10^30
+            "Dc"  // 10^33
+        };
+
+        int indiceSufijo = 0;
+
+        while (valor >= 1000 && indiceSufijo < sufijos.Length - 1)
+        {
+            valor /= 1000;
+            indiceSufijo++;
+        }
+
+        string formato;
+
+        if (valor < 10)
+            formato = "0.##";
+        else if (valor < 100)
+            formato = "0.#";
+        else
+            formato = "0";
+
+        return (esNegativo ? "-" : "") + valor.ToString(formato) + sufijos[indiceSufijo];
     }
     private System.Collections.IEnumerator CorrutinaTembleque()
     {
