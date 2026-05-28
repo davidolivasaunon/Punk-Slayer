@@ -13,6 +13,8 @@ public class SaveData
     public double oroActual;
     public int nivelActual;
     public int punksDerrotados;
+    public int nivelMaximoDesbloqueado = 1;
+    public bool avanceAutomatico = true;
 
     // Estado de jefe
     public bool esNivelDeJefe;

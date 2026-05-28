@@ -31,6 +31,16 @@ public class GameManager : MonoBehaviour
     public int punksDerrotados = 0;
     public const int PUNKS_PARA_JEFE = 10;
 
+    [Header("Control de Pisos")]
+    public int nivelMaximoDesbloqueado = 1;
+    [SerializeField] private bool avanceAutomatico = true;
+
+    [Header("UI Control de Pisos")]
+    public Button botonPisoAnterior;
+    public Button botonPisoSiguiente;
+    public Button botonAutoAvance;
+    public TextMeshProUGUI textoBotonAutoAvance;
+
     private double enemigoVidaMaxima;
     private double enemigoVidaActual;
     private float tiempoJefeRestante = 30f;
@@ -150,61 +160,114 @@ public class GameManager : MonoBehaviour
 
     private void EnemigoMuere()
     {
-        // 1. Recompensa de oro basada en la vida del bicho
+        // 1. Recompensa de oro basada en la vida del enemigo
         double oroGanado = System.Math.Max(1, System.Math.Floor(enemigoVidaMaxima / 5));
         oroActual += oroGanado;
 
-        // 2. CONTROL DE AVANCE DE NIVELES (Sistema Clicker Heroes)
+        // 2. Si era jefe, desbloqueamos el siguiente nivel y avanzamos siempre
         if (esNivelDeJefe)
         {
-            // ¡Derrotaste al Boss del nivel 10, 20, 30...!
-            nivelActual++;
-            punksDerrotados = 0;
-            esNivelDeJefe = false; 
-            Debug.Log($"¡JEFE DERROTADO! Avanzando al nivel {nivelActual} (Zona normal)");
+            int siguienteNivel = nivelActual + 1;
+
+            DesbloquearNivel(siguienteNivel);
+
+            Debug.Log($"¡JEFE DERROTADO! Piso {siguienteNivel} desbloqueado.");
+
+            CambiarNivelManual(siguienteNivel, false);
+
+            GuardarPartida();
+            return;
         }
-        else
+
+        // 3. Si era enemigo normal, contamos progreso del piso
+        punksDerrotados++;
+
+        if (punksDerrotados >= PUNKS_PARA_JEFE)
         {
-            punksDerrotados++;
-            
-            // Si ya has matado los 10 punks de este nivel normal, PASAS AL SIGUIENTE NIVEL
-            if (punksDerrotados >= PUNKS_PARA_JEFE)
+            punksDerrotados = 0;
+
+            int siguienteNivel = nivelActual + 1;
+
+            // Aunque el auto-avance esté apagado, desbloqueamos el siguiente piso.
+            DesbloquearNivel(siguienteNivel);
+
+            if (avanceAutomatico)
             {
-                nivelActual++;      // Pasas al siguiente nivel (ej: del 1 al 2)
-                punksDerrotados = 0; // Reseteas el contador para el nuevo nivel
-                
-                // ¿El nuevo nivel al que acabamos de entrar es un jefe? (Nivel 10, 20, 30...)
-                if (nivelActual % 10 == 0)
-                {
-                    esNivelDeJefe = true;
-                    tiempoJefeRestante = 30f; // Activamos el reloj de 30s para el Boss
-                    Debug.Log($"¡ALERTA! Has entrado al Nivel {nivelActual}. ¡ZONA DE JEFE!");
-                }
-                else
-                {
-                    esNivelDeJefe = false;
-                    Debug.Log($"Nivel completado. Entrando al Nivel {nivelActual} (0/10 punks)");
-                }
+                Debug.Log($"Piso completado. Avanzando al piso {siguienteNivel}.");
+                CambiarNivelManual(siguienteNivel, false);
+                GuardarPartida();
+                return;
+            }
+            else
+            {
+                Debug.Log($"Piso {nivelActual} completado, pero el auto-avance está desactivado. Te quedas farmeando.");
             }
         }
 
         GenerarEnemigo();
         ActualizarInterfaz();
+
         MarcarGuardadoPendiente();
     }
 
    private void FalloJefe()
     {
-        // Si se acaba el tiempo del jefe, te devuelve al nivel anterior (ej: del 10 al 9) 
-        // para que farmees los 10 punks de ahí y consigas oro para mejorar a Manolo.
-        esNivelDeJefe = false;
-        nivelActual--; 
+        int nivelAnterior = Mathf.Max(1, nivelActual - 1);
+
+        Debug.Log($"¡El jefe te ha pateado! Volviendo al piso {nivelAnterior}.");
+
+        CambiarNivelManual(nivelAnterior, false);
+
+        GuardarPartida();
+    }
+    private void DesbloquearNivel(int nuevoNivel)
+    {
+        if (nuevoNivel > nivelMaximoDesbloqueado)
+        {
+            nivelMaximoDesbloqueado = nuevoNivel;
+            Debug.Log($"Nuevo piso desbloqueado: {nivelMaximoDesbloqueado}");
+        }
+    }
+
+    private void CambiarNivelManual(int nuevoNivel, bool guardar = true)
+    {
+        nivelActual = Mathf.Clamp(nuevoNivel, 1, nivelMaximoDesbloqueado);
+
         punksDerrotados = 0;
-        
-        Debug.Log($"¡El Jefe te ha pateado! Volviendo al nivel {nivelActual} a farmear.");
+        esNivelDeJefe = nivelActual % 10 == 0;
+        tiempoJefeRestante = 30f;
+
         GenerarEnemigo();
         ActualizarInterfaz();
-        MarcarGuardadoPendiente();
+
+        if (guardar)
+        {
+            GuardarPartida();
+        }
+    }
+
+    public void IrPisoAnterior()
+    {
+        if (nivelActual <= 1)
+            return;
+
+        CambiarNivelManual(nivelActual - 1);
+    }
+
+    public void IrPisoSiguiente()
+    {
+        if (nivelActual >= nivelMaximoDesbloqueado)
+            return;
+
+        CambiarNivelManual(nivelActual + 1);
+    }
+
+    public void AlternarAvanceAutomatico()
+    {
+        avanceAutomatico = !avanceAutomatico;
+
+        ActualizarInterfaz();
+        GuardarPartida();
     }
 
     private void GenerarEnemigo()
@@ -320,15 +383,22 @@ public class GameManager : MonoBehaviour
         if (textoNivelProgreso != null)
         {
             if (esNivelDeJefe)
-                textoNivelProgreso.text = $"Nivel {nivelActual} - <color=#FF6B6B>¡CIBER-JEFE!</color>";
+            {
+                textoNivelProgreso.text =
+                    $"Piso {nivelActual}/{nivelMaximoDesbloqueado} - <color=#FF6B6B>¡CIBER-JEFE!</color>";
+            }
             else
-                textoNivelProgreso.text = $"Nivel {nivelActual} ({punksDerrotados}/{PUNKS_PARA_JEFE})";
+            {
+                textoNivelProgreso.text =
+                    $"Piso {nivelActual}/{nivelMaximoDesbloqueado} ({punksDerrotados}/{PUNKS_PARA_JEFE})";
+            }
         }
 
         if (!esNivelDeJefe && textoTemporizador != null)
         {
             textoTemporizador.text = ""; 
         }
+        ActualizarUIControlPisos();
     }
 
     private void ActualizarTextoTemporizador()
@@ -581,6 +651,15 @@ public class GameManager : MonoBehaviour
         nivelActual = Mathf.Max(1, data.nivelActual);
         punksDerrotados = Mathf.Clamp(data.punksDerrotados, 0, PUNKS_PARA_JEFE - 1);
 
+        nivelMaximoDesbloqueado = Mathf.Max(1, data.nivelMaximoDesbloqueado);
+
+        // Seguridad por si una partida antigua no tenía este dato bien guardado.
+        if (nivelMaximoDesbloqueado < nivelActual)
+        {
+            nivelMaximoDesbloqueado = nivelActual;
+        }
+
+        avanceAutomatico = data.avanceAutomatico;
         // En tu juego, todo nivel múltiplo de 10 es jefe.
         esNivelDeJefe = nivelActual % 10 == 0;
 
@@ -703,6 +782,8 @@ public class GameManager : MonoBehaviour
         data.oroActual = oroActual;
         data.nivelActual = nivelActual;
         data.punksDerrotados = punksDerrotados;
+        data.nivelMaximoDesbloqueado = nivelMaximoDesbloqueado;
+        data.avanceAutomatico = avanceAutomatico;
         data.esNivelDeJefe = esNivelDeJefe;
         data.tiempoJefeRestante = tiempoJefeRestante;
         data.ultimaFechaGuardadoUtcTicks = DateTime.UtcNow.Ticks;
@@ -824,5 +905,40 @@ public class GameManager : MonoBehaviour
         SaveManager.Guardar(data);
 
         Debug.Log("Guardado modificado: ahora parece que llevas 1 hora offline. Reinicia Play para probar.");
+    }
+    private void ActualizarUIControlPisos()
+    {
+        if (botonPisoAnterior != null)
+        {
+            botonPisoAnterior.interactable = nivelActual > 1;
+        }
+
+        if (botonPisoSiguiente != null)
+        {
+            botonPisoSiguiente.interactable = nivelActual < nivelMaximoDesbloqueado;
+        }
+
+        if (textoBotonAutoAvance != null)
+        {
+            textoBotonAutoAvance.text = avanceAutomatico ? "AUTO: ON" : "AUTO: OFF";
+        }
+
+        if (botonAutoAvance != null)
+        {
+            ColorBlock colores = botonAutoAvance.colors;
+
+            if (avanceAutomatico)
+            {
+                colores.normalColor = new Color(0.2f, 0.8f, 0.3f);
+                colores.selectedColor = new Color(0.2f, 0.8f, 0.3f);
+            }
+            else
+            {
+                colores.normalColor = new Color(0.8f, 0.25f, 0.25f);
+                colores.selectedColor = new Color(0.8f, 0.25f, 0.25f);
+            }
+
+            botonAutoAvance.colors = colores;
+        }
     }
 }
