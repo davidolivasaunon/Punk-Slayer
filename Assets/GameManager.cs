@@ -21,9 +21,29 @@ public class GameManager : MonoBehaviour
     public Transform contenedorHeroes;   
 
     // Variables de economía y daño
+    // Variables de economía y daño
     private double oroActual = 0;
-    private double dañoPorClick = 1; // El daño de tus dedos (mejorado por el Héroe 0)
-    private double dañoPorSegundoTotal = 0;
+    private double dañoPorClick = 1; // Daño final del clic
+    private double dañoPorSegundoTotal = 0; // DPS automático total: héroes pasivos + autoclick
+
+    // DPS real de héroes pasivos. No incluye autoclick.
+    // Lo usamos para offline y para BonusClickPorcentajeDpsGlobal.
+    private double dpsPasivoHeroes = 0;
+
+    [Header("Mejoras Pasivas")]
+    [SerializeField] private double probabilidadCriticoClickBase = 0.0; // 0.05 = 5%
+    [SerializeField] private double multiplicadorCriticoClickBase = 2.0; // x2
+
+    private double multiplicadorClickGlobal = 1;
+    private double multiplicadorDpsGlobal = 1;
+    private double multiplicadorOroGlobal = 1;
+    private double multiplicadorGananciasOfflineMejoras = 1;
+
+    private double bonusHorasMaximasOffline = 0;
+    private double probabilidadCriticoClickActual = 0;
+    private double multiplicadorCriticoClickActual = 2;
+    private double autoClicksPorSegundo = 0;
+    private double porcentajeDpsGlobalAlClick = 0;
 
     // Lógica del sistema de oleadas / Punk Slayer
     [Header("Sistema Punk Slayer")]
@@ -134,15 +154,36 @@ public class GameManager : MonoBehaviour
     // ANTES: RegistrarClick (Daba oro). AHORA: Golpea al Punk con tu daño por click
     public void RegistrarClick()
     {
+        if (enemigoVidaActual <= 0)
+            return;
+
         // Detiene el tembleque anterior por si el jugador clica a velocidad sobrehumana
         StopCoroutine("CorrutinaTembleque"); 
-    
-    // Inicia el efecto de sacudida
-        StartCoroutine("CorrutinaTembleque");
-        
-        AtacarEnemigo(dañoPorClick);
 
-        CrearTextoDaño(dañoPorClick, false);
+        // Inicia el efecto de sacudida
+        StartCoroutine("CorrutinaTembleque");
+
+        double dañoClickFinal = CalcularDañoClickManual(out bool esCritico);
+
+        AtacarEnemigo(dañoClickFinal);
+
+        CrearTextoDaño(dañoClickFinal, esCritico);
+    }
+    private double CalcularDañoClickManual(out bool esCritico)
+    {
+        esCritico = false;
+
+        double dañoFinal = dañoPorClick;
+
+        float probabilidadCritico = Mathf.Clamp01((float)probabilidadCriticoClickActual);
+
+        if (probabilidadCritico > 0 && UnityEngine.Random.value < probabilidadCritico)
+        {
+            esCritico = true;
+            dañoFinal *= multiplicadorCriticoClickActual;
+        }
+
+        return dañoFinal;
     }
 
     private void AtacarEnemigo(double daño)
@@ -160,7 +201,11 @@ public class GameManager : MonoBehaviour
 
     private void EnemigoMuere()
     {
-        double oroGanado = System.Math.Max(1, System.Math.Floor(enemigoVidaMaxima / 5));
+        double oroGanado = System.Math.Max(
+            1,
+            System.Math.Floor((enemigoVidaMaxima / 5) * multiplicadorOroGlobal)
+        );
+
         oroActual += oroGanado;
 
         // Si era jefe
@@ -180,7 +225,7 @@ public class GameManager : MonoBehaviour
 
         // Si estás en un piso ya completado, solo farmeas.
         // No seguimos contando 0/10, 1/10, 2/10...
-       // Si estás en un piso ya completado
+        // Si estás en un piso ya completado
         if (EstaFarmeandoPisoCompletado())
         {
             if (avanceAutomatico)
@@ -296,60 +341,178 @@ public class GameManager : MonoBehaviour
     }
 
     private void GenerarEnemigo()
-{
-    ComprobarTipoDePiso(nivelActual);
-    double vidaBaseCalculada = 10 * System.Math.Pow(1.35, nivelActual);
-
-    if (esNivelDeJefe)
     {
-        enemigoVidaMaxima = System.Math.Floor(vidaBaseCalculada * 10);
-    }
-    else
-    {
-        enemigoVidaMaxima = System.Math.Floor(vidaBaseCalculada);
-    }
+        ComprobarTipoDePiso(nivelActual);
+        double vidaBaseCalculada = 10 * System.Math.Pow(1.35, nivelActual);
 
-    enemigoVidaActual = enemigoVidaMaxima;
-
-    // <- MODIFICACIÓN AQUÍ: Ajustamos los topes del Slider automáticamente
-    if (sliderVidaEnemigo != null)
-    {
-        sliderVidaEnemigo.maxValue = (float)enemigoVidaMaxima;
-        sliderVidaEnemigo.value = (float)enemigoVidaActual;
-    }
-    if (imagenEnemigo != null && spritesPunksNormales != null && spritesPunksNormales.Count > 0)
+        if (esNivelDeJefe)
         {
-            // Elegimos un punk aleatorio de la lista para que no sea monótono
-            int indiceAleatorio = UnityEngine.Random.Range(0, spritesPunksNormales.Count);
-            imagenEnemigo.sprite = spritesPunksNormales[indiceAleatorio];
+            enemigoVidaMaxima = System.Math.Floor(vidaBaseCalculada * 10);
         }
-}
+        else
+        {
+            enemigoVidaMaxima = System.Math.Floor(vidaBaseCalculada);
+        }
+
+        enemigoVidaActual = enemigoVidaMaxima;
+
+        // <- MODIFICACIÓN AQUÍ: Ajustamos los topes del Slider automáticamente
+        if (sliderVidaEnemigo != null)
+        {
+            sliderVidaEnemigo.maxValue = (float)enemigoVidaMaxima;
+            sliderVidaEnemigo.value = (float)enemigoVidaActual;
+        }
+        if (imagenEnemigo != null && spritesPunksNormales != null && spritesPunksNormales.Count > 0)
+            {
+                // Elegimos un punk aleatorio de la lista para que no sea monótono
+                int indiceAleatorio = UnityEngine.Random.Range(0, spritesPunksNormales.Count);
+                imagenEnemigo.sprite = spritesPunksNormales[indiceAleatorio];
+            }
+    }
 
     public void RecalcularTodo() 
     {
         CalcularDañoBanda();
         ActualizarInterfaz();
     }
+    public double ObtenerDañoPorClickActual()
+    {
+        return dañoPorClick;
+    }
+
+    public double ObtenerDpsPasivoHeroesActual()
+    {
+        return dpsPasivoHeroes;
+    }
+
+    public double ObtenerDpsAutomaticoTotalActual()
+    {
+        return dañoPorSegundoTotal;
+    }
+    private void ReiniciarMultiplicadoresMejoras()
+    {
+        multiplicadorClickGlobal = 1;
+        multiplicadorDpsGlobal = 1;
+        multiplicadorOroGlobal = 1;
+        multiplicadorGananciasOfflineMejoras = 1;
+
+        bonusHorasMaximasOffline = 0;
+
+        probabilidadCriticoClickActual = probabilidadCriticoClickBase;
+        multiplicadorCriticoClickActual = multiplicadorCriticoClickBase;
+
+        autoClicksPorSegundo = 0;
+        porcentajeDpsGlobalAlClick = 0;
+    }
+
+    private void AplicarMejorasGlobalesCompradas()
+    {
+        for (int i = 0; i < listaHeroes.Count; i++)
+        {
+            Heroe heroe = listaHeroes[i];
+
+            for (int j = 0; j < heroe.listaMejoras.Count; j++)
+            {
+                Mejora mejora = heroe.listaMejoras[j];
+
+                if (!mejora.comprada)
+                    continue;
+
+                double valor = mejora.valorEfecto;
+
+                switch (mejora.tipoMejora)
+                {
+                    case TipoMejora.MultiplicadorDañoPropio:
+                        // Este tipo ya lo aplica cada héroe en ObtenerDañoActual().
+                        break;
+
+                    case TipoMejora.MultiplicadorClickGlobal:
+                        multiplicadorClickGlobal *= valor;
+                        break;
+
+                    case TipoMejora.MultiplicadorDpsGlobal:
+                        multiplicadorDpsGlobal *= valor;
+                        break;
+
+                    case TipoMejora.MultiplicadorOroGlobal:
+                        multiplicadorOroGlobal *= valor;
+                        break;
+
+                    case TipoMejora.MultiplicadorGananciasOffline:
+                        multiplicadorGananciasOfflineMejoras *= valor;
+                        break;
+
+                    case TipoMejora.AumentoTiempoMaximoOffline:
+                        // Valor en horas. Ejemplo: 4 = +4 horas.
+                        bonusHorasMaximasOffline += valor;
+                        break;
+
+                    case TipoMejora.BonusProbabilidadCriticoClick:
+                        // Valor decimal. Ejemplo: 0.05 = +5%.
+                        probabilidadCriticoClickActual += valor;
+                        break;
+
+                    case TipoMejora.BonusDañoCriticoClick:
+                        // Valor aditivo. Ejemplo: 0.5 convierte x2 en x2.5.
+                        multiplicadorCriticoClickActual += valor;
+                        break;
+
+                    case TipoMejora.AutoClickPasivo:
+                        // Valor en clics por segundo. Ejemplo: 1 = 1 autoclick/s.
+                        autoClicksPorSegundo += valor;
+                        break;
+
+                    case TipoMejora.BonusClickPorcentajeDpsGlobal:
+                        // Valor decimal. Ejemplo: 0.05 = el clic gana 5% del DPS global.
+                        porcentajeDpsGlobalAlClick += valor;
+                        break;
+                }
+            }
+        }
+
+        probabilidadCriticoClickActual = Mathf.Clamp01((float)probabilidadCriticoClickActual);
+        multiplicadorCriticoClickActual = System.Math.Max(1.0, multiplicadorCriticoClickActual);
+        autoClicksPorSegundo = System.Math.Max(0.0, autoClicksPorSegundo);
+        porcentajeDpsGlobalAlClick = System.Math.Max(0.0, porcentajeDpsGlobalAlClick);
+        bonusHorasMaximasOffline = System.Math.Max(0.0, bonusHorasMaximasOffline);
+    }
 
     private void CalcularDañoBanda()
     {
-        // El Héroe ID 0 es tu Punk Slayer de Clics (Netrunner)
+        ReiniciarMultiplicadoresMejoras();
+        AplicarMejorasGlobalesCompradas();
+
+        // Héroe 0: daño de clic.
+        double dañoHeroeClick = 0;
+
         if (listaHeroes.Count > 0 && listaHeroes[0].nivel > 0)
         {
-            dañoPorClick = 1 + listaHeroes[0].ObtenerDañoActual();
-        }
-        else
-        {
-            dañoPorClick = 1;
+            dañoHeroeClick = listaHeroes[0].ObtenerDañoActual();
         }
 
-        // El resto de héroes aportan daño por segundo pasivo
+        // Héroes 1 en adelante: DPS pasivo real.
         double dañoPasivoSuma = 0;
+
         for (int i = 1; i < listaHeroes.Count; i++)
         {
             dañoPasivoSuma += listaHeroes[i].ObtenerDañoActual();
         }
-        dañoPorSegundoTotal = dañoPasivoSuma;
+
+        dpsPasivoHeroes = dañoPasivoSuma * multiplicadorDpsGlobal;
+
+        // El clic gana una parte del DPS pasivo.
+        // Importante: usamos dpsPasivoHeroes, no dañoPorSegundoTotal, para evitar bucles con autoclick.
+        double bonusClickPorDps = dpsPasivoHeroes * porcentajeDpsGlobalAlClick;
+
+        // Daño final del clic.
+        dañoPorClick = (1 + dañoHeroeClick + bonusClickPorDps) * multiplicadorClickGlobal;
+
+        // Autoclick como DPS continuo.
+        // No genera textos flotantes para no saturar la pantalla.
+        double dpsAutoClick = dañoPorClick * autoClicksPorSegundo;
+
+        // Daño automático total que se aplica en Update().
+        dañoPorSegundoTotal = dpsPasivoHeroes + dpsAutoClick;
     }
 
     public void ComprarHeroe(int indiceHeroe)
@@ -362,9 +525,10 @@ public class GameManager : MonoBehaviour
             oroActual -= coste;
             heroeAComprar.nivel++;
             
-            listaUIHeroes[indiceHeroe].ActualizarTexto();
             ComprobarDesbloqueos(); 
             RecalcularTodo();
+            ActualizarTodasLasFilasHeroes();
+
             GuardarPartida();
         }
     }
@@ -372,21 +536,23 @@ public class GameManager : MonoBehaviour
     public void ComprarMejora(int indiceHeroe, int indiceMejora)
     {
         Heroe heroe = listaHeroes[indiceHeroe];
+
         if (indiceMejora < heroe.listaMejoras.Count)
         {
             Mejora mejora = heroe.listaMejoras[indiceMejora];
+
             if (!mejora.comprada && oroActual >= mejora.coste && heroe.nivel >= mejora.nivelNecesario)
             {
                 oroActual -= mejora.coste;
                 mejora.comprada = true;
                 
-                listaUIHeroes[indiceHeroe].ActualizarUICompleta(); 
                 RecalcularTodo();
+                ActualizarTodasLasFilasHeroes();
+
                 GuardarPartida();
             }
         }
     }
-
     private void ActualizarInterfaz()
     {
         // 1. Formateamos el oro actual
@@ -768,11 +934,13 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        double segundosMaximos = horasMaximasOffline * 3600.0;
+        double horasMaximasCalculables = Math.Max(0.0, horasMaximasOffline + bonusHorasMaximasOffline);
+        double segundosMaximos = horasMaximasCalculables * 3600.0;
         double segundosCalculados = Math.Min(segundosFuera, segundosMaximos);
 
-        // Importante: solo cuenta el DPS pasivo, no el daño por click.
-        double dpsPasivo = dañoPorSegundoTotal;
+        // Importante: solo cuenta el DPS pasivo real de héroes.
+        // No contamos autoclicks para evitar que el offline se dispare demasiado.
+        double dpsPasivo = dpsPasivoHeroes;
 
         if (dpsPasivo <= 0)
         {
@@ -787,7 +955,10 @@ public class GameManager : MonoBehaviour
         * Por eso usamos /5 como conversión aproximada de daño a oro.
         * Luego aplicamos multiplicadorGananciaOffline para que no sea demasiado fuerte.
         */
-        double oroOffline = (dpsPasivo * segundosCalculados / 5.0) * multiplicadorGananciaOffline;
+        double oroOffline =
+            (dpsPasivo * segundosCalculados / 5.0)
+            * multiplicadorGananciaOffline
+            * multiplicadorGananciasOfflineMejoras;
 
         oroOffline = Math.Floor(oroOffline);
 

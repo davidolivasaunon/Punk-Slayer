@@ -104,23 +104,29 @@ public class UIHeroe : MonoBehaviour
         if (textoNivel != null) textoNivel.text = $"Nivel: <color=#58A6FF>{datosHeroe.nivel}</color>";
         
         if (textoGanancias != null)
-    {
-        // <- MODIFICADO: Formatea el daño de DPS o DPC
-        string dmgFormateado = gameManager.FormatearNumero(datosHeroe.ObtenerDañoActual());
-        if (idHeroe == 0)
-            textoGanancias.text = $"DPC: +{dmgFormateado}";
-        else
-            textoGanancias.text = $"DPS: {dmgFormateado}";
-    }
-
-    if (textoCoste != null) 
-        textoCoste.text = $"{gameManager.FormatearNumero(costeSiguiente)} ₵";
-        
-        if (fotoHeroe != null && datosHeroe.fotoDelHeroe != null)
         {
-            fotoHeroe.sprite = datosHeroe.fotoDelHeroe;
+            if (idHeroe == 0)
+            {
+                double aporteClickHeroe = datosHeroe.nivel > 0 ? datosHeroe.ObtenerDañoActual() : 0;
+
+                string dpcFormateado = gameManager.FormatearNumero(aporteClickHeroe);
+                textoGanancias.text = $"DPC: +{dpcFormateado}";
+            }
+            else
+            {
+                string dpsFormateado = gameManager.FormatearNumero(datosHeroe.ObtenerDañoActual());
+                textoGanancias.text = $"DPS: {dpsFormateado}";
+            }
         }
-    }
+
+        if (textoCoste != null) 
+            textoCoste.text = $"{gameManager.FormatearNumero(costeSiguiente)} ₵";
+            
+            if (fotoHeroe != null && datosHeroe.fotoDelHeroe != null)
+            {
+                fotoHeroe.sprite = datosHeroe.fotoDelHeroe;
+            }
+        }
 
     public void ActualizarColoresYHabilidades()
     {

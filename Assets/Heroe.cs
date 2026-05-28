@@ -1,16 +1,36 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+public enum TipoMejora
+{
+    MultiplicadorDañoPropio,
+    MultiplicadorClickGlobal,
+    MultiplicadorDpsGlobal,
+    MultiplicadorOroGlobal,
+    MultiplicadorGananciasOffline,
+    AumentoTiempoMaximoOffline,
+    BonusProbabilidadCriticoClick,
+    BonusDañoCriticoClick,
+    AutoClickPasivo,
+    BonusClickPorcentajeDpsGlobal
+}
+
 [System.Serializable]
 public class Mejora
 {
     public string nombre;
     public double coste;
-    public float multiplicador; // Ej: 2.0f para duplicar el daño
+
+    [Header("Tipo de mejora")]
+    public TipoMejora tipoMejora = TipoMejora.MultiplicadorDañoPropio;
+
+    [Tooltip("Valor principal de la mejora. Ej: 2 = x2, 1.5 = x1.5, 0.05 = 5%, 1 = 1 autoclick/s, 4 = 4 horas offline.")]
+    public double valorEfecto = 1;
+
     public bool comprada = false;
     public int nivelNecesario;
     public Sprite iconoMejora;
-    
+
     [TextArea(2, 4)]
     public string descripcion;
 }
@@ -39,11 +59,13 @@ public class Heroe
     public double ObtenerDañoActual()
     {
         double dañoTotal = dañoBase * nivel;
-        
-        // Multiplicamos por cada mejora de daño comprada
+
         foreach (Mejora m in listaMejoras)
         {
-            if (m.comprada) dañoTotal *= m.multiplicador;
+            if (m.comprada && m.tipoMejora == TipoMejora.MultiplicadorDañoPropio)
+            {
+                dañoTotal *= m.valorEfecto;
+            }
         }
 
         return dañoTotal;
