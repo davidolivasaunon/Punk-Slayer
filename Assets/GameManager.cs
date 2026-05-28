@@ -160,11 +160,10 @@ public class GameManager : MonoBehaviour
 
     private void EnemigoMuere()
     {
-        // 1. Recompensa de oro basada en la vida del enemigo
         double oroGanado = System.Math.Max(1, System.Math.Floor(enemigoVidaMaxima / 5));
         oroActual += oroGanado;
 
-        // 2. Si era jefe, desbloqueamos el siguiente nivel y avanzamos siempre
+        // Si era jefe
         if (esNivelDeJefe)
         {
             int siguienteNivel = nivelActual + 1;
@@ -179,7 +178,17 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        // 3. Si era enemigo normal, contamos progreso del piso
+        // Si estás en un piso ya completado, solo farmeas.
+        // No seguimos contando 0/10, 1/10, 2/10...
+        if (EstaFarmeandoPisoCompletado())
+        {
+            GenerarEnemigo();
+            ActualizarInterfaz();
+            MarcarGuardadoPendiente();
+            return;
+        }
+
+        // Si estás en el piso máximo, sí estás progresando
         punksDerrotados++;
 
         if (punksDerrotados >= PUNKS_PARA_JEFE)
@@ -188,7 +197,6 @@ public class GameManager : MonoBehaviour
 
             int siguienteNivel = nivelActual + 1;
 
-            // Aunque el auto-avance esté apagado, desbloqueamos el siguiente piso.
             DesbloquearNivel(siguienteNivel);
 
             if (avanceAutomatico)
@@ -209,7 +217,6 @@ public class GameManager : MonoBehaviour
 
         MarcarGuardadoPendiente();
     }
-
    private void FalloJefe()
     {
         int nivelAnterior = Mathf.Max(1, nivelActual - 1);
@@ -260,6 +267,10 @@ public class GameManager : MonoBehaviour
             return;
 
         CambiarNivelManual(nivelActual + 1);
+    }
+    private bool EstaFarmeandoPisoCompletado()
+    {
+        return !esNivelDeJefe && nivelActual < nivelMaximoDesbloqueado;
     }
 
     public void AlternarAvanceAutomatico()
@@ -386,6 +397,11 @@ public class GameManager : MonoBehaviour
             {
                 textoNivelProgreso.text =
                     $"Piso {nivelActual}/{nivelMaximoDesbloqueado} - <color=#FF6B6B>¡CIBER-JEFE!</color>";
+            }
+            else if (EstaFarmeandoPisoCompletado())
+            {
+                textoNivelProgreso.text =
+                    $"Piso {nivelActual}/{nivelMaximoDesbloqueado} - <color=#FFD700>FARMEANDO</color>";
             }
             else
             {
