@@ -47,10 +47,22 @@ public class GameManager : MonoBehaviour
     private bool posicionGuardada = false;
     [Header("Sistema de Guardado")]
     [SerializeField] private float intervaloAutoguardado = 10f;
-
     private float tiempoDesdeUltimoGuardado = 0f;
     private bool guardadoPendiente = false;
     private string playerId = "";
+    [Header("Ganancias Offline")]
+    [SerializeField] private bool activarGananciasOffline = true;
+    [SerializeField] private float multiplicadorGananciaOffline = 0.10f;
+    [SerializeField] private float horasMaximasOffline = 8f;
+    [SerializeField] private float segundosMinimosParaOffline = 30f;
+
+    [Header("UI Ganancias Offline")]
+    public GameObject panelGananciasOffline;
+    public TextMeshProUGUI textoGananciasOffline;
+    public RectTransform cajaPopupGananciasOffline;
+
+    private double ultimaGananciaOffline = 0;
+ 
     private void Start()
 {
     listaUIHeroes.Clear();
@@ -58,6 +70,7 @@ public class GameManager : MonoBehaviour
     PrepararEstadoInicialHeroes();
 
     CargarPartidaSiExiste();
+    GuardarPartida();
 
     // Creación física de los prefabs
     for (int i = 0; i < listaHeroes.Count; i++)
@@ -524,9 +537,76 @@ public class GameManager : MonoBehaviour
                 }
             }
         }
+        CalcularDañoBanda();
+        AplicarGananciasOffline(data);
 
         Debug.Log("Partida aplicada correctamente.");
     }
+    private void AplicarGananciasOffline(SaveData data)
+    {
+        if (!activarGananciasOffline)
+            return;
+
+        if (data == null)
+            return;
+
+        if (data.ultimaFechaGuardadoUtcTicks <= 0)
+            return;
+
+        DateTime ultimaFechaGuardado = new DateTime(data.ultimaFechaGuardadoUtcTicks, DateTimeKind.Utc);
+        TimeSpan tiempoFuera = DateTime.UtcNow - ultimaFechaGuardado;
+
+        double segundosFuera = tiempoFuera.TotalSeconds;
+
+        // Si el reloj del móvil/PC está raro o ha pasado muy poco tiempo, no damos nada.
+        if (segundosFuera < segundosMinimosParaOffline)
+        {
+            Debug.Log("Tiempo offline demasiado corto. No se aplican ganancias.");
+            return;
+        }
+
+        if (segundosFuera < 0)
+        {
+            Debug.LogWarning("La fecha del sistema parece anterior al último guardado. No se aplican ganancias offline.");
+            return;
+        }
+
+        double segundosMaximos = horasMaximasOffline * 3600.0;
+        double segundosCalculados = Math.Min(segundosFuera, segundosMaximos);
+
+        // Importante: solo cuenta el DPS pasivo, no el daño por click.
+        double dpsPasivo = dañoPorSegundoTotal;
+
+        if (dpsPasivo <= 0)
+        {
+            Debug.Log("No hay DPS pasivo. No se generan ganancias offline.");
+            return;
+        }
+
+        /*
+        * Tu oro normal viene de:
+        * oroGanado = vidaEnemigo / 5
+        *
+        * Por eso usamos /5 como conversión aproximada de daño a oro.
+        * Luego aplicamos multiplicadorGananciaOffline para que no sea demasiado fuerte.
+        */
+        double oroOffline = (dpsPasivo * segundosCalculados / 5.0) * multiplicadorGananciaOffline;
+
+        oroOffline = Math.Floor(oroOffline);
+
+        if (oroOffline < 1)
+            return;
+
+        oroActual += oroOffline;
+        ultimaGananciaOffline = oroOffline;
+
+        Debug.Log($"Ganancias offline: {FormatearNumero(oroOffline)} ₵");
+        Debug.Log($"Tiempo fuera real: {tiempoFuera.TotalMinutes:F1} minutos");
+        Debug.Log($"Tiempo contado: {segundosCalculados / 60.0:F1} minutos");
+
+        MostrarPanelGananciasOffline(oroOffline, segundosCalculados / 60.0);
+    }
+    
 
     public void GuardarPartida()
     {
@@ -620,5 +700,49 @@ public class GameManager : MonoBehaviour
     public void BorrarPartidaGuardadaDebug()
     {
         SaveManager.BorrarGuardado();
+    }
+    private void MostrarPanelGananciasOffline(double oroGanado, double minutosFuera)
+    {
+        if (panelGananciasOffline == null || textoGananciasOffline == null)
+            return;
+
+        panelGananciasOffline.SetActive(true);
+
+        textoGananciasOffline.text =
+            $"Mientras estabas fuera, tu banda ha conseguido:\n" +
+            $"<color=#00FFFF>{FormatearNumero(oroGanado)}</color> ₵\n\n" +
+            $"Tiempo offline: {minutosFuera:F0} min";
+
+        Canvas.ForceUpdateCanvases();
+
+        if (cajaPopupGananciasOffline != null)
+        {
+            LayoutRebuilder.ForceRebuildLayoutImmediate(cajaPopupGananciasOffline);
+        }
+    }
+
+    public void CerrarPanelGananciasOffline()
+    {
+        if (panelGananciasOffline != null)
+        {
+            panelGananciasOffline.SetActive(false);
+        }
+    }
+        //BORRAR ES UNA PRUEBA PARA SIMULAR EL OFFLINE
+    [ContextMenu("Debug - Simular 1 hora offline")]
+    public void DebugSimularUnaHoraOffline()
+    {
+        SaveData data = SaveManager.Cargar();
+
+        if (data == null)
+        {
+            Debug.LogWarning("No hay guardado para modificar.");
+            return;
+        }
+
+        data.ultimaFechaGuardadoUtcTicks = DateTime.UtcNow.AddHours(-1).Ticks;
+        SaveManager.Guardar(data);
+
+        Debug.Log("Guardado modificado: ahora parece que llevas 1 hora offline. Reinicia Play para probar.");
     }
 }
