@@ -3,7 +3,6 @@ using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine.UI;
-using Random = UnityEngine.Random;
 
 public class GameManager : MonoBehaviour
 {
@@ -14,13 +13,12 @@ public class GameManager : MonoBehaviour
     public TextMeshProUGUI textoTemporizador;  // NUEVO: Solo se activa en los Jefes (30s)
     public Slider sliderVidaEnemigo;
     public UnityEngine.UI.Image imagenEnemigo; // El componente que acabamos de crear en el Paso 1
-   private List<Sprite> spritesPunksNormales = new List<Sprite>();
+    private List<Sprite> spritesPunksNormales = new List<Sprite>();
     
     [Header("Configuración del Prefab")]
     public GameObject heroePrefab;       
-    public Transform contenedorHeroes;   
-
-    // Variables de economía y daño
+    public Transform contenedorHeroes;  
+    
     // Variables de economía y daño
     private double oroActual = 0;
     private double dañoPorClick = 1; // Daño final del clic
@@ -92,7 +90,9 @@ public class GameManager : MonoBehaviour
     public TextMeshProUGUI textoGananciasOffline;
     public RectTransform cajaPopupGananciasOffline;
 
-    private double ultimaGananciaOffline = 0;
+    [Header("Popup de Mejoras de Héroe")]
+    public PopupMejorasHeroe popupMejorasHeroe;
+
  
     private void Start()
 {
@@ -375,6 +375,59 @@ public class GameManager : MonoBehaviour
         CalcularDañoBanda();
         ActualizarInterfaz();
     }
+
+    public bool TieneOroSuficiente(double cantidad)
+    {
+        return oroActual >= cantidad;
+    }
+
+    public bool DebeMostrarMejoraEnUI(int indiceHeroe, int indiceMejora)
+    {
+        if (indiceHeroe < 0 || indiceHeroe >= listaHeroes.Count)
+            return false;
+
+        Heroe heroe = listaHeroes[indiceHeroe];
+
+        if (indiceMejora < 0 || indiceMejora >= heroe.listaMejoras.Count)
+            return false;
+
+        Mejora mejora = heroe.listaMejoras[indiceMejora];
+        int mejorasCompradas = heroe.ObtenerMejorasCompradas();
+
+        return heroe.nivel > 0 && (mejora.comprada || indiceMejora == mejorasCompradas);
+    }
+
+    public bool PuedeComprarMejora(int indiceHeroe, int indiceMejora)
+    {
+        if (indiceHeroe < 0 || indiceHeroe >= listaHeroes.Count)
+            return false;
+
+        Heroe heroe = listaHeroes[indiceHeroe];
+
+        if (indiceMejora < 0 || indiceMejora >= heroe.listaMejoras.Count)
+            return false;
+
+        Mejora mejora = heroe.listaMejoras[indiceMejora];
+
+        if (heroe.nivel <= 0)
+            return false;
+
+        if (mejora.comprada)
+            return false;
+
+        // Mantiene el sistema en cadena:
+        // solo puedes comprar la siguiente mejora pendiente.
+        if (indiceMejora != heroe.ObtenerMejorasCompradas())
+            return false;
+
+        if (heroe.nivel < mejora.nivelNecesario)
+            return false;
+
+        if (oroActual < mejora.coste)
+            return false;
+
+    return true;
+}
     public double ObtenerDañoPorClickActual()
     {
         return dañoPorClick;
@@ -524,8 +577,8 @@ public class GameManager : MonoBehaviour
         {
             oroActual -= coste;
             heroeAComprar.nivel++;
-            
-            ComprobarDesbloqueos(); 
+
+            ComprobarDesbloqueos();
             RecalcularTodo();
             ActualizarTodasLasFilasHeroes();
 
@@ -535,23 +588,19 @@ public class GameManager : MonoBehaviour
 
     public void ComprarMejora(int indiceHeroe, int indiceMejora)
     {
+        if (!PuedeComprarMejora(indiceHeroe, indiceMejora))
+            return;
+
         Heroe heroe = listaHeroes[indiceHeroe];
+        Mejora mejora = heroe.listaMejoras[indiceMejora];
 
-        if (indiceMejora < heroe.listaMejoras.Count)
-        {
-            Mejora mejora = heroe.listaMejoras[indiceMejora];
+        oroActual -= mejora.coste;
+        mejora.comprada = true;
 
-            if (!mejora.comprada && oroActual >= mejora.coste && heroe.nivel >= mejora.nivelNecesario)
-            {
-                oroActual -= mejora.coste;
-                mejora.comprada = true;
-                
-                RecalcularTodo();
-                ActualizarTodasLasFilasHeroes();
+        RecalcularTodo();
+        ActualizarTodasLasFilasHeroes();
 
-                GuardarPartida();
-            }
-        }
+        GuardarPartida();
     }
     private void ActualizarInterfaz()
     {
@@ -966,8 +1015,6 @@ public class GameManager : MonoBehaviour
             return;
 
         oroActual += oroOffline;
-        ultimaGananciaOffline = oroOffline;
-
         Debug.Log($"Ganancias offline: {FormatearNumero(oroOffline)} ₵");
         Debug.Log($"Tiempo fuera real: {tiempoFuera.TotalMinutes:F1} minutos");
         Debug.Log($"Tiempo contado: {segundosCalculados / 60.0:F1} minutos");
@@ -1149,5 +1196,15 @@ public class GameManager : MonoBehaviour
 
             botonAutoAvance.colors = colores;
         }
+    }
+    public void AbrirPopupMejorasHeroe(int indiceHeroe)
+    {
+        if (popupMejorasHeroe == null)
+        {
+            Debug.LogWarning("No hay PopupMejorasHeroe asignado en el GameManager.");
+            return;
+        }
+
+        popupMejorasHeroe.Mostrar(this, indiceHeroe);
     }
 }

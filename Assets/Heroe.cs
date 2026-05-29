@@ -41,7 +41,7 @@ public class Heroe
     public string nombre;
     public int nivel;
     public double precioBase;
-    public double dañoBase;          // ANTES: produccionBase
+    public double dañoBase;
     public double factorCrecimiento;
     public bool desbloqueado = false;
 
@@ -55,7 +55,7 @@ public class Heroe
         return precioBase * System.Math.Pow(factorCrecimiento, nivel);
     }
 
-    // NUEVO: Ahora calcula el daño que este aliado aporta a la banda
+    // Calcula el daño que este héroe aporta antes de multiplicadores globales.
     public double ObtenerDañoActual()
     {
         double dañoTotal = dañoBase * nivel;
