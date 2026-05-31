@@ -21,10 +21,18 @@ public class ActiveSkillManager : MonoBehaviour
     [SerializeField] private float golpeCriticoDuracion = 30f;
     [SerializeField] private float golpeCriticoCooldown = 240f;
 
+    [Header("Hackeo de Sistemas")]
+    [SerializeField] private float hackeoDuracion = 30f;
+    [SerializeField] private float hackeoCooldown = 360f;
+    [SerializeField] private double hackeoMultiplicadorDañoRecibido = 1.5;
+
     private long lluviaCooldownFinalUtcTicks = 0;
 
     private long golpeCriticoCooldownFinalUtcTicks = 0;
     private long golpeCriticoEfectoFinalUtcTicks = 0;
+
+    private long hackeoCooldownFinalUtcTicks = 0;
+    private long hackeoEfectoFinalUtcTicks = 0;
 
     private float temporizadorRefrescoUI = 0f;
 
@@ -85,6 +93,10 @@ public class ActiveSkillManager : MonoBehaviour
             case TipoHabilidadActiva.GolpeCriticoGarantizado:
                 UsarGolpeCriticoGarantizado();
                 break;
+
+            case TipoHabilidadActiva.HackeoDeSistemas:
+                UsarHackeoDeSistemas();
+                break;
         }
     }
 
@@ -134,6 +146,32 @@ public class ActiveSkillManager : MonoBehaviour
     {
         return ObtenerEfectoRestante(TipoHabilidadActiva.GolpeCriticoGarantizado) > 0f;
     }
+    private void UsarHackeoDeSistemas()
+    {
+        if (!PuedeUsarHabilidad(TipoHabilidadActiva.HackeoDeSistemas))
+        {
+            RefrescarUI();
+            return;
+        }
+
+        DateTime ahora = DateTime.UtcNow;
+
+        hackeoEfectoFinalUtcTicks = ahora.AddSeconds(hackeoDuracion).Ticks;
+        hackeoCooldownFinalUtcTicks = ahora.AddSeconds(hackeoCooldown).Ticks;
+
+        RefrescarUI();
+
+        gameManager.GuardarPartida();
+
+        Debug.Log("Hackeo de Sistemas activado.");
+    }
+    public double ObtenerMultiplicadorDañoRecibidoEnemigo()
+    {
+        if (ObtenerEfectoRestante(TipoHabilidadActiva.HackeoDeSistemas) > 0f)
+            return hackeoMultiplicadorDañoRecibido;
+
+        return 1.0;
+    }
 
     public bool EstaDesbloqueada(TipoHabilidadActiva tipo)
     {
@@ -166,6 +204,10 @@ public class ActiveSkillManager : MonoBehaviour
             case TipoHabilidadActiva.GolpeCriticoGarantizado:
                 return !EstaEnCooldown(tipo) &&
                        !EstaEfectoActivo(tipo);
+
+            case TipoHabilidadActiva.HackeoDeSistemas:
+                return !EstaEnCooldown(tipo) &&
+                    !EstaEfectoActivo(tipo);
 
             default:
                 return false;
@@ -219,6 +261,9 @@ public class ActiveSkillManager : MonoBehaviour
             case TipoHabilidadActiva.GolpeCriticoGarantizado:
                 return $"Durante {golpeCriticoDuracion:0} segundos, todos tus clicks son críticos.";
 
+            case TipoHabilidadActiva.HackeoDeSistemas:
+                return $"+{(hackeoMultiplicadorDañoRecibido - 1.0) * 100:0}% daño recibido durante {hackeoDuracion:0}s.";
+
             default:
                 return "Próximamente.";
         }
@@ -240,6 +285,16 @@ public class ActiveSkillManager : MonoBehaviour
                 return "";
 
             case TipoHabilidadActiva.GolpeCriticoGarantizado:
+            {
+                float efectoRestante = ObtenerEfectoRestante(tipo);
+
+                if (efectoRestante > 0f)
+                    return $"Activo: {FormatearTiempo(efectoRestante)}";
+
+                return "";
+            }
+
+            case TipoHabilidadActiva.HackeoDeSistemas:
             {
                 float efectoRestante = ObtenerEfectoRestante(tipo);
 
@@ -295,6 +350,21 @@ public class ActiveSkillManager : MonoBehaviour
                 return "NO LISTA";
             }
 
+            case TipoHabilidadActiva.HackeoDeSistemas:
+            {
+                float efectoRestante = ObtenerEfectoRestante(tipo);
+
+                if (efectoRestante > 0f)
+                    return "ACTIVA";
+
+                float cooldownRestante = ObtenerCooldownRestante(tipo);
+
+                if (cooldownRestante > 0f)
+                    return FormatearTiempo(cooldownRestante);
+
+                return "NO LISTA";
+            }
+
             default:
                 return "--";
         }
@@ -319,6 +389,9 @@ public class ActiveSkillManager : MonoBehaviour
         golpeCriticoCooldownFinalUtcTicks = 0;
         golpeCriticoEfectoFinalUtcTicks = 0;
 
+        hackeoCooldownFinalUtcTicks = 0;
+        hackeoEfectoFinalUtcTicks = 0;
+
         for (int i = 0; i < data.habilidadesActivas.Count; i++)
         {
             ActiveSkillCooldownSaveData habilidadGuardada = data.habilidadesActivas[i];
@@ -335,6 +408,11 @@ public class ActiveSkillManager : MonoBehaviour
                 case TipoHabilidadActiva.GolpeCriticoGarantizado:
                     golpeCriticoCooldownFinalUtcTicks = habilidadGuardada.cooldownFinalUtcTicks;
                     golpeCriticoEfectoFinalUtcTicks = habilidadGuardada.efectoFinalUtcTicks;
+                    break;
+
+                case TipoHabilidadActiva.HackeoDeSistemas:
+                    hackeoCooldownFinalUtcTicks = habilidadGuardada.cooldownFinalUtcTicks;
+                    hackeoEfectoFinalUtcTicks = habilidadGuardada.efectoFinalUtcTicks;
                     break;
             }
         }
@@ -366,6 +444,13 @@ public class ActiveSkillManager : MonoBehaviour
             cooldownFinalUtcTicks = golpeCriticoCooldownFinalUtcTicks,
             efectoFinalUtcTicks = golpeCriticoEfectoFinalUtcTicks
         });
+
+        data.habilidadesActivas.Add(new ActiveSkillCooldownSaveData
+        {
+            tipoHabilidad = TipoHabilidadActiva.HackeoDeSistemas,
+            cooldownFinalUtcTicks = hackeoCooldownFinalUtcTicks,
+            efectoFinalUtcTicks = hackeoEfectoFinalUtcTicks
+        });
     }
 
     private float ObtenerCooldownRestante(TipoHabilidadActiva tipo)
@@ -380,6 +465,10 @@ public class ActiveSkillManager : MonoBehaviour
 
             case TipoHabilidadActiva.GolpeCriticoGarantizado:
                 cooldownFinalTicks = golpeCriticoCooldownFinalUtcTicks;
+                break;
+
+            case TipoHabilidadActiva.HackeoDeSistemas:
+                cooldownFinalTicks = hackeoCooldownFinalUtcTicks;
                 break;
         }
 
@@ -403,6 +492,10 @@ public class ActiveSkillManager : MonoBehaviour
         {
             case TipoHabilidadActiva.GolpeCriticoGarantizado:
                 efectoFinalTicks = golpeCriticoEfectoFinalUtcTicks;
+                break;
+
+            case TipoHabilidadActiva.HackeoDeSistemas:
+                efectoFinalTicks = hackeoEfectoFinalUtcTicks;
                 break;
         }
 
@@ -436,6 +529,18 @@ public class ActiveSkillManager : MonoBehaviour
             ObtenerEfectoRestante(TipoHabilidadActiva.GolpeCriticoGarantizado) <= 0f)
         {
             golpeCriticoEfectoFinalUtcTicks = 0;
+        }
+
+        if (hackeoCooldownFinalUtcTicks > 0 &&
+    ObtenerCooldownRestante(TipoHabilidadActiva.HackeoDeSistemas) <= 0f)
+        {
+            hackeoCooldownFinalUtcTicks = 0;
+        }
+
+        if (hackeoEfectoFinalUtcTicks > 0 &&
+            ObtenerEfectoRestante(TipoHabilidadActiva.HackeoDeSistemas) <= 0f)
+        {
+            hackeoEfectoFinalUtcTicks = 0;
         }
     }
 

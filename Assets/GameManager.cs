@@ -166,9 +166,9 @@ public class GameManager : MonoBehaviour
         // Inicia el efecto de sacudida
         StartCoroutine("CorrutinaTembleque");
 
-        double dañoClickFinal = CalcularDañoClickManual(out bool esCritico);
+        double dañoClickBase = CalcularDañoClickManual(out bool esCritico);
 
-        AtacarEnemigo(dañoClickFinal);
+        double dañoClickFinal = AtacarEnemigo(dañoClickBase);
 
         CrearTextoDaño(dañoClickFinal, esCritico);
     }
@@ -198,17 +198,34 @@ public class GameManager : MonoBehaviour
         return dañoFinal;
     }
 
-    private void AtacarEnemigo(double daño)
+    private double AtacarEnemigo(double daño)
     {
-        if (enemigoVidaActual <= 0) return;
+        if (enemigoVidaActual <= 0)
+            return 0;
 
-        enemigoVidaActual -= daño;
+        if (double.IsNaN(daño) || daño <= 0)
+            return 0;
+
+        BuscarActiveSkillManagerSiHaceFalta();
+
+        double dañoFinal = daño;
+
+        if (activeSkillManager != null)
+        {
+            dañoFinal *= activeSkillManager.ObtenerMultiplicadorDañoRecibidoEnemigo();
+        }
+
+        enemigoVidaActual -= dañoFinal;
+
         if (enemigoVidaActual <= 0)
         {
             enemigoVidaActual = 0;
             EnemigoMuere();
         }
+
         ActualizarInterfaz();
+
+        return dañoFinal;
     }
     public bool HayEnemigoVivo()
     {
@@ -227,13 +244,12 @@ public class GameManager : MonoBehaviour
             return;
 
         double dañoSeguro = double.IsInfinity(daño) ? enemigoVidaActual : daño;
-        double dañoAplicado = System.Math.Min(dañoSeguro, enemigoVidaActual);
 
-        AtacarEnemigo(dañoAplicado);
+        double dañoFinal = AtacarEnemigo(dañoSeguro);
 
         if (mostrarTexto)
         {
-            CrearTextoDaño(dañoAplicado, false);
+            CrearTextoDaño(dañoFinal, false);
         }
     }
 
