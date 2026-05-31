@@ -7398,6 +7398,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1947345416}
+  - component: {fileID: 1947345417}
   m_Layer: 5
   m_Name: PanelInferior
   m_TagString: Untagged
@@ -7427,6 +7428,32 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1947345417
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1947345415}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 53f813c6b6573db4791621668474439f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITabsSimple
+  "pesta\xF1as":
+  - nombre: Heroes
+    boton: {fileID: 1112740605}
+    panel: {fileID: 118671230}
+  - nombre: Habilidadese
+    boton: {fileID: 1846736558}
+    panel: {fileID: 1427997735}
+  - nombre: Proximamente
+    boton: {fileID: 547877684}
+    panel: {fileID: 23431953}
+  "pesta\xF1aInicial": 0
+  cambiarColorBotones: 1
+  colorActiva: {r: 0.35, g: 0.95, b: 0.45, a: 1}
+  colorInactiva: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &2113641626
 GameObject:
   m_ObjectHideFlags: 0
