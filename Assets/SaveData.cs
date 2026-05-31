@@ -25,6 +25,8 @@ public class SaveData
 
     // Héroes y mejoras
     public List<HeroeSaveData> heroes = new List<HeroeSaveData>();
+    // Cooldowns de habilidades activas
+    public List<ActiveSkillCooldownSaveData> habilidadesActivas = new List<ActiveSkillCooldownSaveData>();
 }
 
 [Serializable]
@@ -35,4 +37,10 @@ public class HeroeSaveData
     public bool desbloqueado;
 
     public List<bool> mejorasCompradas = new List<bool>();
+}
+[Serializable]
+public class ActiveSkillCooldownSaveData
+{
+    public TipoHabilidadActiva tipoHabilidad;
+    public long cooldownFinalUtcTicks;
 }

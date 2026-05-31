@@ -93,6 +93,9 @@ public class GameManager : MonoBehaviour
     [Header("Popup de Mejoras de Héroe")]
     public PopupMejorasHeroe popupMejorasHeroe;
 
+    [Header("Habilidades Activas")]
+    [SerializeField] private ActiveSkillManager activeSkillManager;
+
  
     private void Start()
 {
@@ -198,6 +201,66 @@ public class GameManager : MonoBehaviour
         }
         ActualizarInterfaz();
     }
+    public bool HayEnemigoVivo()
+    {
+        return enemigoVidaActual > 0;
+    }
+
+    public void InfligirDañoDesdeHabilidad(double daño, bool mostrarTexto = true)
+    {
+        if (enemigoVidaActual <= 0)
+            return;
+
+        if (double.IsNaN(daño))
+            return;
+
+        if (daño <= 0)
+            return;
+
+        double dañoSeguro = double.IsInfinity(daño) ? enemigoVidaActual : daño;
+        double dañoAplicado = System.Math.Min(dañoSeguro, enemigoVidaActual);
+
+        AtacarEnemigo(dañoAplicado);
+
+        if (mostrarTexto)
+        {
+            CrearTextoDaño(dañoAplicado, false);
+        }
+    }
+
+    public bool HabilidadActivaDesbloqueada(TipoHabilidadActiva habilidad)
+    {
+        if (listaHeroes == null)
+            return false;
+
+        for (int i = 0; i < listaHeroes.Count; i++)
+        {
+            Heroe heroe = listaHeroes[i];
+
+            if (heroe == null || heroe.listaMejoras == null)
+                continue;
+
+            for (int j = 0; j < heroe.listaMejoras.Count; j++)
+            {
+                Mejora mejora = heroe.listaMejoras[j];
+
+                if (mejora == null)
+                    continue;
+
+                if (!mejora.comprada)
+                    continue;
+
+                if (mejora.tipoMejora != TipoMejora.DesbloquearHabilidadActiva)
+                    continue;
+
+                if (mejora.habilidadActivaADesbloquear == habilidad)
+                    return true;
+            }
+        }
+
+        return false;
+    }
+
 
     private void EnemigoMuere()
     {
@@ -518,6 +581,10 @@ public class GameManager : MonoBehaviour
                     case TipoMejora.BonusClickPorcentajeDpsGlobal:
                         // Valor decimal. Ejemplo: 0.05 = el clic gana 5% del DPS global.
                         porcentajeDpsGlobalAlClick += valor;
+                        break;
+                        case TipoMejora.DesbloquearHabilidadActiva:
+                        // No modifica estadísticas directamente.
+                        // El desbloqueo lo consulta ActiveSkillManager mediante HabilidadActivaDesbloqueada().
                         break;
                 }
             }
@@ -952,6 +1019,13 @@ public class GameManager : MonoBehaviour
         CalcularDañoBanda();
         AplicarGananciasOffline(data);
 
+        BuscarActiveSkillManagerSiHaceFalta();
+
+        if (activeSkillManager != null)
+        {
+            activeSkillManager.CargarDesdeSaveData(data);
+        }
+
         Debug.Log("Partida aplicada correctamente.");
     }
     private void AplicarGananciasOffline(SaveData data)
@@ -1063,6 +1137,13 @@ public class GameManager : MonoBehaviour
             }
 
             data.heroes.Add(heroeData);
+        }
+
+        BuscarActiveSkillManagerSiHaceFalta();
+
+        if (activeSkillManager != null)
+        {
+            activeSkillManager.EscribirEnSaveData(data);
         }
 
         SaveManager.Guardar(data);
@@ -1206,5 +1287,10 @@ public class GameManager : MonoBehaviour
         }
 
         popupMejorasHeroe.Mostrar(this, indiceHeroe);
+    }
+    private void BuscarActiveSkillManagerSiHaceFalta()
+    {
+        if (activeSkillManager == null)
+            activeSkillManager = FindAnyObjectByType<ActiveSkillManager>();
     }
 }

@@ -12,7 +12,9 @@ public enum TipoMejora
     BonusProbabilidadCriticoClick,
     BonusDañoCriticoClick,
     AutoClickPasivo,
-    BonusClickPorcentajeDpsGlobal
+    BonusClickPorcentajeDpsGlobal,
+
+    DesbloquearHabilidadActiva
 }
 public enum TipoHeroe
 {
@@ -32,6 +34,8 @@ public class Mejora
 
     [Tooltip("Valor principal de la mejora. Ej: 2 = x2, 1.5 = x1.5, 0.05 = 5%, 1 = 1 autoclick/s, 4 = 4 horas offline.")]
     public double valorEfecto = 1;
+    [Header("Habilidad activa")]
+    public TipoHabilidadActiva habilidadActivaADesbloquear = TipoHabilidadActiva.LluviaDeGolpes;
 
     public bool comprada = false;
     public int nivelNecesario;

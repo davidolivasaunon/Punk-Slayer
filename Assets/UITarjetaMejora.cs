@@ -157,6 +157,9 @@ public class UITarjetaMejora : MonoBehaviour
 
             case TipoMejora.BonusClickPorcentajeDpsGlobal:
                 return $"Efecto: clic gana {mejora.valorEfecto * 100:0.#}% del DPS";
+            
+            case TipoMejora.DesbloquearHabilidadActiva:
+                return $"Efecto: desbloquea {mejora.habilidadActivaADesbloquear}";
 
             default:
                 return $"Efecto: {mejora.valorEfecto}";
