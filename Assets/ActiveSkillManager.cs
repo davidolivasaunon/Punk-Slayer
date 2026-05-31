@@ -26,6 +26,12 @@ public class ActiveSkillManager : MonoBehaviour
     [SerializeField] private float hackeoCooldown = 360f;
     [SerializeField] private double hackeoMultiplicadorDañoRecibido = 1.5;
 
+    [Header("Marca de Recompensa")]
+    [SerializeField] private float marcaDuracion = 30f;
+    [SerializeField] private float marcaCooldown = 240f;
+    [SerializeField] private double marcaMultiplicadorOroNormal = 10.0;
+    [SerializeField] private double marcaMultiplicadorOroBoss = 25.0;
+
     private long lluviaCooldownFinalUtcTicks = 0;
 
     private long golpeCriticoCooldownFinalUtcTicks = 0;
@@ -33,6 +39,9 @@ public class ActiveSkillManager : MonoBehaviour
 
     private long hackeoCooldownFinalUtcTicks = 0;
     private long hackeoEfectoFinalUtcTicks = 0;
+
+    private long marcaCooldownFinalUtcTicks = 0;
+    private long marcaEfectoFinalUtcTicks = 0;
 
     private float temporizadorRefrescoUI = 0f;
 
@@ -96,6 +105,10 @@ public class ActiveSkillManager : MonoBehaviour
 
             case TipoHabilidadActiva.HackeoDeSistemas:
                 UsarHackeoDeSistemas();
+                break;
+            
+            case TipoHabilidadActiva.MarcaDeRecompensa:
+                UsarMarcaDeRecompensa();
                 break;
         }
     }
@@ -173,6 +186,34 @@ public class ActiveSkillManager : MonoBehaviour
         return 1.0;
     }
 
+    private void UsarMarcaDeRecompensa()
+    {
+        if (!PuedeUsarHabilidad(TipoHabilidadActiva.MarcaDeRecompensa))
+        {
+            RefrescarUI();
+            return;
+        }
+
+        DateTime ahora = DateTime.UtcNow;
+
+        marcaEfectoFinalUtcTicks = ahora.AddSeconds(marcaDuracion).Ticks;
+        marcaCooldownFinalUtcTicks = ahora.AddSeconds(marcaCooldown).Ticks;
+
+        RefrescarUI();
+
+        gameManager.GuardarPartida();
+
+        Debug.Log("Marca de Recompensa activada.");
+    }
+
+    public double ObtenerMultiplicadorOroPorMuerte(bool esBoss)
+    {
+        if (ObtenerEfectoRestante(TipoHabilidadActiva.MarcaDeRecompensa) <= 0f)
+            return 1.0;
+
+        return esBoss ? marcaMultiplicadorOroBoss : marcaMultiplicadorOroNormal;
+    }
+
     public bool EstaDesbloqueada(TipoHabilidadActiva tipo)
     {
         if (desbloquearTodasParaProbar)
@@ -206,6 +247,10 @@ public class ActiveSkillManager : MonoBehaviour
                        !EstaEfectoActivo(tipo);
 
             case TipoHabilidadActiva.HackeoDeSistemas:
+                return !EstaEnCooldown(tipo) &&
+                    !EstaEfectoActivo(tipo);
+
+            case TipoHabilidadActiva.MarcaDeRecompensa:
                 return !EstaEnCooldown(tipo) &&
                     !EstaEfectoActivo(tipo);
 
@@ -264,6 +309,9 @@ public class ActiveSkillManager : MonoBehaviour
             case TipoHabilidadActiva.HackeoDeSistemas:
                 return $"+{(hackeoMultiplicadorDañoRecibido - 1.0) * 100:0}% daño recibido durante {hackeoDuracion:0}s.";
 
+            case TipoHabilidadActiva.MarcaDeRecompensa:
+                return $"Durante {marcaDuracion:0}s, enemigos x{marcaMultiplicadorOroNormal:0} oro y bosses x{marcaMultiplicadorOroBoss:0}.";
+            
             default:
                 return "Próximamente.";
         }
@@ -295,6 +343,16 @@ public class ActiveSkillManager : MonoBehaviour
             }
 
             case TipoHabilidadActiva.HackeoDeSistemas:
+            {
+                float efectoRestante = ObtenerEfectoRestante(tipo);
+
+                if (efectoRestante > 0f)
+                    return $"Activo: {FormatearTiempo(efectoRestante)}";
+
+                return "";
+            }
+
+            case TipoHabilidadActiva.MarcaDeRecompensa:
             {
                 float efectoRestante = ObtenerEfectoRestante(tipo);
 
@@ -365,6 +423,21 @@ public class ActiveSkillManager : MonoBehaviour
                 return "NO LISTA";
             }
 
+            case TipoHabilidadActiva.MarcaDeRecompensa:
+            {
+                float efectoRestante = ObtenerEfectoRestante(tipo);
+
+                if (efectoRestante > 0f)
+                    return "ACTIVA";
+
+                float cooldownRestante = ObtenerCooldownRestante(tipo);
+
+                if (cooldownRestante > 0f)
+                    return FormatearTiempo(cooldownRestante);
+
+                return "NO LISTA";
+            }
+
             default:
                 return "--";
         }
@@ -392,6 +465,9 @@ public class ActiveSkillManager : MonoBehaviour
         hackeoCooldownFinalUtcTicks = 0;
         hackeoEfectoFinalUtcTicks = 0;
 
+        marcaCooldownFinalUtcTicks = 0;
+        marcaEfectoFinalUtcTicks = 0;
+
         for (int i = 0; i < data.habilidadesActivas.Count; i++)
         {
             ActiveSkillCooldownSaveData habilidadGuardada = data.habilidadesActivas[i];
@@ -413,6 +489,11 @@ public class ActiveSkillManager : MonoBehaviour
                 case TipoHabilidadActiva.HackeoDeSistemas:
                     hackeoCooldownFinalUtcTicks = habilidadGuardada.cooldownFinalUtcTicks;
                     hackeoEfectoFinalUtcTicks = habilidadGuardada.efectoFinalUtcTicks;
+                    break;
+
+                case TipoHabilidadActiva.MarcaDeRecompensa:
+                    marcaCooldownFinalUtcTicks = habilidadGuardada.cooldownFinalUtcTicks;
+                    marcaEfectoFinalUtcTicks = habilidadGuardada.efectoFinalUtcTicks;
                     break;
             }
         }
@@ -451,6 +532,13 @@ public class ActiveSkillManager : MonoBehaviour
             cooldownFinalUtcTicks = hackeoCooldownFinalUtcTicks,
             efectoFinalUtcTicks = hackeoEfectoFinalUtcTicks
         });
+
+        data.habilidadesActivas.Add(new ActiveSkillCooldownSaveData
+        {
+            tipoHabilidad = TipoHabilidadActiva.MarcaDeRecompensa,
+            cooldownFinalUtcTicks = marcaCooldownFinalUtcTicks,
+            efectoFinalUtcTicks = marcaEfectoFinalUtcTicks
+        });
     }
 
     private float ObtenerCooldownRestante(TipoHabilidadActiva tipo)
@@ -469,6 +557,10 @@ public class ActiveSkillManager : MonoBehaviour
 
             case TipoHabilidadActiva.HackeoDeSistemas:
                 cooldownFinalTicks = hackeoCooldownFinalUtcTicks;
+                break;
+            
+            case TipoHabilidadActiva.MarcaDeRecompensa:
+                cooldownFinalTicks = marcaCooldownFinalUtcTicks;
                 break;
         }
 
@@ -496,6 +588,10 @@ public class ActiveSkillManager : MonoBehaviour
 
             case TipoHabilidadActiva.HackeoDeSistemas:
                 efectoFinalTicks = hackeoEfectoFinalUtcTicks;
+                break;
+
+            case TipoHabilidadActiva.MarcaDeRecompensa:
+                efectoFinalTicks = marcaEfectoFinalUtcTicks;
                 break;
         }
 
@@ -541,6 +637,18 @@ public class ActiveSkillManager : MonoBehaviour
             ObtenerEfectoRestante(TipoHabilidadActiva.HackeoDeSistemas) <= 0f)
         {
             hackeoEfectoFinalUtcTicks = 0;
+        }
+
+        if (marcaCooldownFinalUtcTicks > 0 &&
+            ObtenerCooldownRestante(TipoHabilidadActiva.MarcaDeRecompensa) <= 0f)
+        {
+            marcaCooldownFinalUtcTicks = 0;
+        }
+
+        if (marcaEfectoFinalUtcTicks > 0 &&
+            ObtenerEfectoRestante(TipoHabilidadActiva.MarcaDeRecompensa) <= 0f)
+        {
+            marcaEfectoFinalUtcTicks = 0;
         }
     }
 

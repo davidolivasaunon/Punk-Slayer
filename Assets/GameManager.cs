@@ -294,6 +294,14 @@ public class GameManager : MonoBehaviour
             System.Math.Floor((enemigoVidaMaxima / 5) * multiplicadorOroGlobal)
         );
 
+        BuscarActiveSkillManagerSiHaceFalta();
+
+        if (activeSkillManager != null)
+        {
+            oroGanado *= activeSkillManager.ObtenerMultiplicadorOroPorMuerte(esNivelDeJefe);
+            oroGanado = System.Math.Floor(oroGanado);
+        }
+
         oroActual += oroGanado;
 
         // Si era jefe
