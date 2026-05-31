@@ -32,6 +32,12 @@ public class ActiveSkillManager : MonoBehaviour
     [SerializeField] private double marcaMultiplicadorOroNormal = 10.0;
     [SerializeField] private double marcaMultiplicadorOroBoss = 25.0;
 
+    [Header("Sobrecarga Heroica")]
+    [SerializeField] private float sobrecargaDuracion = 30f;
+    [SerializeField] private float sobrecargaCooldown = 360f;
+    [SerializeField] private int sobrecargaCargasMaximas = 100;
+    [SerializeField] private double sobrecargaBonusPorClick = 0.01;
+
     private long lluviaCooldownFinalUtcTicks = 0;
 
     private long golpeCriticoCooldownFinalUtcTicks = 0;
@@ -42,6 +48,10 @@ public class ActiveSkillManager : MonoBehaviour
 
     private long marcaCooldownFinalUtcTicks = 0;
     private long marcaEfectoFinalUtcTicks = 0;
+
+    private long sobrecargaCooldownFinalUtcTicks = 0;
+    private long sobrecargaEfectoFinalUtcTicks = 0;
+    private int sobrecargaCargasActuales = 0;
 
     private float temporizadorRefrescoUI = 0f;
 
@@ -109,6 +119,10 @@ public class ActiveSkillManager : MonoBehaviour
             
             case TipoHabilidadActiva.MarcaDeRecompensa:
                 UsarMarcaDeRecompensa();
+                break;
+            
+            case TipoHabilidadActiva.SobrecargaHeroica:
+                UsarSobrecargaHeroica();
                 break;
         }
     }
@@ -214,6 +228,50 @@ public class ActiveSkillManager : MonoBehaviour
         return esBoss ? marcaMultiplicadorOroBoss : marcaMultiplicadorOroNormal;
     }
 
+    private void UsarSobrecargaHeroica()
+    {
+        if (!PuedeUsarHabilidad(TipoHabilidadActiva.SobrecargaHeroica))
+        {
+            RefrescarUI();
+            return;
+        }
+
+        DateTime ahora = DateTime.UtcNow;
+
+        sobrecargaEfectoFinalUtcTicks = ahora.AddSeconds(sobrecargaDuracion).Ticks;
+        sobrecargaCooldownFinalUtcTicks = ahora.AddSeconds(sobrecargaCooldown).Ticks;
+        sobrecargaCargasActuales = 0;
+
+        RefrescarUI();
+
+        gameManager.GuardarPartida();
+
+        Debug.Log("Sobrecarga Heroica activada.");
+    }
+
+    public void RegistrarClickParaSobrecarga()
+    {
+        if (ObtenerEfectoRestante(TipoHabilidadActiva.SobrecargaHeroica) <= 0f)
+            return;
+
+        if (sobrecargaCargasActuales >= sobrecargaCargasMaximas)
+            return;
+
+        sobrecargaCargasActuales++;
+
+        RefrescarUI();
+    }
+
+    public double ObtenerMultiplicadorDpsTemporal()
+    {
+        if (ObtenerEfectoRestante(TipoHabilidadActiva.SobrecargaHeroica) <= 0f)
+            return 1.0;
+
+        int cargasSeguras = Mathf.Clamp(sobrecargaCargasActuales, 0, sobrecargaCargasMaximas);
+
+        return 1.0 + (cargasSeguras * sobrecargaBonusPorClick);
+    }
+
     public bool EstaDesbloqueada(TipoHabilidadActiva tipo)
     {
         if (desbloquearTodasParaProbar)
@@ -253,6 +311,11 @@ public class ActiveSkillManager : MonoBehaviour
             case TipoHabilidadActiva.MarcaDeRecompensa:
                 return !EstaEnCooldown(tipo) &&
                     !EstaEfectoActivo(tipo);
+
+            case TipoHabilidadActiva.SobrecargaHeroica:
+                return !EstaEnCooldown(tipo) &&
+                    !EstaEfectoActivo(tipo) &&
+                    gameManager.ObtenerDpsAutomaticoTotalBase() > 0;
 
             default:
                 return false;
@@ -311,6 +374,9 @@ public class ActiveSkillManager : MonoBehaviour
 
             case TipoHabilidadActiva.MarcaDeRecompensa:
                 return $"Durante {marcaDuracion:0}s, enemigos x{marcaMultiplicadorOroNormal:0} oro y bosses x{marcaMultiplicadorOroBoss:0}.";
+
+            case TipoHabilidadActiva.SobrecargaHeroica:
+                return $"Durante {sobrecargaDuracion:0}s, cada click aumenta el DPS un {(sobrecargaBonusPorClick * 100):0}% hasta +{(sobrecargaCargasMaximas * sobrecargaBonusPorClick * 100):0}%.";
             
             default:
                 return "Próximamente.";
@@ -358,6 +424,19 @@ public class ActiveSkillManager : MonoBehaviour
 
                 if (efectoRestante > 0f)
                     return $"Activo: {FormatearTiempo(efectoRestante)}";
+
+                return "";
+            }
+
+            case TipoHabilidadActiva.SobrecargaHeroica:
+            {
+                float efectoRestante = ObtenerEfectoRestante(tipo);
+
+                if (efectoRestante > 0f)
+                {
+                    double bonusActual = sobrecargaCargasActuales * sobrecargaBonusPorClick * 100.0;
+                    return $"Activo: {FormatearTiempo(efectoRestante)} | +{bonusActual:0}% DPS";
+                }
 
                 return "";
             }
@@ -438,6 +517,21 @@ public class ActiveSkillManager : MonoBehaviour
                 return "NO LISTA";
             }
 
+            case TipoHabilidadActiva.SobrecargaHeroica:
+            {
+                float efectoRestante = ObtenerEfectoRestante(tipo);
+
+                if (efectoRestante > 0f)
+                    return $"{sobrecargaCargasActuales}/{sobrecargaCargasMaximas}";
+
+                float cooldownRestante = ObtenerCooldownRestante(tipo);
+
+                if (cooldownRestante > 0f)
+                    return FormatearTiempo(cooldownRestante);
+
+                return "NO LISTA";
+            }
+
             default:
                 return "--";
         }
@@ -468,6 +562,10 @@ public class ActiveSkillManager : MonoBehaviour
         marcaCooldownFinalUtcTicks = 0;
         marcaEfectoFinalUtcTicks = 0;
 
+        sobrecargaCooldownFinalUtcTicks = 0;
+        sobrecargaEfectoFinalUtcTicks = 0;
+        sobrecargaCargasActuales = 0;
+
         for (int i = 0; i < data.habilidadesActivas.Count; i++)
         {
             ActiveSkillCooldownSaveData habilidadGuardada = data.habilidadesActivas[i];
@@ -494,6 +592,12 @@ public class ActiveSkillManager : MonoBehaviour
                 case TipoHabilidadActiva.MarcaDeRecompensa:
                     marcaCooldownFinalUtcTicks = habilidadGuardada.cooldownFinalUtcTicks;
                     marcaEfectoFinalUtcTicks = habilidadGuardada.efectoFinalUtcTicks;
+                    break;
+
+                case TipoHabilidadActiva.SobrecargaHeroica:
+                    sobrecargaCooldownFinalUtcTicks = habilidadGuardada.cooldownFinalUtcTicks;
+                    sobrecargaEfectoFinalUtcTicks = habilidadGuardada.efectoFinalUtcTicks;
+                    sobrecargaCargasActuales = habilidadGuardada.cargas;
                     break;
             }
         }
@@ -539,6 +643,14 @@ public class ActiveSkillManager : MonoBehaviour
             cooldownFinalUtcTicks = marcaCooldownFinalUtcTicks,
             efectoFinalUtcTicks = marcaEfectoFinalUtcTicks
         });
+
+        data.habilidadesActivas.Add(new ActiveSkillCooldownSaveData
+        {
+            tipoHabilidad = TipoHabilidadActiva.SobrecargaHeroica,
+            cooldownFinalUtcTicks = sobrecargaCooldownFinalUtcTicks,
+            efectoFinalUtcTicks = sobrecargaEfectoFinalUtcTicks,
+            cargas = sobrecargaCargasActuales
+        });
     }
 
     private float ObtenerCooldownRestante(TipoHabilidadActiva tipo)
@@ -561,6 +673,10 @@ public class ActiveSkillManager : MonoBehaviour
             
             case TipoHabilidadActiva.MarcaDeRecompensa:
                 cooldownFinalTicks = marcaCooldownFinalUtcTicks;
+                break;
+
+            case TipoHabilidadActiva.SobrecargaHeroica:
+                cooldownFinalTicks = sobrecargaCooldownFinalUtcTicks;
                 break;
         }
 
@@ -592,6 +708,10 @@ public class ActiveSkillManager : MonoBehaviour
 
             case TipoHabilidadActiva.MarcaDeRecompensa:
                 efectoFinalTicks = marcaEfectoFinalUtcTicks;
+                break;
+
+            case TipoHabilidadActiva.SobrecargaHeroica:
+                efectoFinalTicks = sobrecargaEfectoFinalUtcTicks;
                 break;
         }
 
@@ -649,6 +769,19 @@ public class ActiveSkillManager : MonoBehaviour
             ObtenerEfectoRestante(TipoHabilidadActiva.MarcaDeRecompensa) <= 0f)
         {
             marcaEfectoFinalUtcTicks = 0;
+        }
+
+        if (sobrecargaCooldownFinalUtcTicks > 0 &&
+            ObtenerCooldownRestante(TipoHabilidadActiva.SobrecargaHeroica) <= 0f)
+        {
+            sobrecargaCooldownFinalUtcTicks = 0;
+        }
+
+        if (sobrecargaEfectoFinalUtcTicks > 0 &&
+            ObtenerEfectoRestante(TipoHabilidadActiva.SobrecargaHeroica) <= 0f)
+        {
+            sobrecargaEfectoFinalUtcTicks = 0;
+            sobrecargaCargasActuales = 0;
         }
     }
 

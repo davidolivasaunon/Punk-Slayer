@@ -138,7 +138,10 @@ public class GameManager : MonoBehaviour
         // se aplique exactamente 1 de daño en cada frame si vas a 60 FPS. ¡Súper suave!
         if (dañoPorSegundoTotal > 0 && enemigoVidaActual > 0)
         {
-            AtacarEnemigo(dañoPorSegundoTotal * Time.deltaTime);
+            double dpsActual = ObtenerDpsAutomaticoTotalActual();
+            double dañoDps = dpsActual * Time.deltaTime;
+
+            AtacarEnemigo(dañoDps);
         }
 
         // 2. Control del reloj del Jefe (Solo si el NIVEL ACTUAL es múltiplo de 10)
@@ -171,6 +174,13 @@ public class GameManager : MonoBehaviour
         double dañoClickFinal = AtacarEnemigo(dañoClickBase);
 
         CrearTextoDaño(dañoClickFinal, esCritico);
+
+        BuscarActiveSkillManagerSiHaceFalta();
+
+        if (activeSkillManager != null)
+        {
+            activeSkillManager.RegistrarClickParaSobrecarga();
+        }
     }
     private double CalcularDañoClickManual(out bool esCritico)
     {
@@ -534,9 +544,21 @@ public class GameManager : MonoBehaviour
         return dpsPasivoHeroes;
     }
 
-    public double ObtenerDpsAutomaticoTotalActual()
+    public double ObtenerDpsAutomaticoTotalBase()
     {
         return dañoPorSegundoTotal;
+    }
+
+    public double ObtenerDpsAutomaticoTotalActual()
+    {
+        double dpsBase = ObtenerDpsAutomaticoTotalBase();
+
+        BuscarActiveSkillManagerSiHaceFalta();
+
+        if (activeSkillManager != null)
+            dpsBase *= activeSkillManager.ObtenerMultiplicadorDpsTemporal();
+
+        return dpsBase;
     }
     private void ReiniciarMultiplicadoresMejoras()
     {

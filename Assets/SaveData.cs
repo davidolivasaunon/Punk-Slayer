@@ -38,12 +38,14 @@ public class HeroeSaveData
 
     public List<bool> mejorasCompradas = new List<bool>();
 }
+
 [Serializable]
 public class ActiveSkillCooldownSaveData
 {
     public TipoHabilidadActiva tipoHabilidad;
     public long cooldownFinalUtcTicks;
-
-    // Para habilidades con duración activa, como Golpe Crítico Garantizado.
     public long efectoFinalUtcTicks;
+
+    // Para habilidades con cargas, como Sobrecarga Heroica.
+    public int cargas;
 }
