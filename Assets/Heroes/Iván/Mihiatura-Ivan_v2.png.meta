@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 0e8fe561440a5c54d8874c17ff860c1c
+guid: fae39af110b54024480d34047052e085
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -6061513458382460674
-    second: manu_0
+      213: -7436761943035434926
+    second: Mihiatura-Ivan_v2_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -126,13 +126,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: manu_0
+      name: Mihiatura-Ivan_v2_0
       rect:
         serializedVersion: 2
         x: 0
-        y: 0
-        width: 287
-        height: 451
+        y: 8
+        width: 1024
+        height: 1480
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -141,8 +141,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: ef82dd7ff9d21eba0800000000000000
-      internalID: -6061513458382460674
+      spriteID: 258aa3a1a605bc890800000000000000
+      internalID: -7436761943035434926
       vertices: []
       indices: 
       edges: []
@@ -161,7 +161,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      manu_0: -6061513458382460674
+      Mihiatura-Ivan_v2_0: -7436761943035434926
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -230,8 +230,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 24, y: -40}
-  m_SizeDelta: {x: 800, y: 120}
+  m_AnchoredPosition: {x: 80, y: -40}
+  m_SizeDelta: {x: 700, y: 120}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &43768474
 MonoBehaviour:
@@ -300,8 +300,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 60
-  m_fontSizeBase: 60
+  m_fontSize: 55
+  m_fontSizeBase: 55
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 28
@@ -443,6 +443,7 @@ GameObject:
   - component: {fileID: 195753667}
   - component: {fileID: 195753669}
   - component: {fileID: 195753666}
+  - component: {fileID: 195753670}
   m_Layer: 5
   m_Name: BotonAutoAvance
   m_TagString: Untagged
@@ -503,7 +504,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.9245283, g: 0.8844073, b: 0.8844073, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -584,6 +585,21 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &195753670
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 195753664}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 1, g: 0.98340034, b: 0.8254717, a: 0.5}
+  m_EffectDistance: {x: 2, y: 2}
+  m_UseGraphicAlpha: 0
 --- !u!1 &336989243
 GameObject:
   m_ObjectHideFlags: 0
@@ -772,6 +788,7 @@ GameObject:
   - component: {fileID: 366365134}
   - component: {fileID: 366365136}
   - component: {fileID: 366365133}
+  - component: {fileID: 366365137}
   m_Layer: 5
   m_Name: BotonSiguiente
   m_TagString: Untagged
@@ -832,7 +849,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.9245283, g: 0.8844073, b: 0.8844073, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -913,6 +930,21 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &366365137
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 366365131}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 1, g: 0.98340034, b: 0.8254717, a: 0.5}
+  m_EffectDistance: {x: 2, y: 2}
+  m_UseGraphicAlpha: 0
 --- !u!1 &394956744
 GameObject:
   m_ObjectHideFlags: 0
@@ -1176,7 +1208,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 0.392}
+  m_Color: {r: 1, g: 1, b: 1, a: 0}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1341,6 +1373,7 @@ GameObject:
   - component: {fileID: 488870826}
   - component: {fileID: 488870828}
   - component: {fileID: 488870825}
+  - component: {fileID: 488870829}
   m_Layer: 5
   m_Name: BotonAnterior
   m_TagString: Untagged
@@ -1401,7 +1434,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.9245283, g: 0.8844073, b: 0.8844073, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1482,6 +1515,21 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &488870829
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 488870823}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 1, g: 0.98340034, b: 0.8254717, a: 0.5}
+  m_EffectDistance: {x: 2, y: 2}
+  m_UseGraphicAlpha: 0
 --- !u!1 &510437819
 GameObject:
   m_ObjectHideFlags: 0
@@ -2720,8 +2768,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 24}
+  m_AnchoredPosition: {x: -10, y: 0}
+  m_SizeDelta: {x: -100, y: 24}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &998343746
 MonoBehaviour:
@@ -2755,7 +2803,7 @@ MonoBehaviour:
     m_Top: 12
     m_Bottom: 12
   m_ChildAlignment: 1
-  m_Spacing: 12
+  m_Spacing: 40
   m_ChildForceExpandWidth: 1
   m_ChildForceExpandHeight: 0
   m_ChildControlWidth: 1
@@ -3510,7 +3558,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_SizeDelta: {x: -70, y: -70}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1257218565
 MonoBehaviour:
@@ -3532,7 +3580,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: X
+  m_text: CERRAR
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -3559,7 +3607,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 134.25
+  m_fontSize: 44.75
   m_fontSizeBase: 24
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -3567,7 +3615,7 @@ MonoBehaviour:
   m_fontSizeMax: 200
   m_fontStyle: 1
   m_HorizontalAlignment: 2
-  m_VerticalAlignment: 256
+  m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
@@ -4014,6 +4062,7 @@ GameObject:
   - component: {fileID: 1561088034}
   - component: {fileID: 1561088036}
   - component: {fileID: 1561088035}
+  - component: {fileID: 1561088037}
   m_Layer: 5
   m_Name: PanelCentral
   m_TagString: Untagged
@@ -4028,7 +4077,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1561088033}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -4036,12 +4085,12 @@ RectTransform:
   - {fileID: 43768473}
   - {fileID: 2113641627}
   - {fileID: 400101945}
-  m_Father: {fileID: 1782849082}
+  m_Father: {fileID: 1735059823}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: -300, y: -900}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 570, y: -1030}
+  m_SizeDelta: {x: 1134, y: 2054}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1561088035
 MonoBehaviour:
@@ -4063,7 +4112,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10907, guid: 0000000000000000f000000000000000, type: 0}
+  m_Sprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -4081,6 +4130,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1561088033}
   m_CullTransparentMesh: 1
+--- !u!114 &1561088037
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1561088033}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 0, g: 0, b: 0, a: 0.5}
+  m_EffectDistance: {x: 1, y: -1}
+  m_UseGraphicAlpha: 0
 --- !u!1 &1614139771
 GameObject:
   m_ObjectHideFlags: 0
@@ -4680,6 +4744,109 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1735059822
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1735059823}
+  - component: {fileID: 1735059826}
+  - component: {fileID: 1735059825}
+  - component: {fileID: 1735059824}
+  m_Layer: 5
+  m_Name: Borde
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1735059823
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1735059822}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1561088034}
+  m_Father: {fileID: 1782849082}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: -300, y: -900}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1735059824
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1735059822}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59f8146938fff824cb5fd77236b75775, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.VerticalLayoutGroup
+  m_Padding:
+    m_Left: 3
+    m_Right: 3
+    m_Top: 3
+    m_Bottom: 3
+  m_ChildAlignment: 4
+  m_Spacing: 0
+  m_ChildForceExpandWidth: 1
+  m_ChildForceExpandHeight: 1
+  m_ChildControlWidth: 1
+  m_ChildControlHeight: 1
+  m_ChildScaleWidth: 0
+  m_ChildScaleHeight: 0
+  m_ReverseArrangement: 0
+--- !u!114 &1735059825
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1735059822}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.44705883, g: 0.45490196, b: 0.40392157, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &1735059826
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1735059822}
+  m_CullTransparentMesh: 1
 --- !u!1 &1782849081
 GameObject:
   m_ObjectHideFlags: 0
@@ -4711,7 +4878,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1561088034}
+  - {fileID: 1735059823}
   m_Father: {fileID: 1018440562}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -4899,410 +5066,1041 @@ MonoBehaviour:
   listaUIHeroes:
   - {fileID: 0}
   listaHeroes:
-  - nombre: Heroe 1
+  - nombre: El Machacacrestas
     nivel: 0
     precioBase: 10
-    "da\xF1oBase": 1
-    factorCrecimiento: 1.07
-    desbloqueado: 1
-    fotoDelHeroe: {fileID: 0}
-    listaMejoras:
-    - nombre: Habilidad 1
-      coste: 100
-      tipoMejora: 0
-      valorEfecto: 2
-      comprada: 0
-      nivelNecesario: 10
-      iconoMejora: {fileID: 0}
-      descripcion: "soy una descripci\xF3n.  soy una descripci\xF3n.  soy una descripci\xF3n. 
-        soy una descripci\xF3n.  soy una descripci\xF3n.  soy una descripci\xF3n. 
-        soy una descripci\xF3n.  soy una descripci\xF3n.  soy una descripci\xF3n. 
-        soy una descripci\xF3n.  soy una descripci\xF3n.  soy una descripci\xF3n. 
-        soy una descripci\xF3n.  soy una descripci\xF3n.  soy una descripci\xF3n. 
-        soy una descripci\xF3n.  soy una descripci\xF3n.  soy una descripci\xF3n. 
-        soy una descripci\xF3n.   "
-    - nombre: Habilidad 2
-      coste: 500
-      tipoMejora: 0
-      valorEfecto: 2
-      comprada: 0
-      nivelNecesario: 25
-      iconoMejora: {fileID: 0}
-      descripcion: "soy una descripci\xF3n"
-    - nombre: bbbb
-      coste: 3000
-      tipoMejora: 0
-      valorEfecto: 2
-      comprada: 0
-      nivelNecesario: 50
-      iconoMejora: {fileID: 0}
-      descripcion: "soy una descripci\xF3n"
-    - nombre: aaaa
-      coste: 15000
-      tipoMejora: 0
-      valorEfecto: 2
-      comprada: 0
-      nivelNecesario: 100
-      iconoMejora: {fileID: 0}
-      descripcion: "soy una descripci\xF3n"
-  - nombre: Heroe 2
-    nivel: 0
-    precioBase: 25
-    "da\xF1oBase": 1
-    factorCrecimiento: 1.07
-    desbloqueado: 0
-    fotoDelHeroe: {fileID: 0}
-    listaMejoras:
-    - nombre: hab1
-      coste: 125
-      tipoMejora: 0
-      valorEfecto: 0
-      comprada: 0
-      nivelNecesario: 10
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: aaa
-      coste: 750
-      tipoMejora: 0
-      valorEfecto: 0
-      comprada: 0
-      nivelNecesario: 25
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: bbbb
-      coste: 5000
-      tipoMejora: 0
-      valorEfecto: 0
-      comprada: 0
-      nivelNecesario: 50
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: aaaa
-      coste: 25000
-      tipoMejora: 0
-      valorEfecto: 0
-      comprada: 0
-      nivelNecesario: 100
-      iconoMejora: {fileID: 0}
-      descripcion: 
-  - nombre: Heroe 3
-    nivel: 0
-    precioBase: 150
     "da\xF1oBase": 5
     factorCrecimiento: 1.07
-    desbloqueado: 0
-    fotoDelHeroe: {fileID: 0}
+    desbloqueado: 1
+    tipoHeroe: 1
+    fotoDelHeroe: {fileID: 5599816471379483731, guid: ef4816735a6e8164ea1c2850e5242ef7, type: 3}
     listaMejoras:
-    - nombre: hab1
-      coste: 750
+    - nombre: Habilidad 1
+      coste: 0
       tipoMejora: 0
-      valorEfecto: 0
+      valorEfecto: 2
       comprada: 0
-      nivelNecesario: 10
+      nivelNecesario: 0
       iconoMejora: {fileID: 0}
       descripcion: 
-    - nombre: aaa
-      coste: 5000
+    - nombre: Habilidad 2
+      coste: 0
       tipoMejora: 0
-      valorEfecto: 0
+      valorEfecto: 2
       comprada: 0
-      nivelNecesario: 25
+      nivelNecesario: 0
       iconoMejora: {fileID: 0}
       descripcion: 
-    - nombre: bbbb
-      coste: 27000
+    - nombre: Habilidad 3
+      coste: 0
       tipoMejora: 0
-      valorEfecto: 0
+      valorEfecto: 2
       comprada: 0
-      nivelNecesario: 50
+      nivelNecesario: 0
       iconoMejora: {fileID: 0}
       descripcion: 
-    - nombre: aaaa
-      coste: 150000
+    - nombre: Habilidad 4
+      coste: 0
       tipoMejora: 0
-      valorEfecto: 0
+      valorEfecto: 2
       comprada: 0
-      nivelNecesario: 100
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 5
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 6
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+  - nombre: El Dicktaduro
+    nivel: 0
+    precioBase: 85
+    "da\xF1oBase": 8
+    factorCrecimiento: 1.075
+    desbloqueado: 0
+    tipoHeroe: 0
+    fotoDelHeroe: {fileID: -7267211153834402417, guid: 723482fe8c6376b4d9ed6afd528823ba, type: 3}
+    listaMejoras:
+    - nombre: Habilidad 1
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 2
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 3
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 4
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 5
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+  - nombre: Maestro Coco
+    nivel: 0
+    precioBase: 900
+    "da\xF1oBase": 20
+    factorCrecimiento: 1.07
+    desbloqueado: 0
+    tipoHeroe: 1
+    fotoDelHeroe: {fileID: -5853282129380991116, guid: a38382b9cb2d15e45b5b6f1076788ffd, type: 3}
+    listaMejoras:
+    - nombre: Habilidad 1
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 2
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 3
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 4
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 5
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
       iconoMejora: {fileID: 0}
       descripcion: 
   - nombre: Heroe 4
     nivel: 0
-    precioBase: 800
-    "da\xF1oBase": 20
-    factorCrecimiento: 1.07
+    precioBase: 8000
+    "da\xF1oBase": 35
+    factorCrecimiento: 1.065
     desbloqueado: 0
+    tipoHeroe: 2
     fotoDelHeroe: {fileID: 0}
     listaMejoras:
-    - nombre: hab1
-      coste: 4000
+    - nombre: Habilidad 1
+      coste: 0
       tipoMejora: 0
-      valorEfecto: 0
+      valorEfecto: 2
       comprada: 0
-      nivelNecesario: 10
+      nivelNecesario: 0
       iconoMejora: {fileID: 0}
       descripcion: 
-    - nombre: aaa
-      coste: 24000
+    - nombre: Habilidad 2
+      coste: 0
       tipoMejora: 0
-      valorEfecto: 0
+      valorEfecto: 2
       comprada: 0
-      nivelNecesario: 25
+      nivelNecesario: 0
       iconoMejora: {fileID: 0}
       descripcion: 
-    - nombre: bbbb
-      coste: 144000
+    - nombre: Habilidad 3
+      coste: 0
       tipoMejora: 0
-      valorEfecto: 0
+      valorEfecto: 2
       comprada: 0
-      nivelNecesario: 50
+      nivelNecesario: 0
       iconoMejora: {fileID: 0}
       descripcion: 
-    - nombre: aaaa
-      coste: 800000
+    - nombre: Habilidad 4
+      coste: 0
       tipoMejora: 0
-      valorEfecto: 0
+      valorEfecto: 2
       comprada: 0
-      nivelNecesario: 100
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 5
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
       iconoMejora: {fileID: 0}
       descripcion: 
   - nombre: Heroe 5
     nivel: 0
-    precioBase: 4000
-    "da\xF1oBase": 75
+    precioBase: 100000
+    "da\xF1oBase": 250
     factorCrecimiento: 1.07
     desbloqueado: 0
+    tipoHeroe: 1
     fotoDelHeroe: {fileID: 0}
     listaMejoras:
-    - nombre: hab1
-      coste: 20000
+    - nombre: Habilidad 1
+      coste: 0
       tipoMejora: 0
-      valorEfecto: 0
+      valorEfecto: 2
       comprada: 0
-      nivelNecesario: 10
+      nivelNecesario: 0
       iconoMejora: {fileID: 0}
       descripcion: 
-    - nombre: aaa
-      coste: 120000
+    - nombre: Habilidad 2
+      coste: 0
       tipoMejora: 0
-      valorEfecto: 0
+      valorEfecto: 2
       comprada: 0
-      nivelNecesario: 25
+      nivelNecesario: 0
       iconoMejora: {fileID: 0}
       descripcion: 
-    - nombre: bbbb
-      coste: 720000
+    - nombre: Habilidad 3
+      coste: 0
       tipoMejora: 0
-      valorEfecto: 0
+      valorEfecto: 2
       comprada: 0
-      nivelNecesario: 50
+      nivelNecesario: 0
       iconoMejora: {fileID: 0}
       descripcion: 
-    - nombre: aaaa
-      coste: 4000000
+    - nombre: Habilidad 4
+      coste: 0
       tipoMejora: 0
-      valorEfecto: 0
+      valorEfecto: 2
       comprada: 0
-      nivelNecesario: 100
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 5
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
       iconoMejora: {fileID: 0}
       descripcion: 
   - nombre: Heroe 6
     nivel: 0
-    precioBase: 20000
-    "da\xF1oBase": 300
-    factorCrecimiento: 1.07
+    precioBase: 1200000
+    "da\xF1oBase": 1300
+    factorCrecimiento: 1.075
     desbloqueado: 0
+    tipoHeroe: 0
     fotoDelHeroe: {fileID: 0}
     listaMejoras:
-    - nombre: hab1
-      coste: 100000
+    - nombre: Habilidad 1
+      coste: 0
       tipoMejora: 0
-      valorEfecto: 0
+      valorEfecto: 2
       comprada: 0
-      nivelNecesario: 10
+      nivelNecesario: 0
       iconoMejora: {fileID: 0}
       descripcion: 
-    - nombre: aaa
-      coste: 600000
+    - nombre: Habilidad 2
+      coste: 0
       tipoMejora: 0
-      valorEfecto: 0
+      valorEfecto: 2
       comprada: 0
-      nivelNecesario: 25
+      nivelNecesario: 0
       iconoMejora: {fileID: 0}
       descripcion: 
-    - nombre: bbbb
-      coste: 3600000
+    - nombre: Habilidad 3
+      coste: 0
       tipoMejora: 0
-      valorEfecto: 0
+      valorEfecto: 2
       comprada: 0
-      nivelNecesario: 50
+      nivelNecesario: 0
       iconoMejora: {fileID: 0}
       descripcion: 
-    - nombre: aaaa
-      coste: 20000000
+    - nombre: Habilidad 4
+      coste: 0
       tipoMejora: 0
-      valorEfecto: 0
+      valorEfecto: 2
       comprada: 0
-      nivelNecesario: 100
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 5
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
       iconoMejora: {fileID: 0}
       descripcion: 
   - nombre: Heroe 7
     nivel: 0
-    precioBase: 100000
-    "da\xF1oBase": 1200
+    precioBase: 12000000
+    "da\xF1oBase": 3250
     factorCrecimiento: 1.07
     desbloqueado: 0
+    tipoHeroe: 1
     fotoDelHeroe: {fileID: 0}
     listaMejoras:
-    - nombre: hab1
-      coste: 500000
+    - nombre: Habilidad 1
+      coste: 0
       tipoMejora: 0
-      valorEfecto: 0
+      valorEfecto: 2
       comprada: 0
-      nivelNecesario: 10
+      nivelNecesario: 0
       iconoMejora: {fileID: 0}
       descripcion: 
-    - nombre: aaa
-      coste: 3000000
+    - nombre: Habilidad 2
+      coste: 0
       tipoMejora: 0
-      valorEfecto: 0
+      valorEfecto: 2
       comprada: 0
-      nivelNecesario: 25
+      nivelNecesario: 0
       iconoMejora: {fileID: 0}
       descripcion: 
-    - nombre: bbbb
-      coste: 18000000
+    - nombre: Habilidad 3
+      coste: 0
       tipoMejora: 0
-      valorEfecto: 0
+      valorEfecto: 2
       comprada: 0
-      nivelNecesario: 50
+      nivelNecesario: 0
       iconoMejora: {fileID: 0}
       descripcion: 
-    - nombre: aaaa
-      coste: 100000000
+    - nombre: Habilidad 4
+      coste: 0
       tipoMejora: 0
-      valorEfecto: 0
+      valorEfecto: 2
       comprada: 0
-      nivelNecesario: 100
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 5
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
       iconoMejora: {fileID: 0}
       descripcion: 
   - nombre: Heroe 8
     nivel: 0
-    precioBase: 500000
-    "da\xF1oBase": 6000
+    precioBase: 130000000
+    "da\xF1oBase": 11500
     factorCrecimiento: 1.07
     desbloqueado: 0
+    tipoHeroe: 1
     fotoDelHeroe: {fileID: 0}
     listaMejoras:
-    - nombre: hab1
-      coste: 2500000
+    - nombre: Habilidad 1
+      coste: 0
       tipoMejora: 0
-      valorEfecto: 0
+      valorEfecto: 2
       comprada: 0
-      nivelNecesario: 10
+      nivelNecesario: 0
       iconoMejora: {fileID: 0}
       descripcion: 
-    - nombre: aaa
-      coste: 15000000
+    - nombre: Habilidad 2
+      coste: 0
       tipoMejora: 0
-      valorEfecto: 0
+      valorEfecto: 2
       comprada: 0
-      nivelNecesario: 25
+      nivelNecesario: 0
       iconoMejora: {fileID: 0}
       descripcion: 
-    - nombre: bbbb
-      coste: 90000000
+    - nombre: Habilidad 3
+      coste: 0
       tipoMejora: 0
-      valorEfecto: 0
+      valorEfecto: 2
       comprada: 0
-      nivelNecesario: 50
+      nivelNecesario: 0
       iconoMejora: {fileID: 0}
       descripcion: 
-    - nombre: aaaa
-      coste: 500000000
+    - nombre: Habilidad 4
+      coste: 0
       tipoMejora: 0
-      valorEfecto: 0
+      valorEfecto: 2
       comprada: 0
-      nivelNecesario: 100
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 5
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
       iconoMejora: {fileID: 0}
       descripcion: 
   - nombre: Heroe 9
     nivel: 0
-    precioBase: 2500000
-    "da\xF1oBase": 20000
-    factorCrecimiento: 1.07
+    precioBase: 1550000000
+    "da\xF1oBase": 62500
+    factorCrecimiento: 1.075
     desbloqueado: 0
+    tipoHeroe: 0
     fotoDelHeroe: {fileID: 0}
     listaMejoras:
-    - nombre: hab1
-      coste: 12500000
+    - nombre: Habilidad 1
+      coste: 0
       tipoMejora: 0
-      valorEfecto: 0
+      valorEfecto: 2
       comprada: 0
-      nivelNecesario: 10
+      nivelNecesario: 0
       iconoMejora: {fileID: 0}
       descripcion: 
-    - nombre: aaa
-      coste: 75000000
+    - nombre: Habilidad 2
+      coste: 0
       tipoMejora: 0
-      valorEfecto: 0
+      valorEfecto: 2
       comprada: 0
-      nivelNecesario: 25
+      nivelNecesario: 0
       iconoMejora: {fileID: 0}
       descripcion: 
-    - nombre: bbbb
-      coste: 450000000
+    - nombre: Habilidad 3
+      coste: 0
       tipoMejora: 0
-      valorEfecto: 0
+      valorEfecto: 2
       comprada: 0
-      nivelNecesario: 50
+      nivelNecesario: 0
       iconoMejora: {fileID: 0}
       descripcion: 
-    - nombre: aaaa
-      coste: 2500000000
+    - nombre: Habilidad 4
+      coste: 0
       tipoMejora: 0
-      valorEfecto: 0
+      valorEfecto: 2
       comprada: 0
-      nivelNecesario: 100
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 5
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
       iconoMejora: {fileID: 0}
       descripcion: 
   - nombre: Heroe 10
     nivel: 0
-    precioBase: 12000000
-    "da\xF1oBase": 120000
-    factorCrecimiento: 1.07
+    precioBase: 13000000000
+    "da\xF1oBase": 80000
+    factorCrecimiento: 1.065
     desbloqueado: 0
+    tipoHeroe: 2
     fotoDelHeroe: {fileID: 0}
     listaMejoras:
-    - nombre: hab1
-      coste: 60000000
+    - nombre: Habilidad 1
+      coste: 0
       tipoMejora: 0
-      valorEfecto: 0
+      valorEfecto: 2
       comprada: 0
-      nivelNecesario: 10
+      nivelNecesario: 0
       iconoMejora: {fileID: 0}
       descripcion: 
-    - nombre: aaa
-      coste: 360000000
+    - nombre: Habilidad 2
+      coste: 0
       tipoMejora: 0
-      valorEfecto: 0
+      valorEfecto: 2
       comprada: 0
-      nivelNecesario: 25
+      nivelNecesario: 0
       iconoMejora: {fileID: 0}
       descripcion: 
-    - nombre: bbbb
-      coste: 2160000000
+    - nombre: Habilidad 3
+      coste: 0
       tipoMejora: 0
-      valorEfecto: 0
+      valorEfecto: 2
       comprada: 0
-      nivelNecesario: 50
+      nivelNecesario: 0
       iconoMejora: {fileID: 0}
       descripcion: 
-    - nombre: aaaa
-      coste: 12000000000
+    - nombre: Habilidad 4
+      coste: 0
       tipoMejora: 0
-      valorEfecto: 0
+      valorEfecto: 2
       comprada: 0
-      nivelNecesario: 100
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 5
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+  - nombre: Heroe 11
+    nivel: 0
+    precioBase: 157500000000
+    "da\xF1oBase": 600000
+    factorCrecimiento: 1.07
+    desbloqueado: 0
+    tipoHeroe: 1
+    fotoDelHeroe: {fileID: 0}
+    listaMejoras:
+    - nombre: Habilidad 1
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 2
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 3
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 4
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 5
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+  - nombre: Heroe 12
+    nivel: 0
+    precioBase: 1653750000000
+    "da\xF1oBase": 2250000
+    factorCrecimiento: 1.07
+    desbloqueado: 0
+    tipoHeroe: 1
+    fotoDelHeroe: {fileID: 0}
+    listaMejoras:
+    - nombre: Habilidad 1
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 2
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 3
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 4
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 5
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+  - nombre: Heroe 13
+    nivel: 0
+    precioBase: 19100812500000
+    "da\xF1oBase": 12403125
+    factorCrecimiento: 1.075
+    desbloqueado: 0
+    tipoHeroe: 0
+    fotoDelHeroe: {fileID: 0}
+    listaMejoras:
+    - nombre: Habilidad 1
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 2
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 3
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 4
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 5
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+  - nombre: Heroe 14
+    nivel: 0
+    precioBase: 182325937500000
+    "da\xF1oBase": 31640625
+    factorCrecimiento: 1.07
+    desbloqueado: 0
+    tipoHeroe: 1
+    fotoDelHeroe: {fileID: 0}
+    listaMejoras:
+    - nombre: Habilidad 1
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 2
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 3
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 4
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 5
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+  - nombre: Heroe 15
+    nivel: 0
+    precioBase: 1627258992187500
+    "da\xF1oBase": 59326172
+    factorCrecimiento: 1.065
+    desbloqueado: 0
+    tipoHeroe: 2
+    fotoDelHeroe: {fileID: 0}
+    listaMejoras:
+    - nombre: Habilidad 1
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 2
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 3
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 4
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 5
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+  - nombre: Heroe 16
+    nivel: 0
+    precioBase: 22110000000000000
+    "da\xF1oBase": 654100000
+    factorCrecimiento: 1.075
+    desbloqueado: 0
+    tipoHeroe: 0
+    fotoDelHeroe: {fileID: 0}
+    listaMejoras:
+    - nombre: Habilidad 1
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 2
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 3
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 4
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 5
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+  - nombre: Heroe 17
+    nivel: 0
+    precioBase: 2.111e+17
+    "da\xF1oBase": 1669000000
+    factorCrecimiento: 1.07
+    desbloqueado: 0
+    tipoHeroe: 1
+    fotoDelHeroe: {fileID: 0}
+    listaMejoras:
+    - nombre: Habilidad 1
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 2
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 3
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 4
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 5
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+  - nombre: Heroe 18
+    nivel: 0
+    precioBase: 1.884e+18
+    "da\xF1oBase": 3129000000
+    factorCrecimiento: 1.065
+    desbloqueado: 0
+    tipoHeroe: 2
+    fotoDelHeroe: {fileID: 0}
+    listaMejoras:
+    - nombre: Habilidad 1
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 2
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 3
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 4
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 5
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+  - nombre: Heroe 19
+    nivel: 0
+    precioBase: 2.327e+19
+    "da\xF1oBase": 23460000000
+    factorCrecimiento: 1.07
+    desbloqueado: 0
+    tipoHeroe: 1
+    fotoDelHeroe: {fileID: 0}
+    listaMejoras:
+    - nombre: Habilidad 1
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 2
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 3
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 4
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 5
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+  - nombre: Heroe 20
+    nivel: 0
+    precioBase: 2.443e+20
+    "da\xF1oBase": 87990000000
+    factorCrecimiento: 1.07
+    desbloqueado: 0
+    tipoHeroe: 1
+    fotoDelHeroe: {fileID: 0}
+    listaMejoras:
+    - nombre: Habilidad 1
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 2
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 3
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 4
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 5
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+  - nombre: Heroe 21
+    nivel: 0
+    precioBase: 2.822e+21
+    "da\xF1oBase": 485000000000
+    factorCrecimiento: 1.075
+    desbloqueado: 0
+    tipoHeroe: 0
+    fotoDelHeroe: {fileID: 0}
+    listaMejoras:
+    - nombre: Habilidad 1
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 2
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 3
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 4
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
+      iconoMejora: {fileID: 0}
+      descripcion: 
+    - nombre: Habilidad 5
+      coste: 0
+      tipoMejora: 0
+      valorEfecto: 2
+      comprada: 0
+      nivelNecesario: 0
       iconoMejora: {fileID: 0}
       descripcion: 
   "prefabTextoDa\xF1o": {fileID: 583143578282844318, guid: cf38576479720d44bb261adab096e038, type: 3}
@@ -5666,8 +6464,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -30, y: -30}
-  m_SizeDelta: {x: 150, y: 150}
+  m_AnchoredPosition: {x: -60, y: -40}
+  m_SizeDelta: {x: 300, y: 120}
   m_Pivot: {x: 1, y: 1}
 --- !u!114 &2113641628
 MonoBehaviour:
@@ -5758,7 +6556,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0, b: 0, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -5795,8 +6593,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.9528302, g: 0.9091368, b: 0.78653437, a: 0.5}
-  m_EffectDistance: {x: 10, y: 10}
+  m_EffectColor: {r: 0.44705883, g: 0.45490196, b: 0.40392157, a: 0.5}
+  m_EffectDistance: {x: 5, y: 5}
   m_UseGraphicAlpha: 1
 --- !u!1 &2125448561
 GameObject:

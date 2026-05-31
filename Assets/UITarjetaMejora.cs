@@ -70,7 +70,7 @@ public class UITarjetaMejora : MonoBehaviour
 
         // Este campo ahora siempre muestra únicamente el nivel necesario.
         if (textoEstado != null)
-            textoEstado.text = $"Nivel {mejora.nivelNecesario}";
+            textoEstado.text = $"Requiere Nivel: {mejora.nivelNecesario}";
 
         bool puedeComprar = gameManager.PuedeComprarMejora(indiceHeroe, indiceMejora);
 

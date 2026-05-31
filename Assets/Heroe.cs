@@ -14,6 +14,12 @@ public enum TipoMejora
     AutoClickPasivo,
     BonusClickPorcentajeDpsGlobal
 }
+public enum TipoHeroe
+{
+    DpsPuro,
+    Hibrido,
+    Support
+}
 
 [System.Serializable]
 public class Mejora
@@ -45,6 +51,9 @@ public class Heroe
     public double factorCrecimiento;
     public bool desbloqueado = false;
 
+    [Header("Tipo de héroe")]
+    public TipoHeroe tipoHeroe = TipoHeroe.DpsPuro;
+
     [Header("Aspecto Visual")]
     public Sprite fotoDelHeroe; 
 
@@ -55,10 +64,62 @@ public class Heroe
         return precioBase * System.Math.Pow(factorCrecimiento, nivel);
     }
 
+    private double ObtenerMultiplicadorEscaladoAutomatico()
+    {
+        const int nivelInicioEscalado = 500;
+        const int intervaloMejoraPequena = 25;
+        const int intervaloEvolucionGrande = 1000;
+
+        if (nivel < nivelInicioEscalado)
+            return 1;
+
+        double multiplicadorPequeno = 1;
+        double multiplicadorGrande = 1;
+
+        switch (tipoHeroe)
+        {
+            case TipoHeroe.DpsPuro:
+                multiplicadorPequeno = 2.0;
+                multiplicadorGrande = 50000.0;
+                break;
+
+            case TipoHeroe.Hibrido:
+                multiplicadorPequeno = 1.75;
+                multiplicadorGrande = 20000.0;
+                break;
+
+            case TipoHeroe.Support:
+                multiplicadorPequeno = 1.5;
+                multiplicadorGrande = 5000.0;
+                break;
+        }
+
+        int mejorasPequenasTotales =
+            ((nivel - nivelInicioEscalado) / intervaloMejoraPequena) + 1;
+
+        int evolucionesGrandes =
+            nivel / intervaloEvolucionGrande;
+
+        int mejorasPequenasAplicables =
+            System.Math.Max(0, mejorasPequenasTotales - evolucionesGrandes);
+
+        double multiplicadorFinal = 1;
+
+        multiplicadorFinal *= System.Math.Pow(multiplicadorPequeno, mejorasPequenasAplicables);
+        multiplicadorFinal *= System.Math.Pow(multiplicadorGrande, evolucionesGrandes);
+
+        return multiplicadorFinal;
+    }
+
     // Calcula el daño que este héroe aporta antes de multiplicadores globales.
     public double ObtenerDañoActual()
     {
+        if (nivel <= 0)
+            return 0;
+
         double dañoTotal = dañoBase * nivel;
+
+        dañoTotal *= ObtenerMultiplicadorEscaladoAutomatico();
 
         foreach (Mejora m in listaMejoras)
         {
