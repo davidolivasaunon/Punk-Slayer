@@ -41,6 +41,7 @@ public class GameManager : MonoBehaviour
     private double probabilidadCriticoClickActual = 0;
     private double multiplicadorCriticoClickActual = 2;
     private double autoClicksPorSegundo = 0;
+    private double acumuladorAutoClicks = 0;
     private double porcentajeDpsGlobalAlClick = 0;
 
     // Lógica del sistema de oleadas / Punk Slayer
@@ -133,18 +134,22 @@ public class GameManager : MonoBehaviour
 
     private void Update()
     {
-        // 1. DAÑO PROGRESIVO CONTINUO (Fluido fotograma a fotograma)
-        // Multiplicar por Time.deltaTime hace que si tu banda hace 60 de DPS, 
-        // se aplique exactamente 1 de daño en cada frame si vas a 60 FPS. ¡Súper suave!
-        if (dañoPorSegundoTotal > 0 && enemigoVidaActual > 0)
+        // 1. DAÑO PROGRESIVO CONTINUO DE HÉROES
+        if (enemigoVidaActual > 0)
         {
             double dpsActual = ObtenerDpsAutomaticoTotalActual();
-            double dañoDps = dpsActual * Time.deltaTime;
 
-            AtacarEnemigo(dañoDps);
+            if (dpsActual > 0)
+            {
+                double dañoDps = dpsActual * Time.deltaTime;
+                AtacarEnemigo(dañoDps);
+            }
         }
 
-        // 2. Control del reloj del Jefe (Solo si el NIVEL ACTUAL es múltiplo de 10)
+        // 2. AUTOCLICKER REAL
+        ActualizarAutoclicker();
+
+        // 3. Control del reloj del Jefe
         if (esNivelDeJefe)
         {
             tiempoJefeRestante -= Time.deltaTime;
@@ -154,17 +159,28 @@ public class GameManager : MonoBehaviour
             }
             ActualizarTextoTemporizador();
         }
+
         GestionarAutoguardado();
     }
 
     // ANTES: RegistrarClick (Daba oro). AHORA: Golpea al Punk con tu daño por click
     public void RegistrarClick()
     {
+        ProcesarClick();
+    }
+
+    private void RegistrarClickAutomatico()
+    {
+        ProcesarClick();
+    }
+
+    private void ProcesarClick()
+    {
         if (enemigoVidaActual <= 0)
             return;
 
         // Detiene el tembleque anterior por si el jugador clica a velocidad sobrehumana
-        StopCoroutine("CorrutinaTembleque"); 
+        StopCoroutine("CorrutinaTembleque");
 
         // Inicia el efecto de sacudida
         StartCoroutine("CorrutinaTembleque");
@@ -206,6 +222,25 @@ public class GameManager : MonoBehaviour
         }
 
         return dañoFinal;
+    }
+    private void ActualizarAutoclicker()
+    {
+        if (autoClicksPorSegundo <= 0)
+            return;
+
+        acumuladorAutoClicks += autoClicksPorSegundo * Time.deltaTime;
+
+        int clicksAEjecutar = Mathf.FloorToInt((float)acumuladorAutoClicks);
+
+        if (clicksAEjecutar <= 0)
+            return;
+
+        acumuladorAutoClicks -= clicksAEjecutar;
+
+        for (int i = 0; i < clicksAEjecutar; i++)
+        {
+            RegistrarClickAutomatico();
+        }
     }
 
     private double AtacarEnemigo(double daño)
@@ -682,12 +717,9 @@ public class GameManager : MonoBehaviour
         // Daño final del clic.
         dañoPorClick = (1 + dañoHeroeClick + bonusClickPorDps) * multiplicadorClickGlobal;
 
-        // Autoclick como DPS continuo.
-        // No genera textos flotantes para no saturar la pantalla.
-        double dpsAutoClick = dañoPorClick * autoClicksPorSegundo;
-
-        // Daño automático total que se aplica en Update().
-        dañoPorSegundoTotal = dpsPasivoHeroes + dpsAutoClick;
+        // El autoclick ya no se convierte en DPS.
+        // Ahora ejecuta clicks reales desde ActualizarAutoclicker().
+        dañoPorSegundoTotal = dpsPasivoHeroes;
     }
 
     public void ComprarHeroe(int indiceHeroe)

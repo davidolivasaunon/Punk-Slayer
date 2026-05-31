@@ -9305,8 +9305,8 @@ MonoBehaviour:
     listaMejoras:
     - nombre: Habilidad 1
       coste: 0
-      tipoMejora: 10
-      valorEfecto: 2
+      tipoMejora: 8
+      valorEfecto: 100
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 0
