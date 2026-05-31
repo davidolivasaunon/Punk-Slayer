@@ -17,7 +17,15 @@ public class ActiveSkillManager : MonoBehaviour
     [SerializeField] private float lluviaSegundosDps = 30f;
     [SerializeField] private float lluviaCooldown = 300f;
 
+    [Header("Golpe Crítico Garantizado")]
+    [SerializeField] private float golpeCriticoDuracion = 30f;
+    [SerializeField] private float golpeCriticoCooldown = 240f;
+
     private long lluviaCooldownFinalUtcTicks = 0;
+
+    private long golpeCriticoCooldownFinalUtcTicks = 0;
+    private long golpeCriticoEfectoFinalUtcTicks = 0;
+
     private float temporizadorRefrescoUI = 0f;
 
     private void Reset()
@@ -40,7 +48,7 @@ public class ActiveSkillManager : MonoBehaviour
 
     private void Update()
     {
-        LimpiarCooldownsTerminados();
+        LimpiarTiemposTerminados();
 
         temporizadorRefrescoUI += Time.deltaTime;
 
@@ -73,6 +81,10 @@ public class ActiveSkillManager : MonoBehaviour
             case TipoHabilidadActiva.LluviaDeGolpes:
                 UsarLluviaDeGolpes();
                 break;
+
+            case TipoHabilidadActiva.GolpeCriticoGarantizado:
+                UsarGolpeCriticoGarantizado();
+                break;
         }
     }
 
@@ -96,6 +108,31 @@ public class ActiveSkillManager : MonoBehaviour
         gameManager.GuardarPartida();
 
         Debug.Log($"Lluvia de Golpes usada. Daño: {gameManager.FormatearNumero(dañoTotal)}");
+    }
+
+    private void UsarGolpeCriticoGarantizado()
+    {
+        if (!PuedeUsarHabilidad(TipoHabilidadActiva.GolpeCriticoGarantizado))
+        {
+            RefrescarUI();
+            return;
+        }
+
+        DateTime ahora = DateTime.UtcNow;
+
+        golpeCriticoEfectoFinalUtcTicks = ahora.AddSeconds(golpeCriticoDuracion).Ticks;
+        golpeCriticoCooldownFinalUtcTicks = ahora.AddSeconds(golpeCriticoCooldown).Ticks;
+
+        RefrescarUI();
+
+        gameManager.GuardarPartida();
+
+        Debug.Log("Golpe Crítico Garantizado activado.");
+    }
+
+    public bool DebeForzarCriticoClick()
+    {
+        return ObtenerEfectoRestante(TipoHabilidadActiva.GolpeCriticoGarantizado) > 0f;
     }
 
     public bool EstaDesbloqueada(TipoHabilidadActiva tipo)
@@ -126,6 +163,10 @@ public class ActiveSkillManager : MonoBehaviour
                 return !EstaEnCooldown(tipo) &&
                        gameManager.ObtenerDpsAutomaticoTotalActual() > 0;
 
+            case TipoHabilidadActiva.GolpeCriticoGarantizado:
+                return !EstaEnCooldown(tipo) &&
+                       !EstaEfectoActivo(tipo);
+
             default:
                 return false;
         }
@@ -134,6 +175,11 @@ public class ActiveSkillManager : MonoBehaviour
     public bool EstaEnCooldown(TipoHabilidadActiva tipo)
     {
         return ObtenerCooldownRestante(tipo) > 0f;
+    }
+
+    public bool EstaEfectoActivo(TipoHabilidadActiva tipo)
+    {
+        return ObtenerEfectoRestante(tipo) > 0f;
     }
 
     public string ObtenerNombre(TipoHabilidadActiva tipo)
@@ -170,6 +216,9 @@ public class ActiveSkillManager : MonoBehaviour
             case TipoHabilidadActiva.LluviaDeGolpes:
                 return $"Inflige daño instantáneo equivalente a {lluviaSegundosDps:0} segundos de tu DPS total.";
 
+            case TipoHabilidadActiva.GolpeCriticoGarantizado:
+                return $"Durante {golpeCriticoDuracion:0} segundos, todos tus clicks son críticos.";
+
             default:
                 return "Próximamente.";
         }
@@ -178,26 +227,30 @@ public class ActiveSkillManager : MonoBehaviour
     public string ObtenerEstado(TipoHabilidadActiva tipo)
     {
         if (gameManager == null)
-            return "Falta GameManager";
+            return "";
 
         if (!EstaDesbloqueada(tipo))
-            return "Bloqueada";
+            return "";
 
         switch (tipo)
         {
             case TipoHabilidadActiva.LluviaDeGolpes:
-                float cooldownRestante = ObtenerCooldownRestante(tipo);
+                // Es daño instantáneo, no tiene duración activa.
+                // El cooldown ya aparece en el botón.
+                return "";
 
-                if (cooldownRestante > 0f)
-                    return $"Recarga: {FormatearTiempo(cooldownRestante)}";
+            case TipoHabilidadActiva.GolpeCriticoGarantizado:
+            {
+                float efectoRestante = ObtenerEfectoRestante(tipo);
 
-                if (gameManager.ObtenerDpsAutomaticoTotalActual() <= 0)
-                    return "Necesitas DPS pasivo";
+                if (efectoRestante > 0f)
+                    return $"Activo: {FormatearTiempo(efectoRestante)}";
 
-                return "Lista";
+                return "";
+            }
 
             default:
-                return "Próximamente";
+                return "";
         }
     }
 
@@ -212,6 +265,7 @@ public class ActiveSkillManager : MonoBehaviour
         switch (tipo)
         {
             case TipoHabilidadActiva.LluviaDeGolpes:
+            {
                 float cooldownRestante = ObtenerCooldownRestante(tipo);
 
                 if (cooldownRestante > 0f)
@@ -224,6 +278,22 @@ public class ActiveSkillManager : MonoBehaviour
                     return "SIN DPS";
 
                 return "NO LISTA";
+            }
+
+            case TipoHabilidadActiva.GolpeCriticoGarantizado:
+            {
+                float efectoRestante = ObtenerEfectoRestante(tipo);
+
+                if (efectoRestante > 0f)
+                    return "ACTIVA";
+
+                float cooldownRestante = ObtenerCooldownRestante(tipo);
+
+                if (cooldownRestante > 0f)
+                    return FormatearTiempo(cooldownRestante);
+
+                return "NO LISTA";
+            }
 
             default:
                 return "--";
@@ -246,6 +316,9 @@ public class ActiveSkillManager : MonoBehaviour
 
         lluviaCooldownFinalUtcTicks = 0;
 
+        golpeCriticoCooldownFinalUtcTicks = 0;
+        golpeCriticoEfectoFinalUtcTicks = 0;
+
         for (int i = 0; i < data.habilidadesActivas.Count; i++)
         {
             ActiveSkillCooldownSaveData habilidadGuardada = data.habilidadesActivas[i];
@@ -258,10 +331,15 @@ public class ActiveSkillManager : MonoBehaviour
                 case TipoHabilidadActiva.LluviaDeGolpes:
                     lluviaCooldownFinalUtcTicks = habilidadGuardada.cooldownFinalUtcTicks;
                     break;
+
+                case TipoHabilidadActiva.GolpeCriticoGarantizado:
+                    golpeCriticoCooldownFinalUtcTicks = habilidadGuardada.cooldownFinalUtcTicks;
+                    golpeCriticoEfectoFinalUtcTicks = habilidadGuardada.efectoFinalUtcTicks;
+                    break;
             }
         }
 
-        LimpiarCooldownsTerminados();
+        LimpiarTiemposTerminados();
         RefrescarUI();
     }
 
@@ -278,7 +356,15 @@ public class ActiveSkillManager : MonoBehaviour
         data.habilidadesActivas.Add(new ActiveSkillCooldownSaveData
         {
             tipoHabilidad = TipoHabilidadActiva.LluviaDeGolpes,
-            cooldownFinalUtcTicks = lluviaCooldownFinalUtcTicks
+            cooldownFinalUtcTicks = lluviaCooldownFinalUtcTicks,
+            efectoFinalUtcTicks = 0
+        });
+
+        data.habilidadesActivas.Add(new ActiveSkillCooldownSaveData
+        {
+            tipoHabilidad = TipoHabilidadActiva.GolpeCriticoGarantizado,
+            cooldownFinalUtcTicks = golpeCriticoCooldownFinalUtcTicks,
+            efectoFinalUtcTicks = golpeCriticoEfectoFinalUtcTicks
         });
     }
 
@@ -290,6 +376,10 @@ public class ActiveSkillManager : MonoBehaviour
         {
             case TipoHabilidadActiva.LluviaDeGolpes:
                 cooldownFinalTicks = lluviaCooldownFinalUtcTicks;
+                break;
+
+            case TipoHabilidadActiva.GolpeCriticoGarantizado:
+                cooldownFinalTicks = golpeCriticoCooldownFinalUtcTicks;
                 break;
         }
 
@@ -305,12 +395,47 @@ public class ActiveSkillManager : MonoBehaviour
         return (float)restante.TotalSeconds;
     }
 
-    private void LimpiarCooldownsTerminados()
+    private float ObtenerEfectoRestante(TipoHabilidadActiva tipo)
+    {
+        long efectoFinalTicks = 0;
+
+        switch (tipo)
+        {
+            case TipoHabilidadActiva.GolpeCriticoGarantizado:
+                efectoFinalTicks = golpeCriticoEfectoFinalUtcTicks;
+                break;
+        }
+
+        if (efectoFinalTicks <= 0)
+            return 0f;
+
+        DateTime fechaFinalEfecto = new DateTime(efectoFinalTicks, DateTimeKind.Utc);
+        TimeSpan restante = fechaFinalEfecto - DateTime.UtcNow;
+
+        if (restante.TotalSeconds <= 0)
+            return 0f;
+
+        return (float)restante.TotalSeconds;
+    }
+
+    private void LimpiarTiemposTerminados()
     {
         if (lluviaCooldownFinalUtcTicks > 0 &&
             ObtenerCooldownRestante(TipoHabilidadActiva.LluviaDeGolpes) <= 0f)
         {
             lluviaCooldownFinalUtcTicks = 0;
+        }
+
+        if (golpeCriticoCooldownFinalUtcTicks > 0 &&
+            ObtenerCooldownRestante(TipoHabilidadActiva.GolpeCriticoGarantizado) <= 0f)
+        {
+            golpeCriticoCooldownFinalUtcTicks = 0;
+        }
+
+        if (golpeCriticoEfectoFinalUtcTicks > 0 &&
+            ObtenerEfectoRestante(TipoHabilidadActiva.GolpeCriticoGarantizado) <= 0f)
+        {
+            golpeCriticoEfectoFinalUtcTicks = 0;
         }
     }
 

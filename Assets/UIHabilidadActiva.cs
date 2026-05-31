@@ -67,7 +67,11 @@ public class UIHabilidadActiva : MonoBehaviour
             textoDescripcion.text = manager.ObtenerDescripcion(tipoHabilidad);
 
         if (textoEstado != null)
-            textoEstado.text = manager.ObtenerEstado(tipoHabilidad);
+        {
+            string estado = manager.ObtenerEstado(tipoHabilidad);
+            textoEstado.text = estado;
+            textoEstado.gameObject.SetActive(!string.IsNullOrWhiteSpace(estado));
+        }
 
         bool puedeUsarse = manager.PuedeUsarHabilidad(tipoHabilidad);
 

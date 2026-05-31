@@ -178,6 +178,15 @@ public class GameManager : MonoBehaviour
 
         double dañoFinal = dañoPorClick;
 
+        BuscarActiveSkillManagerSiHaceFalta();
+
+        if (activeSkillManager != null && activeSkillManager.DebeForzarCriticoClick())
+        {
+            esCritico = true;
+            dañoFinal *= multiplicadorCriticoClickActual;
+            return dañoFinal;
+        }
+
         float probabilidadCritico = Mathf.Clamp01((float)probabilidadCriticoClickActual);
 
         if (probabilidadCritico > 0 && UnityEngine.Random.value < probabilidadCritico)

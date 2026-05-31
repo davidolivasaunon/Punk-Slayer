@@ -43,4 +43,7 @@ public class ActiveSkillCooldownSaveData
 {
     public TipoHabilidadActiva tipoHabilidad;
     public long cooldownFinalUtcTicks;
+
+    // Para habilidades con duración activa, como Golpe Crítico Garantizado.
+    public long efectoFinalUtcTicks;
 }
