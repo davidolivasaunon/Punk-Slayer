@@ -566,7 +566,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &118671231
 RectTransform:
   m_ObjectHideFlags: 0
@@ -853,10 +853,10 @@ RectTransform:
   - {fileID: 2145587404}
   m_Father: {fileID: 1924415232}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 352.75, y: -4}
+  m_SizeDelta: {x: 697.5, y: 250}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!222 &178187345
 CanvasRenderer:
@@ -1230,7 +1230,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Button
+  m_text: "Pr\xF3ximamente"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -1257,12 +1257,12 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 24
-  m_fontSizeBase: 24
+  m_fontSize: 50
+  m_fontSizeBase: 50
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_fontSizeMax: 50
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -2054,9 +2054,9 @@ RectTransform:
   m_Father: {fileID: 1827571549}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: -17, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &397728269
 MonoBehaviour:
@@ -2199,10 +2199,10 @@ RectTransform:
   - {fileID: 2007974823}
   m_Father: {fileID: 1924415232}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 352.75, y: -520}
+  m_SizeDelta: {x: 697.5, y: 250}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!222 &399917257
 CanvasRenderer:
@@ -2377,7 +2377,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Button
+  m_text: Habilidades
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -2404,12 +2404,12 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 24
+  m_fontSize: 50
   m_fontSizeBase: 24
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_fontSizeMax: 50
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -3153,7 +3153,7 @@ RectTransform:
   m_Father: {fileID: 966493739}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 20, y: 20}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -3680,10 +3680,10 @@ RectTransform:
   - {fileID: 91281181}
   m_Father: {fileID: 1924415232}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 1058.25, y: -262}
+  m_SizeDelta: {x: 697.5, y: 250}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!222 &565390001
 CanvasRenderer:
@@ -3949,9 +3949,9 @@ RectTransform:
   m_Father: {fileID: 456778558}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_SizeDelta: {x: -17, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &662125724
 MonoBehaviour:
@@ -4929,10 +4929,10 @@ RectTransform:
   - {fileID: 1873340891}
   m_Father: {fileID: 1924415232}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 352.75, y: -262}
+  m_SizeDelta: {x: 697.5, y: 250}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!222 &922715183
 CanvasRenderer:
@@ -6982,7 +6982,7 @@ RectTransform:
   m_Father: {fileID: 1438464497}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 20, y: 20}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -7531,7 +7531,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1427997736
 RectTransform:
   m_ObjectHideFlags: 0
@@ -7952,7 +7952,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Button
+  m_text: "H\xE9roes"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -7979,12 +7979,12 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 24
+  m_fontSize: 50
   m_fontSizeBase: 24
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_fontSizeMax: 50
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -9294,396 +9294,503 @@ MonoBehaviour:
   listaUIHeroes:
   - {fileID: 0}
   listaHeroes:
-  - nombre: El Machacacrestas
+  - nombre: Javilin, el Machacacrestas
     nivel: 0
     precioBase: 10
-    "da\xF1oBase": 5
+    "da\xF1oBase": 1
     factorCrecimiento: 1.07
     desbloqueado: 1
     tipoHeroe: 1
     fotoDelHeroe: {fileID: 5599816471379483731, guid: ef4816735a6e8164ea1c2850e5242ef7, type: 3}
     listaMejoras:
-    - nombre: Habilidad 1
-      coste: 0
-      tipoMejora: 8
-      valorEfecto: 100
-      habilidadActivaADesbloquear: 0
-      comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 2
-      coste: 0
-      tipoMejora: 10
-      valorEfecto: 2
-      habilidadActivaADesbloquear: 1
-      comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: "Desbloquea Golpe Cr\xEDtico Garantizado. Durante 30 segundos,
-        todos tus clicks son cr\xEDticos."
-    - nombre: Habilidad 3
-      coste: 0
-      tipoMejora: 10
-      valorEfecto: 2
-      habilidadActivaADesbloquear: 2
-      comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 4
-      coste: 0
-      tipoMejora: 10
-      valorEfecto: 2
-      habilidadActivaADesbloquear: 3
-      comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: Desbloquea Marca de Recompensa. Durante 30 segundos, los enemigos
-        dan x10 oro y los bosses x25.
-    - nombre: Habilidad 5
-      coste: 0
-      tipoMejora: 10
-      valorEfecto: 2
-      habilidadActivaADesbloquear: 4
-      comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: "Desbloquea Sobrecarga Heroica. Durante 30 segundos, cada click
-        aumenta el DPS total un 1%, hasta un m\xE1ximo de 100%."
-    - nombre: Habilidad 6
-      coste: 0
+    - nombre: "Pu\xF1o Antimugre"
+      coste: 100
       tipoMejora: 0
       valorEfecto: 2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-  - nombre: El Dicktaduro
+      nivelNecesario: 10
+      iconoMejora: {fileID: 781241165871257361, guid: da9ebdc21734a9341ad79d711707275e, type: 3}
+      descripcion: "Javil\xEDn no soporta el hedor de las crestas grasientas ni la
+        chuler\xEDa barata. Cuando aprieta el pu\xF1o, no golpea por deporte: golpea
+        para limpiar la calle a base de nudillos. Duplica el da\xF1o de sus golpes."
+    - nombre: Cadena de Castigo
+      coste: 400
+      tipoMejora: 0
+      valorEfecto: 2
+      habilidadActivaADesbloquear: 0
+      comprada: 0
+      nivelNecesario: 25
+      iconoMejora: {fileID: 6600609995340045124, guid: d034db0ccd6630346a9b2ee7e3b20b6e, type: 3}
+      descripcion: "Cada eslab\xF3n que cuelga de Javil\xEDn cuenta una pelea, una
+        bronca o una mand\xEDbula rota. Cuando entra en ritmo, sus golpes pesan como
+        hierro y caen como sentencia. Duplica el da\xF1o de sus golpes."
+    - nombre: Mirada de Desprecio
+      coste: 2000
+      tipoMejora: 0
+      valorEfecto: 2
+      habilidadActivaADesbloquear: 2
+      comprada: 0
+      nivelNecesario: 50
+      iconoMejora: {fileID: 57017397473766247, guid: 512feeda25cd7f444861ba158f5c7930, type: 3}
+      descripcion: "Antes de soltar el golpe, Javil\xEDn clava esa mirada por encima
+        de las gafas que deja claro que ya te considera basura callejera. El rival
+        duda; \xE9l no. Triplica el da\xF1o de sus golpes."
+    - nombre: Doble Nudillo
+      coste: 10000
+      tipoMejora: 0
+      valorEfecto: 3
+      habilidadActivaADesbloquear: 3
+      comprada: 0
+      nivelNecesario: 75
+      iconoMejora: {fileID: -5058685219683031934, guid: 4631b41a05ef19941ba33b8a466c44b4, type: 3}
+      descripcion: "Javil\xEDn ya no pega como un mat\xF3n cualquiera: enlaza izquierda
+        y derecha con una precisi\xF3n enfermiza, como si cada punk de la ciudad
+        le debiera una. Triplica el da\xF1o de sus golpes."
+    - nombre: Lluvia de Hostias
+      coste: 100000
+      tipoMejora: 10
+      valorEfecto: 2
+      habilidadActivaADesbloquear: 0
+      comprada: 0
+      nivelNecesario: 100
+      iconoMejora: {fileID: 3708052546798751571, guid: 56899c15fe1345f4d940643d27682462, type: 3}
+      descripcion: "Cuando Javil\xEDn se\xF1ala a un punk, el resto del equipo entiende
+        la orden sin preguntar. Pu\xF1os, botas, balas, golpes sucios y mala leche
+        caen todos al mismo tiempo sobre el desgraciado elegido. Activa una paliza
+        colectiva que aumenta brutalmente la presi\xF3n ofensiva."
+    - nombre: Machacacrestas
+      coste: 500000
+      tipoMejora: 0
+      valorEfecto: 4
+      habilidadActivaADesbloquear: 0
+      comprada: 0
+      nivelNecesario: 150
+      iconoMejora: {fileID: -531858337822551064, guid: 61d0c26a18129144dbf34cf11a00be08, type: 3}
+      descripcion: "No es un mote: es una advertencia. Donde otros ven una cresta
+        pintarrajeada, Javil\xEDn ve un blanco perfecto. Y cuando descarga todo su
+        odio, no quedan ni postura, ni peinado, ni dignidad. Cuadruplica el da\xF1o
+        de sus golpes."
+  - nombre: "Dani, el Guardi\xE1n de la Frontera"
     nivel: 0
     precioBase: 85
     "da\xF1oBase": 8
     factorCrecimiento: 1.075
     desbloqueado: 0
     tipoHeroe: 0
-    fotoDelHeroe: {fileID: -7267211153834402417, guid: 723482fe8c6376b4d9ed6afd528823ba, type: 3}
+    fotoDelHeroe: {fileID: -2000062608463621333, guid: ef3d044ea2fb4ed4cb0f3a8ec7614268, type: 3}
     listaMejoras:
-    - nombre: Habilidad 1
-      coste: 0
+    - nombre: "Munici\xF3n de Juicio"
+      coste: 750
       tipoMejora: 0
       valorEfecto: 2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 2
-      coste: 0
+      nivelNecesario: 10
+      iconoMejora: {fileID: 2330945248921342309, guid: e1d4cb60cb4e8814ba46a0ee38e98b76, type: 3}
+      descripcion: "Dani no dispara por rabia, dispara con criterio. Cada bala que
+        carga lleva una sentencia fr\xEDa para los que convierten la ciudad en basura.
+        Duplica el da\xF1o de Dani."
+    - nombre: "R\xE1faga Disciplinada"
+      coste: 2500
       tipoMejora: 0
       valorEfecto: 2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 3
-      coste: 0
+      nivelNecesario: 25
+      iconoMejora: {fileID: -125796140809465066, guid: 82b6a319e4b72464fb2f645053ac1bb9, type: 3}
+      descripcion: "Donde otros vac\xEDan el cargador haciendo ruido, Dani cuenta
+        los disparos, controla el retroceso y deja que el caos se estrelle contra
+        su entrenamiento. Duplica el da\xF1o de Dani."
+    - nombre: Blanco Marcado
+      coste: 15000
       tipoMejora: 0
       valorEfecto: 2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 4
-      coste: 0
+      nivelNecesario: 50
+      iconoMejora: {fileID: -2626461535673338814, guid: 8954101d5a4e8f94cb2f1215b3f157a4, type: 3}
+      descripcion: "En cuanto Dani fija la mira, el objetivo deja de ser una amenaza
+        y pasa a ser un problema con soluci\xF3n inmediata. Duplica el da\xF1o de
+        Dani."
+    - nombre: Barrido de Frontera
+      coste: 120000
       tipoMejora: 0
-      valorEfecto: 2
+      valorEfecto: 2.5
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 5
-      coste: 0
+      nivelNecesario: 75
+      iconoMejora: {fileID: -442858516551595074, guid: 3bc7926b6ddc8474ea91870fe1a0795f, type: 3}
+      descripcion: "Dani traza una l\xEDnea invisible en mitad del campo de batalla.
+        Quien la cruza con malas intenciones descubre demasiado tarde que esa frontera
+        se defiende a plomo. Multiplica por 2.5 el da\xF1o de Dani."
+    - nombre: Protocolo Purga
+      coste: 1000000
       tipoMejora: 0
-      valorEfecto: 2
+      valorEfecto: 2.5
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-  - nombre: Maestro Coco
+      nivelNecesario: 100
+      iconoMejora: {fileID: 4091227411147502061, guid: 5a95816d23bba674aaae18ca03cd87da, type: 3}
+      descripcion: "Para Dani, la ciudad no se salva con discursos: se salva eliminando
+        lo que la pudre desde dentro. Cuando activa el protocolo, no hay advertencias,
+        solo ejecuci\xF3n t\xE1ctica. Multiplica por 2.5 el da\xF1o de Dani."
+  - nombre: Manolo, el Dictador
     nivel: 0
     precioBase: 900
     "da\xF1oBase": 20
     factorCrecimiento: 1.07
     desbloqueado: 0
     tipoHeroe: 1
-    fotoDelHeroe: {fileID: -5853282129380991116, guid: a38382b9cb2d15e45b5b6f1076788ffd, type: 3}
+    fotoDelHeroe: {fileID: 8230872164300931044, guid: 70607c9afa1ad1e4ba4509bb5bc44719, type: 3}
     listaMejoras:
-    - nombre: Habilidad 1
-      coste: 0
+    - nombre: "Pu\xF1o de Hierro"
+      coste: 5000
       tipoMejora: 0
       valorEfecto: 2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 2
-      coste: 0
+      nivelNecesario: 10
+      iconoMejora: {fileID: -3984607736687694640, guid: 573e9c6ca8b6efa4fa443190fae3a4d3, type: 3}
+      descripcion: "Manolo no discute, no negocia y no tolera el desorden. Cuando
+        alza el pu\xF1o, lo hace para recordar que en su mundo la autoridad no se
+        cuestiona: se impone. Duplica el da\xF1o de Manolo."
+    - nombre: "Pisot\xF3n Correctivo"
+      coste: 20000
       tipoMejora: 0
       valorEfecto: 2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 3
-      coste: 0
+      nivelNecesario: 25
+      iconoMejora: {fileID: -7241312964582760298, guid: 887c1c1b42deede429259b71d52515f1, type: 3}
+      descripcion: "Para Manolo, la rebeld\xEDa no merece comprensi\xF3n, solo correcci\xF3n.
+        Su respuesta al caos siempre es la misma: aplastarlo hasta que aprenda a
+        obedecer. Duplica el da\xF1o de Manolo."
+    - nombre: Voz de Mando
+      coste: 150000
       tipoMejora: 0
-      valorEfecto: 2
+      valorEfecto: 2.5
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 4
-      coste: 0
+      nivelNecesario: 50
+      iconoMejora: {fileID: 6887480672152482493, guid: 4074bc4fb58f1e54bbd05d154c7c9a92, type: 3}
+      descripcion: "La voz de Manolo no inspira: somete. Cada orden que lanza retumba
+        como una sentencia, quebrando la voluntad de cualquiera que a\xFAn se aferre
+        al caos. Multiplica por 2.5 el da\xF1o de Manolo."
+    - nombre: Purga Selectiva
+      coste: 900000
       tipoMejora: 0
-      valorEfecto: 2
+      valorEfecto: 4
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 5
-      coste: 0
-      tipoMejora: 0
-      valorEfecto: 2
+      nivelNecesario: 75
+      iconoMejora: {fileID: 3340326049856017459, guid: b0c3f046e4ab298449c1a6d437d4b438, type: 3}
+      descripcion: "Manolo no ve personas, ve elementos que deben ser eliminados
+        para restaurar el orden. Cuando fija un objetivo, deja de existir como problema
+        y pasa a ser un ejemplo. Cuadruplica el da\xF1o de Manolo."
+    - nombre: Orden Absoluto
+      coste: 4000000
+      tipoMejora: 2
+      valorEfecto: 1.2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-  - nombre: Heroe 4
+      nivelNecesario: 100
+      iconoMejora: {fileID: 2811297262677992346, guid: 550f32813823ed44cbba995c70dc5650, type: 3}
+      descripcion: "Cuando Manolo impone su doctrina, todos los dem\xE1s dejan de
+        actuar como individuos y empiezan a moverse como piezas de una maquinaria
+        perfecta. Bajo su mando, la fuerza del grupo se organiza, se endurece y golpea
+        con una disciplina implacable. Aumenta el DPS global un 20%."
+  - nombre: Lya, la Guardiana del Bosque
     nivel: 0
     precioBase: 8000
     "da\xF1oBase": 35
     factorCrecimiento: 1.065
     desbloqueado: 0
     tipoHeroe: 2
-    fotoDelHeroe: {fileID: 0}
+    fotoDelHeroe: {fileID: -9221435982343743173, guid: 6c5518ffd924e8b46a384786c2a988a6, type: 3}
     listaMejoras:
-    - nombre: Habilidad 1
-      coste: 0
-      tipoMejora: 0
-      valorEfecto: 2
+    - nombre: "Canto del Mart\xEDn Pescador"
+      coste: 40000
+      tipoMejora: 2
+      valorEfecto: 1.2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 2
-      coste: 0
-      tipoMejora: 0
-      valorEfecto: 2
+      nivelNecesario: 10
+      iconoMejora: {fileID: -1745865208188110109, guid: edb8e23d6ffa13b4ba27f05e85fa07a7, type: 3}
+      descripcion: "Cuando el mart\xEDn pescador de Lya canta, el bosque entero responde.
+        Sus notas atraviesan el ruido de la chatarra y recuerdan al equipo que la
+        vida tambi\xE9n sabe luchar. Aumenta el DPS global un 20%."
+    - nombre: Alas del Sotobosque
+      coste: 130000
+      tipoMejora: 2
+      valorEfecto: 1.2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 3
-      coste: 0
-      tipoMejora: 0
-      valorEfecto: 2
+      nivelNecesario: 25
+      iconoMejora: {fileID: 5320876880482336902, guid: fa591f8d1e2adbc46a1f37b037a31b89, type: 3}
+      descripcion: "Lya extiende la calma del bosque sobre sus aliados como un refugio
+        de plumas, ra\xEDces y hojas vivas. Bajo esa protecci\xF3n, cada golpe encuentra
+        mejor su camino. Aumenta el DPS global un 20%."
+    - nombre: "Bast\xF3n de Ra\xEDz Viva"
+      coste: 900000
+      tipoMejora: 2
+      valorEfecto: 1.2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 4
-      coste: 0
-      tipoMejora: 0
-      valorEfecto: 2
+      nivelNecesario: 50
+      iconoMejora: {fileID: 7169754720516118031, guid: b704780c68284a94d8c3960a65366e2b, type: 3}
+      descripcion: "El bast\xF3n de Lya no est\xE1 tallado en madera muerta: sigue
+        creciendo, escuchando y protegiendo. Cada ra\xEDz que despierta empuja al
+        grupo con una fuerza antigua. Aumenta el DPS global un 20%."
+    - nombre: Bandada Guardiana
+      coste: 4000000
+      tipoMejora: 2
+      valorEfecto: 1.2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 5
-      coste: 0
-      tipoMejora: 0
-      valorEfecto: 2
+      nivelNecesario: 75
+      iconoMejora: {fileID: -3729662317067643715, guid: f36a8d7a86bf0eb4e8709daac500be9d, type: 3}
+      descripcion: "Lya nunca camina sola. Sobre ella vuela una bandada que observa,
+        gu\xEDa y golpea donde el bosque lo ordena. Cuando sus aves toman el cielo,
+        todo el equipo pelea con m\xE1s precisi\xF3n. Aumenta el DPS global un 20%."
+    - nombre: "Picado del R\xEDo Azul"
+      coste: 40000000
+      tipoMejora: 9
+      valorEfecto: 0.01
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-  - nombre: Heroe 5
+      nivelNecesario: 100
+      iconoMejora: {fileID: 3601098306256614597, guid: 5e9c26b9373f31d41ae5dbecabe23245, type: 3}
+      descripcion: "El mart\xEDn pescador espera el instante perfecto antes de lanzarse
+        como una flecha azul contra el agua. Lya ense\xF1a al equipo esa misma precisi\xF3n:
+        cada click cae con la fuerza acumulada de todos. Tus clicks a\xF1aden un
+        1% del DPS global como da\xF1o adicional."
+  - nombre: Valle, la Embaucadora
     nivel: 0
     precioBase: 100000
     "da\xF1oBase": 250
     factorCrecimiento: 1.07
     desbloqueado: 0
     tipoHeroe: 1
-    fotoDelHeroe: {fileID: 0}
+    fotoDelHeroe: {fileID: 3733082473636314784, guid: 8b5ce2f27a4eae84aa9e228327061618, type: 3}
     listaMejoras:
-    - nombre: Habilidad 1
-      coste: 0
+    - nombre: Disparo a Bocajarro
+      coste: 600000
       tipoMejora: 0
       valorEfecto: 2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 2
-      coste: 0
+      nivelNecesario: 10
+      iconoMejora: {fileID: -4558816743914929742, guid: b47e991a8ae07be4aa9e3756c2054c84, type: 3}
+      descripcion: "Valle no necesita entender las rarezas de los punkys para saber
+        c\xF3mo hacerlos callar. Cuando apunta a quemarropa, su pistola habla un
+        idioma mucho m\xE1s claro que cualquier modernidad. Duplica el da\xF1o de
+        Valle."
+    - nombre: "Bot\xEDn Maldito"
+      coste: 2000000
       tipoMejora: 0
       valorEfecto: 2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 3
-      coste: 0
+      nivelNecesario: 25
+      iconoMejora: {fileID: 614289918862340424, guid: 2708e0e7b2702a843972bf6ce10dd563, type: 3}
+      descripcion: "Hay tesoros que prometen fortuna y otros que solo traen ruina.
+        Valle ha tocado ambos, y aprendi\xF3 a convertir cada trofeo robado en una
+        amenaza para quien se cruce en su rumbo. Duplica el da\xF1o de Valle."
+    - nombre: Rumbo de Caza
+      coste: 12000000
       tipoMejora: 0
-      valorEfecto: 2
+      valorEfecto: 2.5
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 4
-      coste: 0
+      nivelNecesario: 50
+      iconoMejora: {fileID: 5364468741499333821, guid: 7e77014aaa9badb409cb3002d72dc6a3, type: 3}
+      descripcion: "Mientras los dem\xE1s se pierden entre ruido y postureo, Valle
+        siempre encuentra el rumbo correcto: el que lleva directo al cuello del enemigo
+        o a su bolsillo. Con la br\xFAjula del instinto bien clavada, nunca dispara
+        al azar. Multiplica por 2.5 el da\xF1o de Valle."
+    - nombre: Corte de Abordaje
+      coste: 80000000
       tipoMejora: 0
-      valorEfecto: 2
+      valorEfecto: 4
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 5
-      coste: 0
-      tipoMejora: 0
-      valorEfecto: 2
+      nivelNecesario: 75
+      iconoMejora: {fileID: 5704990631079029923, guid: d5f2532789601fc4c8dedeb6e4e79c63, type: 3}
+      descripcion: "Cuando se acaba la distancia, empieza el abordaje. Valle desenvaina
+        con la misma sonrisa con la que enga\xF1a, y cada mandoble suyo parece una
+        ola que arrasa con todo a su paso. Cuadruplica el da\xF1o de Valle."
+    - nombre: Dedo Tramposo
+      coste: 600000000
+      tipoMejora: 6
+      valorEfecto: 0.05
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-  - nombre: Heroe 6
+      nivelNecesario: 100
+      iconoMejora: {fileID: 6277682661934825729, guid: 97ce60897a4d8684e8c8df8ed30457f1, type: 3}
+      descripcion: "Valle nunca juega limpio si puede jugar mejor. Sus manos conocen
+        atajos, trucos y el instante exacto para apretar el gatillo cuando m\xE1s
+        duele. Aumenta un 5% la probabilidad de cr\xEDtico en los clicks."
+    - nombre: Marca del Corsario
+      coste: 25000000000
+      tipoMejora: 10
+      valorEfecto: 2
+      habilidadActivaADesbloquear: 1
+      comprada: 0
+      nivelNecesario: 125
+      iconoMejora: {fileID: 9032216058513411822, guid: c5d8399486895cc4d8c57455d17d9426, type: 3}
+      descripcion: "Valle fija el objetivo como si marcara a una presa en mitad de
+        la tormenta. Durante un instante no hay dudas, ni viento, ni suerte: solo
+        una l\xEDnea perfecta entre su arma y el punto d\xE9bil del desgraciado de
+        turno"
+  - nombre: Van, el Dardo Rojo
     nivel: 0
     precioBase: 1200000
     "da\xF1oBase": 1300
     factorCrecimiento: 1.075
     desbloqueado: 0
     tipoHeroe: 0
-    fotoDelHeroe: {fileID: 0}
+    fotoDelHeroe: {fileID: -7436761943035434926, guid: fae39af110b54024480d34047052e085, type: 3}
     listaMejoras:
-    - nombre: Habilidad 1
-      coste: 0
+    - nombre: "Espiral Carmes\xED"
+      coste: 7000000
       tipoMejora: 0
       valorEfecto: 2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 2
-      coste: 0
+      nivelNecesario: 10
+      iconoMejora: {fileID: 8905904102720092818, guid: 7f5ea29c4fb536244a3362816871ef4e, type: 3}
+      descripcion: "Van hace girar el dardo como si el aire le obedeciera. El cable
+        dibuja un c\xEDrculo rojo a su alrededor y todo punk que entra en su radio
+        aprende demasiado tarde que la distancia era una mentira. Duplica el da\xF1o
+        de Van."
+    - nombre: Punta Sin Aviso
+      coste: 25000000
       tipoMejora: 0
       valorEfecto: 2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 3
-      coste: 0
+      nivelNecesario: 25
+      iconoMejora: {fileID: -6409447685305306325, guid: 1b10f248e1834c949b5db13891797f22, type: 3}
+      descripcion: "Cuando Van mueve la mu\xF1eca, el ataque ya ha empezado. La punta
+        aparece donde nadie la espera, atravesando defensas, chatarra y egos punk
+        con una precisi\xF3n insultante. Duplica el da\xF1o de Van."
+    - nombre: Pulso de Seda Roja
+      coste: 220000000
       tipoMejora: 0
       valorEfecto: 2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 4
-      coste: 0
+      nivelNecesario: 50
+      iconoMejora: {fileID: 2809065502279719127, guid: bdf9acc10c5c72647b723137f9d05e7e, type: 3}
+      descripcion: "Para otros, el arma de Van es un cable imposible de controlar.
+        Para \xE9l, es una extensi\xF3n de sus dedos. Cada tir\xF3n, cada giro y
+        cada pausa convierten el caos en una coreograf\xEDa letal. Duplica el da\xF1o
+        de Van."
+    - nombre: Paso Fantasma
+      coste: 1500000000
       tipoMejora: 0
-      valorEfecto: 2
+      valorEfecto: 2.5
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 5
-      coste: 0
+      nivelNecesario: 75
+      iconoMejora: {fileID: 4170139236293588530, guid: ef95eadfb1b99c644b6c0bf912f14b25, type: 3}
+      descripcion: "Van se mueve tan r\xE1pido que los punkys no saben si est\xE1n
+        mirando al verdadero o a una sombra que ya pas\xF3. Cuando reaccionan, el
+        dardo ya ha trazado su sentencia. Multiplica por 2.5 el da\xF1o de Van."
+    - nombre: Nudo Final
+      coste: 14000000000
       tipoMejora: 0
-      valorEfecto: 2
+      valorEfecto: 2.5
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-  - nombre: Heroe 7
+      nivelNecesario: 100
+      iconoMejora: {fileID: -5980440486608823298, guid: 670a9aef960e1914e869273d13245dae, type: 3}
+      descripcion: "El cable rodea, aprieta y gu\xEDa la punta hacia el \xFAnico
+        lugar que importa. Van no necesita fuerza bruta: solo un instante de tensi\xF3n
+        perfecta para cerrar la pelea. Multiplica por 2.5 el da\xF1o de Van."
+  - nombre: Jorge, el Chef Errante
     nivel: 0
     precioBase: 12000000
     "da\xF1oBase": 3250
     factorCrecimiento: 1.07
     desbloqueado: 0
     tipoHeroe: 1
-    fotoDelHeroe: {fileID: 0}
+    fotoDelHeroe: {fileID: 1326383333699321550, guid: 4b02bf793eba1834faab378f0a9feaa7, type: 3}
     listaMejoras:
-    - nombre: Habilidad 1
-      coste: 0
+    - nombre: "Sart\xE9n de Supervivencia"
+      coste: 50000000
       tipoMejora: 0
       valorEfecto: 2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 2
-      coste: 0
+      nivelNecesario: 10
+      iconoMejora: {fileID: -9076189342977540701, guid: 595e3ae172600f7489e40a4fca9c00da, type: 3}
+      descripcion: "Jorge nunca tuvo un arma de verdad, pero despu\xE9s de tantos
+        golpes, su sart\xE9n ya impone m\xE1s respeto que muchas espadas. Abollada,
+        chamuscada y fiable: la herramienta perfecta para cocinar\u2026 o repartir.
+        Duplica el da\xF1o de Jorge."
+    - nombre: Puchero de Batalla
+      coste: 150000000
       tipoMejora: 0
       valorEfecto: 2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 3
-      coste: 0
+      nivelNecesario: 25
+      iconoMejora: {fileID: -1234122042506219558, guid: 380d2cdc54d8c2c47a5a4c5e2c1d895c, type: 3}
+      descripcion: "Nadie sabe exactamente qu\xE9 echa al caldero, y probablemente
+        \xE9l tampoco. Pero cuando el guiso empieza a hervir, Jorge entra en calor,
+        se crece y pelea como si hubiera desayunado rabia con especias. Duplica el
+        da\xF1o de Jorge."
+    - nombre: Corte a lo Bestia
+      coste: 1550000000
       tipoMejora: 0
-      valorEfecto: 2
+      valorEfecto: 2.5
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 4
-      coste: 0
+      nivelNecesario: 50
+      iconoMejora: {fileID: -7899307450460051668, guid: 57622cf9239829444bc0739580044cb1, type: 3}
+      descripcion: "La t\xE9cnica de Jorge no sale en ning\xFAn libro de cocina.
+        \xC9l corta deprisa, mal y con demasiada fuerza\u2026 pero lo cierto es que,
+        cuando se pone serio con el cuchillo, todo lo que tiene delante acaba hecho
+        pedazos. Multiplica por 2.5 el da\xF1o de Jorge."
+    - nombre: Banquete del Desastre
+      coste: 13000000000
       tipoMejora: 0
-      valorEfecto: 2
+      valorEfecto: 4
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 5
-      coste: 0
-      tipoMejora: 0
-      valorEfecto: 2
+      nivelNecesario: 75
+      iconoMejora: {fileID: 7425839751853146660, guid: 11ed6c57396f1d64b8848a50d2f704ce, type: 3}
+      descripcion: "A veces el plato sale torcido, quemado o directamente peligroso.
+        Pero cuando Jorge acierta por puro milagro, sirve una barbaridad digna de
+        leyenda: pesada, brutal y capaz de devolverle la fuerza hasta al m\xE1s reventado.
+        Cuadruplica el da\xF1o de Jorge."
+    - nombre: Comida que Reanima
+      coste: 80000000000
+      tipoMejora: 2
+      valorEfecto: 1.2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
+      nivelNecesario: 100
+      iconoMejora: {fileID: -2589432951832362777, guid: 57fa96dbc08315844b18ea7d39d3dc0a, type: 3}
+      descripcion: "Nadie conf\xEDa del todo en el aspecto de sus recetas, pero todo
+        el mundo repite. Entre cucharadas dudosas y sabores imposibles, Jorge logra
+        lo impensable: que el equipo vuelva al combate con m\xE1s energ\xEDa, m\xE1s
+        mala leche y menos preguntas. Aumenta el DPS global un 20%."
+    - nombre: Toque del Chef
+      coste: 400000000000
+      tipoMejora: 9
+      valorEfecto: 0.01
+      habilidadActivaADesbloquear: 0
+      comprada: 0
+      nivelNecesario: 125
+      iconoMejora: {fileID: -3080401415183795320, guid: d0196ff119048f142bd53333278e4f04, type: 3}
+      descripcion: "Jorge siempre termina sus platos con un gesto final: un pellizco,
+        un chorrito o un meneo de sart\xE9n que lo cambia todo. En combate pasa lo
+        mismo: cuando metes mano en el momento justo, cada click aprovecha la fuerza
+        de todo el grupo. Tus clicks a\xF1aden un 1% del DPS global como da\xF1o
+        adicional."
   - nombre: Heroe 8
     nivel: 0
     precioBase: 130000000
@@ -11070,7 +11177,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 778}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &1924415233
 MonoBehaviour:
@@ -11161,7 +11268,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 40}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &1929094147
 MonoBehaviour:
@@ -11305,10 +11412,10 @@ RectTransform:
   - {fileID: 459983051}
   m_Father: {fileID: 1924415232}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 1058.25, y: -4}
+  m_SizeDelta: {x: 697.5, y: 250}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &1957131925
 MonoBehaviour:
