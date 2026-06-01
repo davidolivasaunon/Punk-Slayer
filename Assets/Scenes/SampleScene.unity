@@ -9791,330 +9791,451 @@ MonoBehaviour:
         mismo: cuando metes mano en el momento justo, cada click aprovecha la fuerza
         de todo el grupo. Tus clicks a\xF1aden un 1% del DPS global como da\xF1o
         adicional."
-  - nombre: Heroe 8
+  - nombre: "\xC1lvaro, el Glitch"
     nivel: 0
     precioBase: 130000000
     "da\xF1oBase": 11500
     factorCrecimiento: 1.07
     desbloqueado: 0
     tipoHeroe: 1
-    fotoDelHeroe: {fileID: 0}
+    fotoDelHeroe: {fileID: -125069937070268417, guid: 8898441ffce3a734aa5a3ada2e6204ec, type: 3}
     listaMejoras:
-    - nombre: Habilidad 1
-      coste: 0
+    - nombre: 'Corte Pixelado '
+      coste: 500000000
       tipoMejora: 0
       valorEfecto: 2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 2
-      coste: 0
+      nivelNecesario: 10
+      iconoMejora: {fileID: -6109946792833808181, guid: 90d417a6a862ab34e8b4f1395b42335b, type: 3}
+      descripcion: "\xC1lvaro no ataca como los dem\xE1s: corta el espacio como si
+        fuera c\xF3digo defectuoso. Su espada de ne\xF3n atraviesa la realidad a
+        base de p\xEDxeles rotos y errores que solo \xE9l sabe aprovechar. Duplica
+        el da\xF1o de \xC1lvaro."
+    - nombre: Combo Imposible
+      coste: 2100000000
       tipoMejora: 0
       valorEfecto: 2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 3
-      coste: 0
+      nivelNecesario: 25
+      iconoMejora: {fileID: -3899030034280339015, guid: 5039de542af60384ebad521c0fd39239, type: 3}
+      descripcion: "Donde otros machacan botones, \xC1lvaro encuentra patrones. Cada
+        movimiento suyo parece una cadena de inputs perfecta, ejecutada con la precisi\xF3n
+        de alguien que ha vivido demasiado tiempo dentro del sistema. Duplica el
+        da\xF1o de \xC1lvaro."
+    - nombre: Desfase de Latencia
+      coste: 20000000000
       tipoMejora: 0
-      valorEfecto: 2
+      valorEfecto: 2.5
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 4
-      coste: 0
+      nivelNecesario: 50
+      iconoMejora: {fileID: 600878952943057581, guid: a3bb09a54aba0074188da87a98c50530, type: 3}
+      descripcion: "A veces \xC1lvaro no parece moverse: simplemente aparece donde
+        ya deber\xEDa estar. Su cuerpo se desfasa del flujo normal y deja tras de
+        s\xED im\xE1genes rotas, como si el enemigo luchara contra varias versiones
+        de \xE9l a la vez. Multiplica por 2.5 el da\xF1o de \xC1lvaro."
+    - nombre: Overclock Heroico
+      coste: 145000000000
       tipoMejora: 0
-      valorEfecto: 2
+      valorEfecto: 4
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 5
-      coste: 0
-      tipoMejora: 0
-      valorEfecto: 2
+      nivelNecesario: 75
+      iconoMejora: {fileID: 3902825728523047603, guid: 5f39814d947d24e4ca385e9d91355a9a, type: 3}
+      descripcion: "Cuando \xC1lvaro fuerza el sistema m\xE1s all\xE1 de sus l\xEDmites,
+        todo en \xE9l se acelera: reflejos, potencia y brutalidad digital. Durante
+        ese pico de rendimiento, deja de ser un jugador del sistema para convertirse
+        en su fallo m\xE1s peligroso. Cuadruplica el da\xF1o de \xC1lvaro."
+    - nombre: Loot Corrupto
+      coste: 1000000000000
+      tipoMejora: 3
+      valorEfecto: 1.2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-  - nombre: Heroe 9
+      nivelNecesario: 100
+      iconoMejora: {fileID: -7735234788927846575, guid: 1cfb2ead655091e4fa37400198600f06, type: 3}
+      descripcion: "All\xED donde otros ven recompensas normales, \xC1lvaro encuentra
+        duplicados, drops extra y recompensas mal cerradas por el sistema. Nadie
+        sabe c\xF3mo lo hace, pero cada victoria deja m\xE1s bot\xEDn cuando \xE9l
+        anda cerca. Aumenta el oro global un 20%."
+    - nombre: Hackeo de Sistemas
+      coste: 7000000000000
+      tipoMejora: 10
+      valorEfecto: 2
+      habilidadActivaADesbloquear: 2
+      comprada: 0
+      nivelNecesario: 125
+      iconoMejora: {fileID: 8509230893595614384, guid: 179c69f65938d254cbe241b95e0790e5, type: 3}
+      descripcion: "\xC1lvaro clava la mirada en el n\xFAcleo del entorno y fuerza
+        una intrusi\xF3n directa. Barreras, reglas y l\xEDmites empiezan a fallar
+        mientras el cibermundo responde a su voluntad. Durante unos instantes, pelea
+        con el sistema abierto en canal. Activa un hackeo temporal que altera el
+        combate a su favor."
+  - nombre: Paco, el Rematador Nocturno
     nivel: 0
     precioBase: 1550000000
     "da\xF1oBase": 62500
     factorCrecimiento: 1.075
     desbloqueado: 0
     tipoHeroe: 0
-    fotoDelHeroe: {fileID: 0}
+    fotoDelHeroe: {fileID: -8980632782191397494, guid: 845d805082ad04f40aea1420fef29933, type: 3}
     listaMejoras:
-    - nombre: Habilidad 1
-      coste: 0
+    - nombre: "Saque Sombr\xEDo"
+      coste: 6500000000
       tipoMejora: 0
       valorEfecto: 2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 2
-      coste: 0
+      nivelNecesario: 10
+      iconoMejora: {fileID: -8077049852531084511, guid: 878a4986c88b86c44be4bf54567b1e14, type: 3}
+      descripcion: "Paco no empieza los combates con una advertencia, los empieza
+        con un saque envuelto en oscuridad. La bola sale de su mano como una amenaza
+        violeta, directa al orgullo del primer punk que se atreva a mirar. Duplica
+        el da\xF1o de Paco."
+    - nombre: Salto de Medianoche
+      coste: 28000000000
       tipoMejora: 0
       valorEfecto: 2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 3
-      coste: 0
+      nivelNecesario: 25
+      iconoMejora: {fileID: -2631272980312320695, guid: 42b6f82b851be644f8d1179524197ede, type: 3}
+      descripcion: "Cuando Paco salta, parece que la noche lo empuja desde abajo.
+        Se eleva por encima del caos, del ruido y de las crestas mugrientas, preparando
+        un remate que nadie sabe bloquear. Duplica el da\xF1o de Paco."
+    - nombre: Palma Fantasma
+      coste: 250000000000
       tipoMejora: 0
       valorEfecto: 2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 4
-      coste: 0
+      nivelNecesario: 50
+      iconoMejora: {fileID: 4086856907808004288, guid: 1abe5d89ea688eb40afb7489fa4e017d, type: 3}
+      descripcion: "Sus remates no siempre se ven venir. A veces solo aparece una
+        mano entre las sombras, toca la bola en el \xE1ngulo imposible y el rival
+        entiende demasiado tarde que ya perdi\xF3 el punto. Duplica el da\xF1o de
+        Paco."
+    - nombre: Clavada del Abismo
+      coste: 2300000000000
       tipoMejora: 0
-      valorEfecto: 2
+      valorEfecto: 2.5
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 5
-      coste: 0
+      nivelNecesario: 75
+      iconoMejora: {fileID: 5833705169172940761, guid: bd6caf8fd00d9c94c99957556b633930, type: 3}
+      descripcion: "Paco no remata hacia el suelo: abre un agujero en \xE9l. La bola
+        cae envuelta en sombra pura, rompe el campo de batalla y convierte cada impacto
+        en una sentencia imposible de levantar. Multiplica por 2.5 el da\xF1o de
+        Paco."
+    - nombre: Remate Nocturno
+      coste: 15000000000000
       tipoMejora: 0
-      valorEfecto: 2
+      valorEfecto: 2.5
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-  - nombre: Heroe 10
+      nivelNecesario: 100
+      iconoMejora: {fileID: -2982770587977786853, guid: 9cd5645817c3a1749bbcd20654a1d75a, type: 3}
+      descripcion: "Cuando Paco carga su remate definitivo, la cancha desaparece
+        y solo queda la ca\xEDda. La bola cruza la oscuridad como un meteorito violeta,
+        directa al punto d\xE9bil del enemigo. Multiplica por 2.5 el da\xF1o de Paco."
+  - nombre: Mario, Maestro Reflejo
     nivel: 0
     precioBase: 13000000000
     "da\xF1oBase": 80000
     factorCrecimiento: 1.065
     desbloqueado: 0
     tipoHeroe: 2
-    fotoDelHeroe: {fileID: 0}
+    fotoDelHeroe: {fileID: -3798039284245757127, guid: 02913f08876f62643af3e618fdade9ff, type: 3}
     listaMejoras:
-    - nombre: Habilidad 1
-      coste: 0
+    - nombre: Palma del Equilibrio
+      coste: 45000000000
       tipoMejora: 0
       valorEfecto: 2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 2
-      coste: 0
-      tipoMejora: 0
+      nivelNecesario: 10
+      iconoMejora: {fileID: -1167352013228605952, guid: b3018cb2940ae6d4e869e27f7a945011, type: 3}
+      descripcion: "Mario no golpea con rabia, sino con equilibrio perfecto. Su palma
+        avanza serena, limpia y firme, como si cada impacto estuviera decidido mucho
+        antes de tocar al enemigo. Duplica el da\xF1o de Mario."
+    - nombre: "Meditaci\xF3n Productiva"
+      coste: 180000000000
+      tipoMejora: 4
+      valorEfecto: 0.1
+      habilidadActivaADesbloquear: 0
+      comprada: 0
+      nivelNecesario: 25
+      iconoMejora: {fileID: 1039171309387539765, guid: a3afb3571f12b7e478c876451969ffe9, type: 3}
+      descripcion: "Mientras otros creen que la quietud es perder el tiempo, Mario
+        demuestra lo contrario. Incluso en silencio, incluso lejos del combate, su
+        esp\xEDritu sigue trabajando y convierte la ausencia en progreso. Aumenta
+        un 10% las ganancias offline."
+    - nombre: Reloj Interior
+      coste: 1400000000000
+      tipoMejora: 5
       valorEfecto: 2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 3
-      coste: 0
-      tipoMejora: 0
+      nivelNecesario: 50
+      iconoMejora: {fileID: 3389767122478868486, guid: ff98c7d5357956a4aac0ff8d7bff6244, type: 3}
+      descripcion: "Para Mario, el tiempo no corre: respira. Cada instante se expande
+        dentro de su disciplina, permiti\xE9ndole conservar m\xE1s progreso incluso
+        cuando nadie lo observa. Aumenta en 2 horas el tiempo m\xE1ximo offline acumulable."
+    - nombre: Fortuna del Silencio
+      coste: 8000000000000
+      tipoMejora: 4
+      valorEfecto: 1.1
+      habilidadActivaADesbloquear: 0
+      comprada: 0
+      nivelNecesario: 75
+      iconoMejora: {fileID: 6329233261494849572, guid: 300a169a0c752424a9c73bc2830e0042, type: 3}
+      descripcion: "En la quietud de la noche, Mario encuentra un tipo de abundancia
+        que el ruido nunca podr\xEDa darle. Lo que el jugador deja en pausa, \xE9l
+        lo transforma en recompensa con paciencia mon\xE1stica. Aumenta un 10% las
+        ganancias offline."
+    - nombre: Luna de la Paciencia
+      coste: 50000000000000
+      tipoMejora: 5
       valorEfecto: 2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 4
-      coste: 0
-      tipoMejora: 0
-      valorEfecto: 2
-      habilidadActivaADesbloquear: 0
-      comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 5
-      coste: 0
-      tipoMejora: 0
-      valorEfecto: 2
-      habilidadActivaADesbloquear: 0
-      comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-  - nombre: Heroe 11
+      nivelNecesario: 100
+      iconoMejora: {fileID: -4913064944439231360, guid: 76255f05f1cedda41946a0bbb701ead9, type: 3}
+      descripcion: "Mario entiende que toda cosecha tiene su ritmo. Bajo la luna,
+        el progreso no se detiene: madura. Su paciencia alarga el tiempo en que la
+        ausencia sigue dando frutos. Aumenta un 2 horas el tiempo m\xE1ximo offline
+        acumulable."
+  - nombre: "Lucy, Zarpa Carmes\xED"
     nivel: 0
     precioBase: 157500000000
     "da\xF1oBase": 600000
     factorCrecimiento: 1.07
     desbloqueado: 0
     tipoHeroe: 1
-    fotoDelHeroe: {fileID: 0}
+    fotoDelHeroe: {fileID: -682497791687151440, guid: 7423a882ecb798845bfdb7f46a8e1222, type: 3}
     listaMejoras:
-    - nombre: Habilidad 1
-      coste: 0
+    - nombre: "Ara\xF1azo de Sal\xF3n"
+      coste: 600000000000
       tipoMejora: 0
       valorEfecto: 2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 2
-      coste: 0
+      nivelNecesario: 10
+      iconoMejora: {fileID: 7684938872768788714, guid: e4ddc1649a562b64fa8372c566ff5b62, type: 3}
+      descripcion: "Lucyblr no necesita perder la compostura para abrir carne. Un
+        gesto elegante de su mu\xF1eca basta para dejar una marca roja, limpia y
+        humillante sobre cualquier punk que confunda glamour con debilidad. Duplica
+        el da\xF1o de Lucyblr."
+    - nombre: Etiqueta Violenta
+      coste: 2200000000000
       tipoMejora: 0
       valorEfecto: 2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 3
-      coste: 0
+      nivelNecesario: 25
+      iconoMejora: {fileID: -1384177588968888474, guid: 8ca42c9de528be149b1ec96413602e1a, type: 3}
+      descripcion: "Hay damas que corrigen con palabras. Lucyblr prefiere corregir
+        con ambas manos. Sus garras cruzadas dejan claro que la educaci\xF3n tambi\xE9n
+        puede ir acompa\xF1ada de sangre. Duplica el da\xF1o de Lucyblr."
+    - nombre: Salto de Caza
+      coste: 18000000000000
       tipoMejora: 0
-      valorEfecto: 2
+      valorEfecto: 2.5
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 4
-      coste: 0
+      nivelNecesario: 50
+      iconoMejora: {fileID: 7305492503786411935, guid: cb5b4dd204ae63a4fbdd2445cd686db2, type: 3}
+      descripcion: "Cuando Lucyblr decide que alguien es su presa, desaparece la
+        dama y aparece el instinto. Se lanza con una gracia imposible, como una bestia
+        nacida para caer justo encima del cuello equivocado. Multiplica por 2.5 el
+        da\xF1o de Lucyblr."
+    - nombre: Barrido Escarlata
+      coste: 150000000000000
       tipoMejora: 0
-      valorEfecto: 2
+      valorEfecto: 4
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 5
-      coste: 0
-      tipoMejora: 0
-      valorEfecto: 2
+      nivelNecesario: 75
+      iconoMejora: {fileID: -5327226647980239023, guid: 974d3801c16468a40852104ded38a4bf, type: 3}
+      descripcion: "Sus garras no solo cortan: barren. Con un movimiento amplio,
+        violento y precioso a la vez, Lucyblr convierte el campo de batalla en una
+        pasarela de heridas abiertas. Cuadruplica el da\xF1o de Lucyblr."
+    - nombre: Ojo de Depredadora
+      coste: 1000000000000000
+      tipoMejora: 6
+      valorEfecto: 0.05
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-  - nombre: Heroe 12
+      nivelNecesario: 100
+      iconoMejora: {fileID: -9119638324575697403, guid: bc797a53e51fd6f4a8e50b03a0752c02, type: 3}
+      descripcion: "Lucyblr nunca golpea al azar. Observa, sonr\xEDe y espera el
+        segundo exacto en el que el rival baja la guardia. Entonces clava la zarpa
+        justo donde m\xE1s duele. Aumenta un 5% la probabilidad de cr\xEDtico en
+        los clicks."
+    - nombre: "Coraz\xF3n Desgarrado"
+      coste: 8000000000000000
+      tipoMejora: 7
+      valorEfecto: 0.25
+      habilidadActivaADesbloquear: 0
+      comprada: 0
+      nivelNecesario: 125
+      iconoMejora: {fileID: -5791977446794791675, guid: c5580ebd6fa724a44ba7ae6028a69dd2, type: 3}
+      descripcion: "Si Lucyblr encuentra el punto d\xE9bil, no se conforma con herir:
+        despedaza. Sus cr\xEDticos no son simples golpes afortunados, sino remates
+        brutales que dejan al enemigo roto por dentro y por fuera. Aumenta un 25%
+        el da\xF1o cr\xEDtico de los clicks."
+  - nombre: Dory, la Dama del Corcel
     nivel: 0
     precioBase: 1653750000000
     "da\xF1oBase": 2250000
     factorCrecimiento: 1.07
     desbloqueado: 0
     tipoHeroe: 1
-    fotoDelHeroe: {fileID: 0}
+    fotoDelHeroe: {fileID: 7772574757783906471, guid: bfb19db68f03cf24e8aae07fd6ee1169, type: 3}
     listaMejoras:
-    - nombre: Habilidad 1
-      coste: 0
+    - nombre: Lanza de Estirpe
+      coste: 6000000000000
       tipoMejora: 0
       valorEfecto: 2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 2
-      coste: 0
+      nivelNecesario: 10
+      iconoMejora: {fileID: -2071916508969176795, guid: 5d074488d084b104184e64c05d8d3771, type: 3}
+      descripcion: "Dory no empu\xF1a su lanza como un simple arma, sino como el
+        s\xEDmbolo de una tradici\xF3n de coraje, disciplina y elegancia marcial.
+        Cuando la alza, cada estocada lleva el peso de su linaje y la fuerza de su
+        convicci\xF3n. Duplica el da\xF1o de Dory."
+    - nombre: Pisada de Guerra
+      coste: 20000000000000
       tipoMejora: 0
       valorEfecto: 2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 3
-      coste: 0
+      nivelNecesario: 25
+      iconoMejora: {fileID: -3437382670552257748, guid: f738d456325187049a7e7c403e1f157b, type: 3}
+      descripcion: "El corcel de Dory no solo acompa\xF1a: irrumpe. Cada pezu\xF1a
+        golpea el suelo con la autoridad de quien ha nacido para abrir paso entre
+        el caos y aplastar la insolencia de los que se interponen. Duplica el da\xF1o
+        de Dory."
+    - nombre: Carga de la Dama
+      coste: 150000000000000
       tipoMejora: 0
-      valorEfecto: 2
+      valorEfecto: 2.5
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 4
-      coste: 0
+      nivelNecesario: 50
+      iconoMejora: {fileID: -4624166557718658638, guid: d9668e4731ba157488f096f450d2ced9, type: 3}
+      descripcion: "Cuando Dory baja la lanza y su corcel acelera, no queda espacio
+        para la duda. Jinete y montura avanzan como una sola voluntad, atravesando
+        el campo de batalla con una elegancia feroz imposible de frenar. Multiplica
+        por 2.5 el da\xF1o de Dory."
+    - nombre: "Barrido de Caballer\xEDa"
+      coste: 1200000000000000
       tipoMejora: 0
-      valorEfecto: 2
+      valorEfecto: 4
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 5
-      coste: 0
-      tipoMejora: 0
-      valorEfecto: 2
+      nivelNecesario: 75
+      iconoMejora: {fileID: -205934380251398656, guid: a7f50dd2dd079b540aa94f88e1c157d8, type: 3}
+      descripcion: "Dory gira la lanza con una precisi\xF3n impecable y limpia el
+        frente con la autoridad de quien ha entrenado para no fallar jam\xE1s. Cada
+        barrido suyo parece una orden silenciosa que el enemigo obedece cayendo.
+        Cuadruplica el da\xF1o de Dory."
+    - nombre: Honor de la Caballeriza
+      coste: 9000000000000000
+      tipoMejora: 2
+      valorEfecto: 1.2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-  - nombre: Heroe 13
+      nivelNecesario: 100
+      iconoMejora: {fileID: -854122449747432056, guid: 17b48eb6ef687d04fa44a500fa8ad25d, type: 3}
+      descripcion: "La sola presencia de Dory impone orden, calma y determinaci\xF3n.
+        Bajo su ejemplo, el grupo se endereza, afila su prop\xF3sito y combate con
+        la misma nobleza firme con la que ella gu\xEDa a su corcel. Aumenta el DPS
+        global un 20%."
+    - nombre: Marca del Estribo
+      coste: 45000000000000000
+      tipoMejora: 9
+      valorEfecto: 0.01
+      habilidadActivaADesbloquear: 0
+      comprada: 0
+      nivelNecesario: 125
+      iconoMejora: {fileID: -5528284668406739082, guid: c1b4e90969e04c3459b0e432be4d7494, type: 3}
+      descripcion: "Dory ense\xF1a que un combate se decide en el punto exacto de
+        contacto: el instante en que la montura pisa firme y la lanza encuentra su
+        blanco. Con su gu\xEDa, cada click aprovecha la fuerza acumulada de todo
+        el grupo y la convierte en un golpe certero. Tus clicks a\xF1aden un 1% del
+        DPS global como da\xF1o adicional."
+  - nombre: Lario, el Lobo Solitario
     nivel: 0
     precioBase: 19100812500000
     "da\xF1oBase": 12403125
     factorCrecimiento: 1.075
     desbloqueado: 0
     tipoHeroe: 0
-    fotoDelHeroe: {fileID: 0}
+    fotoDelHeroe: {fileID: 400066091837862750, guid: c43be28c6c90a8041887b9cf348f3e31, type: 3}
     listaMejoras:
-    - nombre: Habilidad 1
-      coste: 0
+    - nombre: Disparo de la Niebla
+      coste: 75000000000000
       tipoMejora: 0
       valorEfecto: 2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 2
-      coste: 0
+      nivelNecesario: 10
+      iconoMejora: {fileID: 2720292944827027106, guid: 577faa71f8ace06438d918170ca0d5f0, type: 3}
+      descripcion: "Lario no anuncia su presencia. Desde la sombra, su ballesta susurra
+        primero y sentencia despu\xE9s. Cuando el virote sale cubierto de energ\xEDa
+        azul, la presa ya est\xE1 marcada aunque a\xFAn no lo sepa. Duplica el da\xF1o
+        de Lario."
+    - nombre: Colmillo de Acero
+      coste: 300000000000000
       tipoMejora: 0
       valorEfecto: 2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 3
-      coste: 0
+      nivelNecesario: 25
+      iconoMejora: {fileID: -3951887885456980973, guid: 6f824f8d19e869547b12afecde02c5b0, type: 3}
+      descripcion: "Cuando el combate se cierra, Lario deja de cazar a distancia.
+        Entonces habla el acero corto, r\xE1pido y letal, como un mordisco limpio
+        destinado a abrir carne antes de que el enemigo reaccione. Duplica el da\xF1o
+        de Lario."
+    - nombre: Aullido del Alfa
+      coste: 2500000000000000
       tipoMejora: 0
       valorEfecto: 2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 4
-      coste: 0
+      nivelNecesario: 50
+      iconoMejora: {fileID: 4979130386774441855, guid: 36617f2e416cde14487e88b4c4661584, type: 3}
+      descripcion: "El lobo no solo acompa\xF1a a Lario: extiende su voluntad. Cuando
+        el aullido rompe la noche, el miedo se cuela en los huesos del enemigo y
+        el cazador entra en su terreno natural. Duplica el da\xF1o de Lario."
+    - nombre: "Cacer\xEDa Gemela"
+      coste: 15000000000000000
       tipoMejora: 0
-      valorEfecto: 2
+      valorEfecto: 2.5
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 5
-      coste: 0
+      nivelNecesario: 75
+      iconoMejora: {fileID: 6628755290236135363, guid: 358058acebf240f49a978b637d06c737, type: 3}
+      descripcion: "Lario y su lobo atacan como si compartieran un solo instinto.
+        Uno distrae, el otro remata; uno muerde, el otro atraviesa. Quien queda atrapado
+        entre ambos descubre demasiado tarde que nunca luch\xF3 contra un hombre
+        solo. Multiplica por 2.5 el da\xF1o de Lario."
+    - nombre: Marca del Solitario
+      coste: 1.25e+17
       tipoMejora: 0
-      valorEfecto: 2
+      valorEfecto: 2.5
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
+      nivelNecesario: 100
+      iconoMejora: {fileID: 2325178465214051219, guid: 06d1209adea75894285ba470bc0e6509, type: 3}
+      descripcion: "Lario no persigue por impulso, persigue por destino. Cuando clava
+        su marca sobre el terreno, la presa deja de tener escapatoria: la noche la
+        encierra, el lobo la acorrala y el golpe final cae con una precisi\xF3n despiadada.
+        Multiplica por 2.5 el da\xF1o de Lario."
   - nombre: Heroe 14
     nivel: 0
     precioBase: 182325937500000
