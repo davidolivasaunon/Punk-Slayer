@@ -10236,276 +10236,385 @@ MonoBehaviour:
         su marca sobre el terreno, la presa deja de tener escapatoria: la noche la
         encierra, el lobo la acorrala y el golpe final cae con una precisi\xF3n despiadada.
         Multiplica por 2.5 el da\xF1o de Lario."
-  - nombre: Heroe 14
+  - nombre: Aki, el Coloso Amarillo
     nivel: 0
     precioBase: 182325937500000
     "da\xF1oBase": 31640625
     factorCrecimiento: 1.07
     desbloqueado: 0
     tipoHeroe: 1
-    fotoDelHeroe: {fileID: 0}
+    fotoDelHeroe: {fileID: 8611055529046371575, guid: f4c3ee920491bd04fa1bc7739b220874, type: 3}
     listaMejoras:
-    - nombre: Habilidad 1
-      coste: 0
+    - nombre: "B\xEDceps Tropical"
+      coste: 600000000000000
       tipoMejora: 0
       valorEfecto: 2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 2
-      coste: 0
+      nivelNecesario: 10
+      iconoMejora: {fileID: 523795843859204432, guid: 5b6985cc84012fc42a9a443db8b45981, type: 3}
+      descripcion: "Aki no presume por ego, presume porque sabe que unos buenos b\xEDceps
+        tambi\xE9n levantan la moral del grupo. Cuando aprieta el brazo y la energ\xEDa
+        amarilla chisporrotea, hasta los punkys entienden que esa fiesta va a doler.
+        Duplica el da\xF1o de Aki."
+    - nombre: "Pu\xF1etazo Vitam\xEDnico"
+      coste: 2000000000000000
       tipoMejora: 0
       valorEfecto: 2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 3
-      coste: 0
+      nivelNecesario: 25
+      iconoMejora: {fileID: 7569148308927383693, guid: 545119a86bde5f347817f887ed874ef6, type: 3}
+      descripcion: "Aki sonr\xEDe, saluda y, cuando toca repartir, lanza un golpe
+        tan limpio como devastador. Su pu\xF1o va cargado de buen rollo, potencia
+        bruta y una cantidad absurda de energ\xEDa. Duplica el da\xF1o de Aki."
+    - nombre: Hierro y Potasio
+      coste: 15000000000000000
       tipoMejora: 0
-      valorEfecto: 2
+      valorEfecto: 2.5
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 4
-      coste: 0
+      nivelNecesario: 50
+      iconoMejora: {fileID: -6245801780725468404, guid: 443e754294e31934f815c79154345a1d, type: 3}
+      descripcion: "Su rutina mezcla pesas, disciplina y esa obsesi\xF3n casi religiosa
+        por el amarillo que nadie termina de cuestionar. Cada repetici\xF3n endurece
+        sus m\xFAsculos y convierte su cuerpo en una m\xE1quina de aplastar punkys
+        a base de gimnasio. Multiplica por 2.5 el da\xF1o de Aki."
+    - nombre: Aterrizaje Forzoso
+      coste: 1.2e+17
       tipoMejora: 0
-      valorEfecto: 2
+      valorEfecto: 4
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 5
-      coste: 0
-      tipoMejora: 0
-      valorEfecto: 2
+      nivelNecesario: 75
+      iconoMejora: {fileID: 1755840202274678388, guid: 66e74bc654add6b4da26e214e0f464ff, type: 3}
+      descripcion: "Cuando Aki se lanza al combate, no entra: aterriza. El suelo
+        tiembla, el aire explota y los que estaban demasiado serios descubren de
+        golpe que la fiesta acaba de empezar\u2026 justo encima de sus caras. Cuadruplica
+        el da\xF1o de Aki."
+    - nombre: Ritmo del Coloso
+      coste: 8e+17
+      tipoMejora: 2
+      valorEfecto: 1.2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-  - nombre: Heroe 15
+      nivelNecesario: 100
+      iconoMejora: {fileID: 2467669805033553857, guid: 6ec615da69f3b8c4685d3b9ba8642615, type: 3}
+      descripcion: "Aki sabe que una buena pelea mejora con buena m\xFAsica. Cuando
+        sube el volumen y marca el ritmo, el grupo entero se contagia de su energ\xEDa,
+        se mueve con m\xE1s ganas y golpea con m\xE1s fuerza. Aumenta el DPS global
+        un 20%."
+    - nombre: "Subid\xF3n del P\xFAblico"
+      coste: 5e+18
+      tipoMejora: 9
+      valorEfecto: 0.01
+      habilidadActivaADesbloquear: 0
+      comprada: 0
+      nivelNecesario: 125
+      iconoMejora: {fileID: 6090652375092359770, guid: 76f86176a82fa7c44ab51e95c6815d2f, type: 3}
+      descripcion: "Aki no pelea solo: arrastra al p\xFAblico con \xE9l. Cada gesto
+        suyo enciende a la gente, y cuando el ambiente explota, hasta el m\xE1s peque\xF1o
+        de tus clicks lleva detr\xE1s la fuerza acumulada de todo el equipo. Tus
+        clicks a\xF1aden un 1% del DPS global como da\xF1o adicional."
+  - nombre: Gabriel, la Daga Negra
     nivel: 0
     precioBase: 1627258992187500
     "da\xF1oBase": 59326172
     factorCrecimiento: 1.065
     desbloqueado: 0
     tipoHeroe: 2
-    fotoDelHeroe: {fileID: 0}
+    fotoDelHeroe: {fileID: 114401742945475965, guid: 58321301d18d83342b926c297d629794, type: 3}
     listaMejoras:
-    - nombre: Habilidad 1
-      coste: 0
+    - nombre: "Tajo de Rapi\xF1a"
+      coste: 5000000000000000
       tipoMejora: 0
       valorEfecto: 2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 2
-      coste: 0
-      tipoMejora: 0
-      valorEfecto: 2
+      nivelNecesario: 10
+      iconoMejora: {fileID: 1507754126512648502, guid: 052ef24bde862d84a86c5750ce1a0f0f, type: 3}
+      descripcion: "Gabriel no lucha por gloria ni por honor: lucha porque todo combate
+        es una oportunidad de sacar tajada. Su daga negra entra y sale con la rapidez
+        de una mano experta, dejando al rival m\xE1s pobre y bastante m\xE1s herido.
+        Duplica el da\xF1o de Gabriel."
+    - nombre: Bolsa Ligera
+      coste: 12500000000000000
+      tipoMejora: 3
+      valorEfecto: 1.25
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 3
-      coste: 0
-      tipoMejora: 0
-      valorEfecto: 2
+      nivelNecesario: 25
+      iconoMejora: {fileID: 6849259494520743838, guid: 35ca745bcd27d78449e1d6c75fe74137, type: 3}
+      descripcion: "Gabriel tiene un talento especial para notar cu\xE1ndo una bolsa
+        pesa demasiado\u2026 y arreglarlo. Donde otros solo ven chatarra y cad\xE1veres,
+        \xE9l ve monedas mal vigiladas esperando cambiar de due\xF1o. Aumenta el
+        oro global un 25%."
+    - nombre: Dedos de Sombra
+      coste: 80000000000000000
+      tipoMejora: 3
+      valorEfecto: 1.25
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 4
-      coste: 0
-      tipoMejora: 0
-      valorEfecto: 2
+      nivelNecesario: 50
+      iconoMejora: {fileID: 708054175533381613, guid: 10de3a0e5f230a74a97652b234281dca, type: 3}
+      descripcion: "Nadie sabe exactamente cu\xE1ndo act\xFAa Gabriel. Solo notas
+        el resultado: un bolsillo vac\xEDo, una caja abierta y una sonrisa demasiado
+        tranquila al otro lado de la calle. Aumenta el oro global un 25%."
+    - nombre: "Bot\xEDn de Medianoche"
+      coste: 5e+17
+      tipoMejora: 3
+      valorEfecto: 1.25
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 5
-      coste: 0
-      tipoMejora: 0
-      valorEfecto: 2
+      nivelNecesario: 75
+      iconoMejora: {fileID: 2018462472199996308, guid: e1a48aa115d74fa48bb58238c0cdc289, type: 3}
+      descripcion: "La noche favorece a quien sabe moverse en silencio. Gabriel conoce
+        cada cerradura floja, cada cofre mal escondido y cada desgraciado que cree
+        que su tesoro est\xE1 seguro. Aumenta el oro global un 25%."
+    - nombre: Fortuna Robada
+      coste: 2.5e+18
+      tipoMejora: 3
+      valorEfecto: 1.5
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-  - nombre: Heroe 16
+      nivelNecesario: 100
+      iconoMejora: {fileID: 5719500267458366746, guid: c54ef6773f57e9b4484b2734879cf6dd, type: 3}
+      descripcion: "Gabriel no cree en la suerte: cree en saber d\xF3nde meter la
+        mano. Y cuando encuentra una fortuna, no se queda con unas pocas monedas;
+        arrastra el bot\xEDn entero hasta el grupo con una sonrisa de aut\xE9ntico
+        profesional. Aumenta el oro global un 50%."
+    - nombre: Marca de Recompensa
+      coste: 1.25e+19
+      tipoMejora: 10
+      valorEfecto: 2
+      habilidadActivaADesbloquear: 3
+      comprada: 0
+      nivelNecesario: 125
+      iconoMejora: {fileID: 8995520280483648541, guid: 24c95f41188ddb54bb760b5ea1ad63fe, type: 3}
+      descripcion: "Cuando Gabriel decide hacer una \u201Cvisita seria\u201D, no
+        vuelve con migajas. Revienta escondites, levanta alijos enteros y reparte
+        el bot\xEDn con esa generosidad interesada que lo hace tan \xFAtil como sospechoso.
+        Activa Marca de Recompensa"
+  - nombre: Celia, la Reina del Ruido
     nivel: 0
     precioBase: 22110000000000000
     "da\xF1oBase": 654100000
     factorCrecimiento: 1.075
     desbloqueado: 0
     tipoHeroe: 0
-    fotoDelHeroe: {fileID: 0}
+    fotoDelHeroe: {fileID: 2364195911287249879, guid: d546a1901306b0c4cbef154e19ef82a4, type: 3}
     listaMejoras:
-    - nombre: Habilidad 1
-      coste: 0
+    - nombre: Batazo de Feedback
+      coste: 75000000000000000
       tipoMejora: 0
       valorEfecto: 2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 2
-      coste: 0
+      nivelNecesario: 10
+      iconoMejora: {fileID: -465760499196432363, guid: e8cce00a13ce9e34cab0cf4c18c393bc, type: 3}
+      descripcion: "Celia no necesita una excusa para empezar la fiesta. Le basta
+        un buen beat, una sonrisa torcida y su bate cargado de mala leche para soltar
+        un primer golpe que retumba como un acople directo en la cara. Duplica el
+        da\xF1o de Celia."
+    - nombre: Bajo Distorsionado
+      coste: 2.5e+17
       tipoMejora: 0
       valorEfecto: 2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 3
-      coste: 0
+      nivelNecesario: 25
+      iconoMejora: {fileID: -2505767110987096867, guid: 3cefb536f4475fb45944319877cd3318, type: 3}
+      descripcion: "Cuando Celia sube el volumen, el sonido deja de ser m\xFAsica
+        y se convierte en agresi\xF3n organizada. Cada golpe suyo parece ir marcado
+        por un bajo tan sucio que te descoloca antes incluso del impacto. Duplica
+        el da\xF1o de Celia."
+    - nombre: Auriculares de Guerra
+      coste: 1.75e+18
       tipoMejora: 0
       valorEfecto: 2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 4
-      coste: 0
+      nivelNecesario: 50
+      iconoMejora: {fileID: 60691757431073799, guid: 5ffd8de0fbfd70241ac4430bc8861929, type: 3}
+      descripcion: "Celia se pone los cascos, desconecta del mundo y entra en su
+        propio concierto privado de destrucci\xF3n. Ah\xED dentro no existen normas,
+        solo ritmo, actitud y punkys equivoc\xE1ndose al ponerse delante. Duplica
+        el da\xF1o de Celia."
+    - nombre: "Explosi\xF3n de Estribillo"
+      coste: 1e+19
       tipoMejora: 0
-      valorEfecto: 2
+      valorEfecto: 2.5
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 5
-      coste: 0
+      nivelNecesario: 75
+      iconoMejora: {fileID: 2039270654457756550, guid: c17b29b480e66d74fb01f4f07373feb7, type: 3}
+      descripcion: "Hay canciones que se te pegan a la cabeza. Las de Celia se te
+        clavan en el pecho. Cuando entra el estribillo, todo explota: el aire vibra,
+        el suelo tiembla y los enemigos descubren que bailar no era opcional. Multiplica
+        por 2.5 el da\xF1o de Celia."
+    - nombre: Reina del Pogazo
+      coste: 8e+19
       tipoMejora: 0
-      valorEfecto: 2
+      valorEfecto: 2.5
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-  - nombre: Heroe 17
+      nivelNecesario: 100
+      iconoMejora: {fileID: -131395568874262465, guid: bb52f2f72efde7a44b10396c62bccba9, type: 3}
+      descripcion: "Cuando Celia decide soltarse de verdad, deja de parecer una simple
+        malota y se convierte en el centro de un pogo violento, brillante y absolutamente
+        devastador. Nadie sale limpio cuando ella se viene arriba. Multiplica por
+        2.5 el da\xF1o de Celia."
+  - nombre: Monty, el Melenas de las Cuerdas
     nivel: 0
     precioBase: 2.111e+17
     "da\xF1oBase": 1669000000
     factorCrecimiento: 1.07
     desbloqueado: 0
     tipoHeroe: 1
-    fotoDelHeroe: {fileID: 0}
+    fotoDelHeroe: {fileID: -5807957186364746833, guid: afa01b45025ee6d4189b0d38106eab40, type: 3}
     listaMejoras:
-    - nombre: Habilidad 1
-      coste: 0
+    - nombre: Rasgueo Incendiario
+      coste: 6e+17
       tipoMejora: 0
       valorEfecto: 2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 2
-      coste: 0
+      nivelNecesario: 10
+      iconoMejora: {fileID: 900251607733009767, guid: b8a5eb134e202a04493d88dd137fccce, type: 3}
+      descripcion: "Monty no empieza una pelea: arranca un concierto. Su primer rasgueo
+        prende el aire con chispas doradas y convierte cada cuerda vibrante en una
+        bofetada sonora contra los punkys del barrio. Duplica el da\xF1o de Monty."
+    - nombre: Acorde de Duende
+      coste: 2.5e+18
       tipoMejora: 0
       valorEfecto: 2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 3
-      coste: 0
+      nivelNecesario: 25
+      iconoMejora: {fileID: 1763084656155738430, guid: c6b0ccb993815754699ecd0b0664c0b9, type: 3}
+      descripcion: "Hay notas que no se aprenden, se llevan dentro. Cuando Monty
+        pisa el acorde correcto, algo antiguo, c\xE1lido y peligroso despierta en
+        sus dedos, haciendo que cada golpe suene con alma y mala leche. Duplica el
+        da\xF1o de Monty."
+    - nombre: Torbellino de Cuerdas
+      coste: 1.25e+19
       tipoMejora: 0
-      valorEfecto: 2
+      valorEfecto: 2.5
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 4
-      coste: 0
+      nivelNecesario: 50
+      iconoMejora: {fileID: -5491555889295329068, guid: 33a5e8d4b0977c2488b30af2c844ed0c, type: 3}
+      descripcion: "Monty acelera el ritmo hasta que la melod\xEDa deja de ser m\xFAsica
+        y se convierte en una tormenta. Las cuerdas giran, el aire se corta y cada
+        nota arrastra a los enemigos como si estuvieran atrapados en un vendaval
+        dorado. Multiplica por 2.5 el da\xF1o de Monty."
+    - nombre: "Solo Rompecr\xE1neos"
+      coste: 8.5e+19
       tipoMejora: 0
-      valorEfecto: 2
+      valorEfecto: 4
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 5
-      coste: 0
-      tipoMejora: 0
-      valorEfecto: 2
+      nivelNecesario: 75
+      iconoMejora: {fileID: 8677744961384100848, guid: fe0e12d93253a8d4eae0f2df1c3dc621, type: 3}
+      descripcion: "Cuando Monty cierra los ojos y se deja llevar, el mundo se aparta.
+        Su solo sube, revienta y cae sobre los punkys como una descarga gloriosa
+        capaz de partir el silencio, la moral y alguna que otra mand\xEDbula. Cuadruplica
+        el da\xF1o de Monty."
+    - nombre: Himno de la Banda
+      coste: 5e+20
+      tipoMejora: 2
+      valorEfecto: 1.2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-  - nombre: Heroe 18
+      nivelNecesario: 100
+      iconoMejora: {fileID: 493553201467987676, guid: c86bd5ad5105055499df5df604838f25, type: 3}
+      descripcion: "Monty sabe que una buena canci\xF3n puede levantar a cualquiera.
+        Cuando toca su himno, cada h\xE9roe encuentra el ritmo, aprieta los dientes
+        y golpea como si formara parte de una banda destinada a romper la ciudad.
+        Aumenta el DPS global un 20%."
+    - nombre: Punteo Compartido
+      coste: 3e+21
+      tipoMejora: 9
+      valorEfecto: 0.01
+      habilidadActivaADesbloquear: 0
+      comprada: 0
+      nivelNecesario: 125
+      iconoMejora: {fileID: 8503790543257971220, guid: 5cb8e5c03818a3240b6a4685eabb83d4, type: 3}
+      descripcion: "Monty marca el comp\xE1s y el equipo entero entra a tiempo. Cada
+        click cae como una nota perfectamente colocada dentro de la canci\xF3n, aprovechando
+        la fuerza conjunta de todos los h\xE9roes. Tus clicks a\xF1aden un 1% del
+        DPS global como da\xF1o adicional."
+  - nombre: Eva, la Dama del Velo Negro
     nivel: 0
     precioBase: 1.884e+18
     "da\xF1oBase": 3129000000
     factorCrecimiento: 1.065
     desbloqueado: 0
     tipoHeroe: 2
-    fotoDelHeroe: {fileID: 0}
+    fotoDelHeroe: {fileID: -5853282129380991116, guid: a38382b9cb2d15e45b5b6f1076788ffd, type: 3}
     listaMejoras:
-    - nombre: Habilidad 1
-      coste: 0
-      tipoMejora: 0
-      valorEfecto: 2
+    - nombre: "Oraci\xF3n de la Redenci\xF3n"
+      coste: 5e+18
+      tipoMejora: 2
+      valorEfecto: 1.2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 2
-      coste: 0
-      tipoMejora: 0
-      valorEfecto: 2
+      nivelNecesario: 10
+      iconoMejora: {fileID: 565798467838232997, guid: f6d4ec52d371ef04eaf1e943226d8fad, type: 3}
+      descripcion: "Eva alza su plegaria y la convierte en fuerza para todos aquellos
+        que a\xFAn combaten en nombre de algo puro. Bajo su oraci\xF3n, el grupo
+        encuentra convicci\xF3n, y cada golpe cae con el peso de una causa sagrada.
+        Aumenta el DPS global un 20%."
+    - nombre: Reliquia del Juicio
+      coste: 2e+19
+      tipoMejora: 2
+      valorEfecto: 1.2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 3
-      coste: 0
-      tipoMejora: 0
-      valorEfecto: 2
+      nivelNecesario: 25
+      iconoMejora: {fileID: 8654789367760015498, guid: 1cc4717d5bd6df44a8c8147b26d1bb50, type: 3}
+      descripcion: La reliquia que porta Eva no inspira consuelo, sino sentencia.
+        Su sola presencia recuerda al grupo que la batalla no es una simple pelea
+        callejera, sino una cruzada contra todo lo que ensucia el mundo. Aumenta
+        el DPS global un 20%.
+    - nombre: Ala del Martirio
+      coste: 1.5e+20
+      tipoMejora: 2
+      valorEfecto: 1.2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 4
-      coste: 0
-      tipoMejora: 0
-      valorEfecto: 2
+      nivelNecesario: 50
+      iconoMejora: {fileID: 4699612620537046440, guid: 04c56b28d29e9144980bb23604ffecc2, type: 3}
+      descripcion: "Eva no ofrece un camino f\xE1cil: ofrece uno puro. Sus alas no
+        cobijan a los d\xE9biles, los elevan por encima del miedo y les recuerdan
+        que combatir tambi\xE9n es una forma de penitencia. Aumenta el DPS global
+        un 20%."
+    - nombre: "Velo de Absoluci\xF3n"
+      coste: 9e+20
+      tipoMejora: 2
+      valorEfecto: 1.2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 5
-      coste: 0
-      tipoMejora: 0
+      nivelNecesario: 75
+      iconoMejora: {fileID: 7518267151465509915, guid: 3754dffeea2224f468d91c46ac8cd851, type: 3}
+      descripcion: "Tras el velo negro de Eva no hay duda, solo prop\xF3sito. Cuando
+        su presencia envuelve al grupo, toda vacilaci\xF3n desaparece y cada h\xE9roe
+        avanza como si ya hubiera sido absuelto por la propia fe. Aumenta el DPS
+        global un 20%."
+    - nombre: Purga Sagrada
+      coste: 6.66e+21
+      tipoMejora: 10
       valorEfecto: 2
-      habilidadActivaADesbloquear: 0
+      habilidadActivaADesbloquear: 5
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
+      nivelNecesario: 100
+      iconoMejora: {fileID: 6187803170651095945, guid: 3cc6d33fe9862ec4dba56188bb5236d6, type: 3}
+      descripcion: "Cuando la corrupci\xF3n se ha extendido demasiado, Eva deja de
+        hablar de salvaci\xF3n y act\xFAa como instrumento del juicio final. Su luz
+        cae sobre el mundo entero y lo reduce a cenizas purificadas, barriendo punkys,
+        impureza, pecado y toda huella de desorden. Solo entonces puede comenzar
+        un ciclo nuevo, m\xE1s limpio, m\xE1s digno y m\xE1s cercano a la perfecci\xF3n.
+        Activa el reset del mundo mediante una purga total."
   - nombre: Heroe 19
     nivel: 0
     precioBase: 2.327e+19
