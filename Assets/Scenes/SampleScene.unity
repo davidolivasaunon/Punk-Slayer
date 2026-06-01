@@ -9365,7 +9365,7 @@ MonoBehaviour:
       valorEfecto: 4
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 150
+      nivelNecesario: 125
       iconoMejora: {fileID: -531858337822551064, guid: 61d0c26a18129144dbf34cf11a00be08, type: 3}
       descripcion: "No es un mote: es una advertencia. Donde otros ven una cresta
         pintarrajeada, Javil\xEDn ve un blanco perfecto. Y cuando descarga todo su
@@ -10615,168 +10615,241 @@ MonoBehaviour:
         impureza, pecado y toda huella de desorden. Solo entonces puede comenzar
         un ciclo nuevo, m\xE1s limpio, m\xE1s digno y m\xE1s cercano a la perfecci\xF3n.
         Activa el reset del mundo mediante una purga total."
-  - nombre: Heroe 19
+  - nombre: "F\xE9lix, el Ingeniero de Combate"
     nivel: 0
     precioBase: 2.327e+19
     "da\xF1oBase": 23460000000
     factorCrecimiento: 1.07
     desbloqueado: 0
     tipoHeroe: 1
-    fotoDelHeroe: {fileID: 0}
+    fotoDelHeroe: {fileID: -9126109262729226152, guid: 174e46681a2dfdd4bb1f18fe208dad63, type: 3}
     listaMejoras:
-    - nombre: Habilidad 1
-      coste: 0
-      tipoMejora: 0
+    - nombre: Guantelete de Asalto
+      coste: 8e+19
+      tipoMejora: 1
       valorEfecto: 2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 2
-      coste: 0
-      tipoMejora: 0
+      nivelNecesario: 10
+      iconoMejora: {fileID: 5771623358357662779, guid: 1b7954197229c334eb9502fc9c39c7a3, type: 3}
+      descripcion: "F\xE9lix sabe que un buen pu\xF1etazo mejora mucho cuando lleva
+        acero, servos y una mala idea brillante detr\xE1s. Sus primeros guanteletes
+        convierten los golpes del equipo en impactos secos, pesados y mucho m\xE1s
+        dolorosos. Duplica el da\xF1o de los clicks."
+    - nombre: "Reactor de Pu\xF1o"
+      coste: 2.5e+20
+      tipoMejora: 1
       valorEfecto: 2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 3
-      coste: 0
-      tipoMejora: 0
-      valorEfecto: 2
+      nivelNecesario: 25
+      iconoMejora: {fileID: 3628229194031312188, guid: 07deef87c87d8a74a9772593307d0506, type: 3}
+      descripcion: "No basta con blindar el brazo: hay que alimentarlo. F\xE9lix
+        acopla un n\xFAcleo de energ\xEDa a sus sistemas de combate y logra que cada
+        golpe salga disparado con una potencia mec\xE1nica muy por encima de la humana.
+        Duplica el da\xF1o de los clicks."
+    - nombre: "Dron de Percusi\xF3n"
+      coste: 1.5e+21
+      tipoMejora: 8
+      valorEfecto: 10
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 4
-      coste: 0
-      tipoMejora: 0
-      valorEfecto: 2
+      nivelNecesario: 50
+      iconoMejora: {fileID: -9093936688080296817, guid: 9d5d52edf01baed4baafc177b9ebc75d, type: 3}
+      descripcion: "F\xE9lix odia desperdiciar tiempo, as\xED que construy\xF3 m\xE1quinas
+        capaces de repartir golpes incluso cuando nadie est\xE1 mirando. Sus drones
+        de combate no hablan, no dudan y no se cansan: solo detectan objetivos y
+        siguen golpeando. A\xF1ade 1 auto-click pasivo (10 clicks/s)."
+    - nombre: "Conversor Cin\xE9tico"
+      coste: 1e+22
+      tipoMejora: 9
+      valorEfecto: 0.025
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 5
-      coste: 0
-      tipoMejora: 0
-      valorEfecto: 2
+      nivelNecesario: 75
+      iconoMejora: {fileID: 2686203185486827176, guid: f8f8b9fa5c62f594d9c59720ed12da56, type: 3}
+      descripcion: "F\xE9lix logra lo impensable: canalizar la fuerza total del equipo
+        dentro de cada golpe manual. Gracias a su ingenier\xEDa, tus pu\xF1etazos
+        ya no salen solos, sino empujados por la potencia acumulada de toda la escuadra.
+        Tus clicks a\xF1aden un 2.5% del DPS global como da\xF1o adicional."
+    - nombre: "N\xFAcleo de Sincron\xEDa"
+      coste: 8e+22
+      tipoMejora: 9
+      valorEfecto: 0.025
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-  - nombre: Heroe 20
+      nivelNecesario: 100
+      iconoMejora: {fileID: 6302777636723597927, guid: b96bc39f46fcbb049bdf1da3569cf6ff, type: 3}
+      descripcion: "Cuando todos los sistemas de F\xE9lix trabajan en armon\xEDa,
+        cada click deja de ser un simple impacto y se convierte en la expresi\xF3n
+        concentrada del potencial entero del grupo. Es tecnolog\xEDa de apoyo, s\xED,
+        pero con ganas de romper mand\xEDbulas. Tus clicks a\xF1aden un 2.5% del
+        DPS global como da\xF1o adicional."
+    - nombre: Sobrecarga Heroica
+      coste: 4e+23
+      tipoMejora: 10
+      valorEfecto: 2
+      habilidadActivaADesbloquear: 4
+      comprada: 0
+      nivelNecesario: 125
+      iconoMejora: {fileID: -186915860700574673, guid: 34c4648dbb378d245bb03120ed9bdd5c, type: 3}
+      descripcion: "Cuando la situaci\xF3n exige dejar de probar prototipos y empezar
+        a romper cosas en serio, F\xE9lix libera toda la potencia de sus creaciones.
+        Guanteletes, servomotores y drones entran en modo de combate extremo, haciendo
+        que el equipo golpee con una brutalidad mec\xE1nica fuera de lo normal. Activa
+        una sobrecarga temporal que potencia al m\xE1ximo lal equipo cuanto m\xE1s
+        clicas."
+  - nombre: Alex, el Custodio de las Estrellas
     nivel: 0
     precioBase: 2.443e+20
     "da\xF1oBase": 87990000000
     factorCrecimiento: 1.07
     desbloqueado: 0
     tipoHeroe: 1
-    fotoDelHeroe: {fileID: 0}
+    fotoDelHeroe: {fileID: 4802199675827727941, guid: 512f79a493c9d04428f243dea4cfe64d, type: 3}
     listaMejoras:
-    - nombre: Habilidad 1
-      coste: 0
+    - nombre: "Trazo de Constelaci\xF3n"
+      coste: 7.5e+20
       tipoMejora: 0
       valorEfecto: 2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 2
-      coste: 0
+      nivelNecesario: 10
+      iconoMejora: {fileID: 8415719385454363813, guid: cb2bf2eb5c0f92b4ca743c20e58654b1, type: 3}
+      descripcion: "Alex no lanza ataques al azar: dibuja rutas en el firmamento
+        y deja que el cielo haga el resto. Cuando enlaza una constelaci\xF3n con
+        su magia, cada impacto cae con la precisi\xF3n fr\xEDa de una estrella se\xF1alando
+        su destino. Duplica el da\xF1o de Alex."
+    - nombre: Astrolabio del Horizonte
+      coste: 2.5e+21
       tipoMejora: 0
       valorEfecto: 2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 3
-      coste: 0
+      nivelNecesario: 25
+      iconoMejora: {fileID: -3664068428753935761, guid: 16d2b29f06cb0714db210e641d2816fd, type: 3}
+      descripcion: "Su astrolabio no sirve solo para orientarse, sino para leer el
+        pulso oculto del universo. Cada giro de sus anillos ajusta el rumbo del combate
+        y permite que la energ\xEDa estelar impacte con una fuerza mucho m\xE1s pura.
+        Duplica el da\xF1o de Alex."
+    - nombre: "\xD3rbita Coronada"
+      coste: 1.75e+22
       tipoMejora: 0
-      valorEfecto: 2
+      valorEfecto: 2.5
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 4
-      coste: 0
+      nivelNecesario: 50
+      iconoMejora: {fileID: -4234607686351596934, guid: 705054e8ef6979f459f8a650d037ccb6, type: 3}
+      descripcion: "Cuando Alex consigue alinear los cuerpos celestes en su mente,
+        el combate deja de ser una pelea y pasa a obedecer a una ley superior. Todo
+        gravita a su alrededor y cada descarga suya llega con la autoridad de un
+        orden c\xF3smico perfecto. Multiplica por 2.5 el da\xF1o de Alex."
+    - nombre: Lanza del Firmamento
+      coste: 1e+23
       tipoMejora: 0
-      valorEfecto: 2
+      valorEfecto: 4
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 5
-      coste: 0
-      tipoMejora: 0
-      valorEfecto: 2
+      nivelNecesario: 75
+      iconoMejora: {fileID: 8731002007115554686, guid: aab492b82a60958408a3cf666ed1d039, type: 3}
+      descripcion: "A veces el cielo no susurra: atraviesa. Alex concentra la luz
+        de los mapas celestes y la dispara como una lanza de pura voluntad astral,
+        atravesando la oscuridad como si el propio universo dictara sentencia. Cuadruplica
+        el da\xF1o de Alex."
+    - nombre: Ojo del Zodiaco
+      coste: 8e+23
+      tipoMejora: 6
+      valorEfecto: 0.03
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-  - nombre: Heroe 21
+      nivelNecesario: 100
+      iconoMejora: {fileID: -5911970065133173198, guid: c5f570ed5f2fa27489c6565ca7dcec35, type: 3}
+      descripcion: "Alex ha pasado tantas noches leyendo el cielo que ha aprendido
+        a reconocer el instante exacto en que todo encaja. Bajo su mirada, incluso
+        un simple click puede convertirse en un golpe perfecto, preciso y devastador.
+        Aumenta un 3% la probabilidad de cr\xEDtico de click."
+    - nombre: "Alineaci\xF3n Suprema"
+      coste: 4e+24
+      tipoMejora: 6
+      valorEfecto: 0.03
+      habilidadActivaADesbloquear: 0
+      comprada: 0
+      nivelNecesario: 125
+      iconoMejora: {fileID: -6744193575572481190, guid: 5e030446f92658f43b2a48ee98229165, type: 3}
+      descripcion: "Hay momentos en los que las estrellas, las \xF3rbitas y la intenci\xF3n
+        del combatiente convergen en una misma l\xEDnea. Alex vive para esos instantes.
+        Y cuando llegan, hasta el golpe m\xE1s peque\xF1o cae con la precisi\xF3n
+        letal de una predicci\xF3n cumplida. Aumenta un 3% la probabilidad de cr\xEDtico
+        de click."
+  - nombre: "Irene, la Guardiana del Crep\xFAsculo"
     nivel: 0
     precioBase: 2.822e+21
     "da\xF1oBase": 485000000000
     factorCrecimiento: 1.075
     desbloqueado: 0
     tipoHeroe: 0
-    fotoDelHeroe: {fileID: 0}
+    fotoDelHeroe: {fileID: -9099666455544759401, guid: 18d17f5244b2c6f4f939a0f62ffcbda7, type: 3}
     listaMejoras:
-    - nombre: Habilidad 1
-      coste: 0
+    - nombre: Filo de Luna Nueva
+      coste: 1e+22
       tipoMejora: 0
       valorEfecto: 2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 2
-      coste: 0
+      nivelNecesario: 10
+      iconoMejora: {fileID: -2005477361715412207, guid: 4eef464a555754f4986ca9f2ad53359f, type: 3}
+      descripcion: "Irene invoca la quietud de la luna nueva sobre su espada. Su
+        hoja se vuelve oscura, precisa y silenciosa, cortando a los punkys como si
+        la noche misma hubiera decidido borrar su existencia. Duplica el da\xF1o
+        de Irene."
+    - nombre: Eclipse Interior
+      coste: 5e+22
       tipoMejora: 0
       valorEfecto: 2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 3
-      coste: 0
+      nivelNecesario: 25
+      iconoMejora: {fileID: -8654479688982281036, guid: 12a2bbd358f1f004497e5660369b2a12, type: 3}
+      descripcion: "Cuando Irene cierra los ojos, deja que la sombra cubra la luz
+        dentro de ella. Ese eclipse no la debilita: la concentra. Cada golpe nace
+        de una calma oscura que convierte la duda del enemigo en condena. Duplica
+        el da\xF1o de Irene."
+    - nombre: "Plegaria del Crep\xFAsculo"
+      coste: 2.5e+23
       tipoMejora: 0
       valorEfecto: 2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 4
-      coste: 0
+      nivelNecesario: 50
+      iconoMejora: {fileID: 3323193851097717567, guid: 83165a52a5d16c242930b22b4fde93e7, type: 3}
+      descripcion: "Irene susurra una oraci\xF3n a la \xFAltima luz del d\xEDa, justo
+        cuando el mundo queda atrapado entre claridad y sombra. En ese instante,
+        su poder lunar despierta y su espada responde con una fuerza casi sagrada.
+        Duplica el da\xF1o de Irene."
+    - nombre: Manto de Medianoche
+      coste: 1.25e+24
       tipoMejora: 0
-      valorEfecto: 2
+      valorEfecto: 2.5
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
-    - nombre: Habilidad 5
-      coste: 0
+      nivelNecesario: 75
+      iconoMejora: {fileID: -3763348077211806117, guid: b0c39ac3eef1e45409c3bf0afd8807ca, type: 3}
+      descripcion: "El vestido de Irene no es solo tela: es un velo de noche viva.
+        Cuando el manto se agita, la oscuridad la envuelve, las lunas giran a su
+        alrededor y cada ataque cae con una elegancia aterradora. Multiplica por
+        2.5 el da\xF1o de Irene."
+    - nombre: Lunas Gemelas
+      coste: 8e+24
       tipoMejora: 0
-      valorEfecto: 2
+      valorEfecto: 2.5
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 0
-      iconoMejora: {fileID: 0}
-      descripcion: 
+      nivelNecesario: 100
+      iconoMejora: {fileID: 8264499430457740795, guid: 6886a64bd2577854083bdc9e91d4e35f, type: 3}
+      descripcion: "Cuando las lunas gemelas se alzan sobre Irene, su poder alcanza
+        una belleza casi peligrosa. Dos medias lunas brillan como alas de plata oscura,
+        guiando sus golpes hacia el punto exacto donde la noche quiere abrir una
+        herida. Multiplica por 2.5 el da\xF1o de Irene."
   "prefabTextoDa\xF1o": {fileID: 583143578282844318, guid: cf38576479720d44bb261adab096e038, type: 3}
   "contenedorTextoDa\xF1o": {fileID: 1874265737}
   intervaloAutoguardado: 10
