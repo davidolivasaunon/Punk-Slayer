@@ -50,6 +50,16 @@ public class GameManager : MonoBehaviour
     public int punksDerrotados = 0;
     public const int PUNKS_PARA_JEFE = 10;
 
+    [Header("Balance Vida Enemigos")]
+    [SerializeField] private double vidaBaseEnemigo = 10;
+    [SerializeField] private double factorVidaPorNivel = 1.35;
+    [SerializeField] private double multiplicadorVidaBoss = 10;
+
+    [Header("Balance Oro Enemigos")]
+    [SerializeField] private double oroBase = 5;
+    [SerializeField] private double factorOroPorNivel = 1.20;
+    [SerializeField] private double multiplicadorOroBoss = 8;
+
     [Header("Control de Pisos")]
     public int nivelMaximoDesbloqueado = 1;
     [SerializeField] private bool avanceAutomatico = true;
@@ -334,18 +344,7 @@ public class GameManager : MonoBehaviour
 
     private void EnemigoMuere()
     {
-        double oroGanado = System.Math.Max(
-            1,
-            System.Math.Floor((enemigoVidaMaxima / 5) * multiplicadorOroGlobal)
-        );
-
-        BuscarActiveSkillManagerSiHaceFalta();
-
-        if (activeSkillManager != null)
-        {
-            oroGanado *= activeSkillManager.ObtenerMultiplicadorOroPorMuerte(esNivelDeJefe);
-            oroGanado = System.Math.Floor(oroGanado);
-        }
+        double oroGanado = CalcularOroFinalEnemigoActual(true);
 
         oroActual += oroGanado;
 
@@ -480,35 +479,95 @@ public class GameManager : MonoBehaviour
         ActualizarInterfaz();
         GuardarPartida();
     }
+    private double CalcularVidaMaximaEnemigo(int nivel, bool esJefe)
+    {
+        int nivelSeguro = Mathf.Max(1, nivel);
+
+        double vida = vidaBaseEnemigo * System.Math.Pow(factorVidaPorNivel, nivelSeguro);
+
+        if (esJefe)
+        {
+            vida *= multiplicadorVidaBoss;
+        }
+
+        if (double.IsNaN(vida) || double.IsInfinity(vida) || vida < 1)
+        {
+            return 1;
+        }
+
+        return System.Math.Max(1, System.Math.Floor(vida));
+    }
+
+    private double CalcularOroBaseEnemigo(int nivel, bool esJefe)
+    {
+        int nivelSeguro = Mathf.Max(1, nivel);
+
+        double oro = oroBase * System.Math.Pow(factorOroPorNivel, nivelSeguro - 1);
+
+        if (esJefe)
+        {
+            oro *= multiplicadorOroBoss;
+        }
+
+        if (double.IsNaN(oro) || double.IsInfinity(oro) || oro < 1)
+        {
+            return 1;
+        }
+
+        return System.Math.Max(1, System.Math.Floor(oro));
+    }
+
+    private double CalcularOroFinalEnemigo(int nivel, bool esJefe, bool aplicarMarcaRecompensa)
+    {
+        double oroGanado = CalcularOroBaseEnemigo(nivel, esJefe);
+
+        // Mejoras globales de oro.
+        oroGanado *= multiplicadorOroGlobal;
+
+        // Marca de Recompensa.
+        // En muerte real sí se aplica.
+        // En offline recomiendo NO aplicarla.
+        if (aplicarMarcaRecompensa)
+        {
+            BuscarActiveSkillManagerSiHaceFalta();
+
+            if (activeSkillManager != null)
+            {
+                oroGanado *= activeSkillManager.ObtenerMultiplicadorOroPorMuerte(esJefe);
+            }
+        }
+
+        if (double.IsNaN(oroGanado) || double.IsInfinity(oroGanado) || oroGanado < 1)
+        {
+            return 1;
+        }
+
+        return System.Math.Max(1, System.Math.Floor(oroGanado));
+    }
+
+    private double CalcularOroFinalEnemigoActual(bool aplicarMarcaRecompensa)
+    {
+        return CalcularOroFinalEnemigo(nivelActual, esNivelDeJefe, aplicarMarcaRecompensa);
+    }
 
     private void GenerarEnemigo()
     {
         ComprobarTipoDePiso(nivelActual);
-        double vidaBaseCalculada = 10 * System.Math.Pow(1.35, nivelActual);
 
-        if (esNivelDeJefe)
-        {
-            enemigoVidaMaxima = System.Math.Floor(vidaBaseCalculada * 10);
-        }
-        else
-        {
-            enemigoVidaMaxima = System.Math.Floor(vidaBaseCalculada);
-        }
-
+        enemigoVidaMaxima = CalcularVidaMaximaEnemigo(nivelActual, esNivelDeJefe);
         enemigoVidaActual = enemigoVidaMaxima;
 
-        // <- MODIFICACIÓN AQUÍ: Ajustamos los topes del Slider automáticamente
         if (sliderVidaEnemigo != null)
         {
             sliderVidaEnemigo.maxValue = (float)enemigoVidaMaxima;
             sliderVidaEnemigo.value = (float)enemigoVidaActual;
         }
+
         if (imagenEnemigo != null && spritesPunksNormales != null && spritesPunksNormales.Count > 0)
-            {
-                // Elegimos un punk aleatorio de la lista para que no sea monótono
-                int indiceAleatorio = UnityEngine.Random.Range(0, spritesPunksNormales.Count);
-                imagenEnemigo.sprite = spritesPunksNormales[indiceAleatorio];
-            }
+        {
+            int indiceAleatorio = UnityEngine.Random.Range(0, spritesPunksNormales.Count);
+            imagenEnemigo.sprite = spritesPunksNormales[indiceAleatorio];
+        }
     }
 
     public void RecalcularTodo() 
@@ -594,6 +653,56 @@ public class GameManager : MonoBehaviour
             dpsBase *= activeSkillManager.ObtenerMultiplicadorDpsTemporal();
 
         return dpsBase;
+    }
+
+    public double ObtenerDpcRealActual()
+    {
+        // Daño efectivo del próximo click contra el enemigo.
+        // No registra clicks.
+        // No ataca al enemigo.
+        // No genera texto flotante.
+        // No tira crítico aleatorio.
+        // Sí incluye crítico garantizado si la habilidad está activa.
+        // Sí incluye efectos de daño recibido como Hackeo de Sistemas.
+
+        double dpc = dañoPorClick;
+
+        BuscarActiveSkillManagerSiHaceFalta();
+
+        if (activeSkillManager != null)
+        {
+            if (activeSkillManager.DebeForzarCriticoClick())
+            {
+                dpc *= multiplicadorCriticoClickActual;
+            }
+
+            dpc *= activeSkillManager.ObtenerMultiplicadorDañoRecibidoEnemigo();
+        }
+
+        return dpc;
+    }
+
+    public double ObtenerDpsRealActual()
+    {
+        // DPS efectivo que el enemigo está recibiendo ahora mismo por héroes.
+        // Incluye DPS pasivo de héroes.
+        // Incluye mejoras globales de DPS.
+        // Incluye Sobrecarga Heroica.
+        // Incluye efectos de daño recibido como Hackeo de Sistemas.
+        // No incluye autoclicker.
+        // No incluye Lluvia de Golpes porque es daño instantáneo.
+        // No incluye Marca de Recompensa porque afecta al oro.
+
+        double dps = ObtenerDpsAutomaticoTotalActual();
+
+        BuscarActiveSkillManagerSiHaceFalta();
+
+        if (activeSkillManager != null)
+        {
+            dps *= activeSkillManager.ObtenerMultiplicadorDañoRecibidoEnemigo();
+        }
+
+        return dps;
     }
     private void ReiniciarMultiplicadoresMejoras()
     {
@@ -1159,14 +1268,37 @@ public class GameManager : MonoBehaviour
         }
 
         /*
-        * Tu oro normal viene de:
-        * oroGanado = vidaEnemigo / 5
+        * El offline ya no convierte daño directamente en oro con /5.
+        * Ahora estima cuántos enemigos normales habría derrotado el DPS pasivo
+        * y multiplica esas muertes por la nueva curva de oro.
         *
-        * Por eso usamos /5 como conversión aproximada de daño a oro.
-        * Luego aplicamos multiplicadorGananciaOffline para que no sea demasiado fuerte.
+        * Si el jugador estaba en un jefe, usamos el piso anterior como referencia
+        * para evitar que el offline farmee jefes repetidamente.
         */
+        int nivelOffline = esNivelDeJefe ? Mathf.Max(1, nivelActual - 1) : nivelActual;
+        bool esJefeOffline = false;
+
+        double vidaEnemigoOffline = CalcularVidaMaximaEnemigo(nivelOffline, esJefeOffline);
+
+        double muertesEstimadas = System.Math.Floor(
+            (dpsPasivo * segundosCalculados) / vidaEnemigoOffline
+        );
+
+        if (muertesEstimadas < 1)
+        {
+            Debug.Log("Daño offline insuficiente para derrotar enemigos completos.");
+            return;
+        }
+
+        double oroPorMuerteOffline = CalcularOroFinalEnemigo(
+            nivelOffline,
+            esJefeOffline,
+            false
+        );
+
         double oroOffline =
-            (dpsPasivo * segundosCalculados / 5.0)
+            muertesEstimadas
+            * oroPorMuerteOffline
             * multiplicadorGananciaOffline
             * multiplicadorGananciasOfflineMejoras;
 

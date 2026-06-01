@@ -119,6 +119,116 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1 &22983599
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 22983600}
+  - component: {fileID: 22983604}
+  - component: {fileID: 22983603}
+  - component: {fileID: 22983602}
+  - component: {fileID: 22983601}
+  m_Layer: 5
+  m_Name: PanelEstadisticasCombate
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &22983600
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 22983599}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 816082012}
+  - {fileID: 2127771903}
+  m_Father: {fileID: 2125448562}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.75, y: 0.2}
+  m_AnchorMax: {x: 0.95, y: 0.6}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &22983601
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 22983599}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 0, g: 0, b: 0, a: 0.5}
+  m_EffectDistance: {x: 3, y: 3}
+  m_UseGraphicAlpha: 0
+--- !u!114 &22983602
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 22983599}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: edbdd10149ac80c4d835b63c5fe622c4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIEstadisticasCombate
+  gameManager: {fileID: 1817002356}
+  textoDpc: {fileID: 816082013}
+  textoDps: {fileID: 2127771904}
+  intervaloActualizacion: 0.1
+--- !u!114 &22983603
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 22983599}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.22264141, g: 0.22084919, b: 0.20793867, a: 0.392}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
+  m_Type: 1
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &22983604
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 22983599}
+  m_CullTransparentMesh: 1
 --- !u!1 &23431953
 GameObject:
   m_ObjectHideFlags: 0
@@ -4179,7 +4289,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: New Text
+  m_text: DINERO
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -4273,8 +4383,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 2125448562}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0.2}
-  m_AnchorMax: {x: 1, y: 0.65}
+  m_AnchorMin: {x: 0.25, y: 0.2}
+  m_AnchorMax: {x: 0.75, y: 0.65}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -4669,6 +4779,143 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &816082011
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 816082012}
+  - component: {fileID: 816082014}
+  - component: {fileID: 816082013}
+  m_Layer: 5
+  m_Name: TextoDPC
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &816082012
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 816082011}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 22983600}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0.5}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: -30, y: -30}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &816082013
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 816082011}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: New Text
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: -1183493901
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 36
+  m_fontSizeBase: 36
+  m_fontWeight: 400
+  m_enableAutoSizing: 0
+  m_fontSizeMin: 18
+  m_fontSizeMax: 72
+  m_fontStyle: 0
+  m_HorizontalAlignment: 1
+  m_VerticalAlignment: 1024
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_characterHorizontalScale: 1
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 1
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656b
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!222 &816082014
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 816082011}
+  m_CullTransparentMesh: 1
 --- !u!1 &837342688
 GameObject:
   m_ObjectHideFlags: 0
@@ -8721,8 +8968,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 2125448562}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0.6}
-  m_AnchorMax: {x: 1, y: 0.75}
+  m_AnchorMin: {x: 0.25, y: 0.6}
+  m_AnchorMax: {x: 0.75, y: 0.75}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -9328,7 +9575,7 @@ MonoBehaviour:
     - nombre: Mirada de Desprecio
       coste: 2000
       tipoMejora: 0
-      valorEfecto: 2
+      valorEfecto: 3
       habilidadActivaADesbloquear: 2
       comprada: 0
       nivelNecesario: 50
@@ -9405,7 +9652,7 @@ MonoBehaviour:
     - nombre: Blanco Marcado
       coste: 15000
       tipoMejora: 0
-      valorEfecto: 2
+      valorEfecto: 2.5
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 50
@@ -9427,7 +9674,7 @@ MonoBehaviour:
     - nombre: Protocolo Purga
       coste: 1000000
       tipoMejora: 0
-      valorEfecto: 2.5
+      valorEfecto: 5
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 100
@@ -9458,7 +9705,7 @@ MonoBehaviour:
     - nombre: "Pisot\xF3n Correctivo"
       coste: 20000
       tipoMejora: 0
-      valorEfecto: 2
+      valorEfecto: 2.5
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 25
@@ -9469,7 +9716,7 @@ MonoBehaviour:
     - nombre: Voz de Mando
       coste: 150000
       tipoMejora: 0
-      valorEfecto: 2.5
+      valorEfecto: 3
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 50
@@ -9480,7 +9727,7 @@ MonoBehaviour:
     - nombre: Purga Selectiva
       coste: 900000
       tipoMejora: 0
-      valorEfecto: 4
+      valorEfecto: 5
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 75
@@ -9589,7 +9836,7 @@ MonoBehaviour:
     - nombre: "Bot\xEDn Maldito"
       coste: 2000000
       tipoMejora: 0
-      valorEfecto: 2
+      valorEfecto: 2.5
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 25
@@ -9600,7 +9847,7 @@ MonoBehaviour:
     - nombre: Rumbo de Caza
       coste: 12000000
       tipoMejora: 0
-      valorEfecto: 2.5
+      valorEfecto: 3
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 50
@@ -9612,7 +9859,7 @@ MonoBehaviour:
     - nombre: Corte de Abordaje
       coste: 80000000
       tipoMejora: 0
-      valorEfecto: 4
+      valorEfecto: 5
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 75
@@ -9678,7 +9925,7 @@ MonoBehaviour:
     - nombre: Pulso de Seda Roja
       coste: 220000000
       tipoMejora: 0
-      valorEfecto: 2
+      valorEfecto: 2.5
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 50
@@ -9701,7 +9948,7 @@ MonoBehaviour:
     - nombre: Nudo Final
       coste: 14000000000
       tipoMejora: 0
-      valorEfecto: 2.5
+      valorEfecto: 5
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 100
@@ -9733,7 +9980,7 @@ MonoBehaviour:
     - nombre: Puchero de Batalla
       coste: 150000000
       tipoMejora: 0
-      valorEfecto: 2
+      valorEfecto: 2.5
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 25
@@ -9745,7 +9992,7 @@ MonoBehaviour:
     - nombre: Corte a lo Bestia
       coste: 1550000000
       tipoMejora: 0
-      valorEfecto: 2.5
+      valorEfecto: 3
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 50
@@ -9757,7 +10004,7 @@ MonoBehaviour:
     - nombre: Banquete del Desastre
       coste: 13000000000
       tipoMejora: 0
-      valorEfecto: 4
+      valorEfecto: 5
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 75
@@ -9815,7 +10062,7 @@ MonoBehaviour:
     - nombre: Combo Imposible
       coste: 2100000000
       tipoMejora: 0
-      valorEfecto: 2
+      valorEfecto: 2.5
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 25
@@ -9827,7 +10074,7 @@ MonoBehaviour:
     - nombre: Desfase de Latencia
       coste: 20000000000
       tipoMejora: 0
-      valorEfecto: 2.5
+      valorEfecto: 3
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 50
@@ -9839,7 +10086,7 @@ MonoBehaviour:
     - nombre: Overclock Heroico
       coste: 145000000000
       tipoMejora: 0
-      valorEfecto: 4
+      valorEfecto: 5
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 75
@@ -9908,7 +10155,7 @@ MonoBehaviour:
     - nombre: Palma Fantasma
       coste: 250000000000
       tipoMejora: 0
-      valorEfecto: 2
+      valorEfecto: 2.5
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 50
@@ -9932,7 +10179,7 @@ MonoBehaviour:
     - nombre: Remate Nocturno
       coste: 15000000000000
       tipoMejora: 0
-      valorEfecto: 2.5
+      valorEfecto: 5
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 100
@@ -10031,7 +10278,7 @@ MonoBehaviour:
     - nombre: Etiqueta Violenta
       coste: 2200000000000
       tipoMejora: 0
-      valorEfecto: 2
+      valorEfecto: 2.5
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 25
@@ -10042,7 +10289,7 @@ MonoBehaviour:
     - nombre: Salto de Caza
       coste: 18000000000000
       tipoMejora: 0
-      valorEfecto: 2.5
+      valorEfecto: 3
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 50
@@ -10054,7 +10301,7 @@ MonoBehaviour:
     - nombre: Barrido Escarlata
       coste: 150000000000000
       tipoMejora: 0
-      valorEfecto: 4
+      valorEfecto: 5
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 75
@@ -10110,7 +10357,7 @@ MonoBehaviour:
     - nombre: Pisada de Guerra
       coste: 20000000000000
       tipoMejora: 0
-      valorEfecto: 2
+      valorEfecto: 2.5
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 25
@@ -10122,7 +10369,7 @@ MonoBehaviour:
     - nombre: Carga de la Dama
       coste: 150000000000000
       tipoMejora: 0
-      valorEfecto: 2.5
+      valorEfecto: 3
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 50
@@ -10134,7 +10381,7 @@ MonoBehaviour:
     - nombre: "Barrido de Caballer\xEDa"
       coste: 1200000000000000
       tipoMejora: 0
-      valorEfecto: 4
+      valorEfecto: 5
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 75
@@ -10204,7 +10451,7 @@ MonoBehaviour:
     - nombre: Aullido del Alfa
       coste: 2500000000000000
       tipoMejora: 0
-      valorEfecto: 2
+      valorEfecto: 2.5
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 50
@@ -10227,7 +10474,7 @@ MonoBehaviour:
     - nombre: Marca del Solitario
       coste: 1.25e+17
       tipoMejora: 0
-      valorEfecto: 2.5
+      valorEfecto: 5
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 100
@@ -10260,7 +10507,7 @@ MonoBehaviour:
     - nombre: "Pu\xF1etazo Vitam\xEDnico"
       coste: 2000000000000000
       tipoMejora: 0
-      valorEfecto: 2
+      valorEfecto: 2.5
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 25
@@ -10271,7 +10518,7 @@ MonoBehaviour:
     - nombre: Hierro y Potasio
       coste: 15000000000000000
       tipoMejora: 0
-      valorEfecto: 2.5
+      valorEfecto: 3
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 50
@@ -10283,7 +10530,7 @@ MonoBehaviour:
     - nombre: Aterrizaje Forzoso
       coste: 1.2e+17
       tipoMejora: 0
-      valorEfecto: 4
+      valorEfecto: 5
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 75
@@ -10431,7 +10678,7 @@ MonoBehaviour:
     - nombre: Auriculares de Guerra
       coste: 1.75e+18
       tipoMejora: 0
-      valorEfecto: 2
+      valorEfecto: 2.5
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 50
@@ -10455,7 +10702,7 @@ MonoBehaviour:
     - nombre: Reina del Pogazo
       coste: 8e+19
       tipoMejora: 0
-      valorEfecto: 2.5
+      valorEfecto: 5
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 100
@@ -10487,7 +10734,7 @@ MonoBehaviour:
     - nombre: Acorde de Duende
       coste: 2.5e+18
       tipoMejora: 0
-      valorEfecto: 2
+      valorEfecto: 2.5
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 25
@@ -10499,7 +10746,7 @@ MonoBehaviour:
     - nombre: Torbellino de Cuerdas
       coste: 1.25e+19
       tipoMejora: 0
-      valorEfecto: 2.5
+      valorEfecto: 3
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 50
@@ -10511,7 +10758,7 @@ MonoBehaviour:
     - nombre: "Solo Rompecr\xE1neos"
       coste: 8.5e+19
       tipoMejora: 0
-      valorEfecto: 4
+      valorEfecto: 5
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 75
@@ -10723,7 +10970,7 @@ MonoBehaviour:
     - nombre: Astrolabio del Horizonte
       coste: 2.5e+21
       tipoMejora: 0
-      valorEfecto: 2
+      valorEfecto: 2.5
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 25
@@ -10735,7 +10982,7 @@ MonoBehaviour:
     - nombre: "\xD3rbita Coronada"
       coste: 1.75e+22
       tipoMejora: 0
-      valorEfecto: 2.5
+      valorEfecto: 3
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 50
@@ -10747,7 +10994,7 @@ MonoBehaviour:
     - nombre: Lanza del Firmamento
       coste: 1e+23
       tipoMejora: 0
-      valorEfecto: 4
+      valorEfecto: 5
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 75
@@ -10817,7 +11064,7 @@ MonoBehaviour:
     - nombre: "Plegaria del Crep\xFAsculo"
       coste: 2.5e+23
       tipoMejora: 0
-      valorEfecto: 2
+      valorEfecto: 2.5
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 50
@@ -10841,7 +11088,7 @@ MonoBehaviour:
     - nombre: Lunas Gemelas
       coste: 8e+24
       tipoMejora: 0
-      valorEfecto: 2.5
+      valorEfecto: 5
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 100
@@ -12377,6 +12624,7 @@ RectTransform:
   - {fileID: 1663978774}
   - {fileID: 762370575}
   - {fileID: 1151994804}
+  - {fileID: 22983600}
   m_Father: {fileID: 365971008}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.86}
@@ -12384,6 +12632,143 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &2127771902
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2127771903}
+  - component: {fileID: 2127771905}
+  - component: {fileID: 2127771904}
+  m_Layer: 5
+  m_Name: TextoDPS
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &2127771903
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2127771902}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 22983600}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: -30, y: -30}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &2127771904
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2127771902}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: New Text
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: -1183493901
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 36
+  m_fontSizeBase: 36
+  m_fontWeight: 400
+  m_enableAutoSizing: 0
+  m_fontSizeMin: 18
+  m_fontSizeMax: 72
+  m_fontStyle: 0
+  m_HorizontalAlignment: 1
+  m_VerticalAlignment: 256
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_characterHorizontalScale: 1
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 1
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656b
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!222 &2127771905
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2127771902}
+  m_CullTransparentMesh: 1
 --- !u!1 &2145337918
 GameObject:
   m_ObjectHideFlags: 0
