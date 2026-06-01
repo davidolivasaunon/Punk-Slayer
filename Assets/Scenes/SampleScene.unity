@@ -9306,7 +9306,7 @@ MonoBehaviour:
   sobrecargaDuracion: 30
   sobrecargaCooldown: 1200
   sobrecargaCargasMaximas: 100
-  sobrecargaBonusPorClick: 10
+  sobrecargaBonusPorClick: 0.01
 --- !u!4 &1743782557
 Transform:
   m_ObjectHideFlags: 0
@@ -9532,6 +9532,12 @@ MonoBehaviour:
   multiplicadorCriticoClickBase: 2
   nivelActual: 1
   punksDerrotados: 0
+  vidaBaseEnemigo: 40
+  factorVidaPorNivel: 1.228
+  multiplicadorVidaBoss: 20
+  oroBase: 5
+  factorOroPorNivel: 1.275
+  multiplicadorOroBoss: 6
   nivelMaximoDesbloqueado: 1
   avanceAutomatico: 1
   botonPisoAnterior: {fileID: 488870828}
@@ -9572,21 +9578,22 @@ MonoBehaviour:
       descripcion: "Cada eslab\xF3n que cuelga de Javil\xEDn cuenta una pelea, una
         bronca o una mand\xEDbula rota. Cuando entra en ritmo, sus golpes pesan como
         hierro y caen como sentencia. Duplica el da\xF1o de sus golpes."
-    - nombre: Mirada de Desprecio
+    - nombre: Lluvia de Hostias
       coste: 2000
-      tipoMejora: 0
-      valorEfecto: 3
-      habilidadActivaADesbloquear: 2
+      tipoMejora: 10
+      valorEfecto: 2
+      habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 50
-      iconoMejora: {fileID: 57017397473766247, guid: 512feeda25cd7f444861ba158f5c7930, type: 3}
-      descripcion: "Antes de soltar el golpe, Javil\xEDn clava esa mirada por encima
-        de las gafas que deja claro que ya te considera basura callejera. El rival
-        duda; \xE9l no. Triplica el da\xF1o de sus golpes."
+      iconoMejora: {fileID: 3708052546798751571, guid: 56899c15fe1345f4d940643d27682462, type: 3}
+      descripcion: "Cuando Javil\xEDn se\xF1ala a un punk, el resto del equipo entiende
+        la orden sin preguntar. Pu\xF1os, botas, balas, golpes sucios y mala leche
+        caen todos al mismo tiempo sobre el desgraciado elegido. Activa una paliza
+        colectiva que aumenta brutalmente la presi\xF3n ofensiva."
     - nombre: Doble Nudillo
-      coste: 10000
+      coste: 15000
       tipoMejora: 0
-      valorEfecto: 3
+      valorEfecto: 2
       habilidadActivaADesbloquear: 3
       comprada: 0
       nivelNecesario: 75
@@ -9594,18 +9601,17 @@ MonoBehaviour:
       descripcion: "Javil\xEDn ya no pega como un mat\xF3n cualquiera: enlaza izquierda
         y derecha con una precisi\xF3n enfermiza, como si cada punk de la ciudad
         le debiera una. Triplica el da\xF1o de sus golpes."
-    - nombre: Lluvia de Hostias
+    - nombre: Mirada de Desprecio
       coste: 100000
-      tipoMejora: 10
+      tipoMejora: 0
       valorEfecto: 2
-      habilidadActivaADesbloquear: 0
+      habilidadActivaADesbloquear: 2
       comprada: 0
       nivelNecesario: 100
-      iconoMejora: {fileID: 3708052546798751571, guid: 56899c15fe1345f4d940643d27682462, type: 3}
-      descripcion: "Cuando Javil\xEDn se\xF1ala a un punk, el resto del equipo entiende
-        la orden sin preguntar. Pu\xF1os, botas, balas, golpes sucios y mala leche
-        caen todos al mismo tiempo sobre el desgraciado elegido. Activa una paliza
-        colectiva que aumenta brutalmente la presi\xF3n ofensiva."
+      iconoMejora: {fileID: 57017397473766247, guid: 512feeda25cd7f444861ba158f5c7930, type: 3}
+      descripcion: "Antes de soltar el golpe, Javil\xEDn clava esa mirada por encima
+        de las gafas que deja claro que ya te considera basura callejera. El rival
+        duda; \xE9l no. Triplica el da\xF1o de sus golpes."
     - nombre: Machacacrestas
       coste: 500000
       tipoMejora: 0
@@ -10210,7 +10216,7 @@ MonoBehaviour:
     - nombre: "Meditaci\xF3n Productiva"
       coste: 180000000000
       tipoMejora: 4
-      valorEfecto: 0.1
+      valorEfecto: 1.1
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 25

@@ -52,12 +52,12 @@ public class GameManager : MonoBehaviour
 
     [Header("Balance Vida Enemigos")]
     [SerializeField] private double vidaBaseEnemigo = 10;
-    [SerializeField] private double factorVidaPorNivel = 1.35;
+    [SerializeField] private double factorVidaPorNivel = 1.245;
     [SerializeField] private double multiplicadorVidaBoss = 10;
 
     [Header("Balance Oro Enemigos")]
     [SerializeField] private double oroBase = 5;
-    [SerializeField] private double factorOroPorNivel = 1.20;
+    [SerializeField] private double factorOroPorNivel = 1.27;
     [SerializeField] private double multiplicadorOroBoss = 8;
 
     [Header("Control de Pisos")]
