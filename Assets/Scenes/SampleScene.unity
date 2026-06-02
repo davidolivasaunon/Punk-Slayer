@@ -9533,10 +9533,10 @@ MonoBehaviour:
   nivelActual: 1
   punksDerrotados: 0
   vidaBaseEnemigo: 40
-  factorVidaPorNivel: 1.228
+  factorVidaPorNivel: 1.21
   multiplicadorVidaBoss: 20
   oroBase: 5
-  factorOroPorNivel: 1.275
+  factorOroPorNivel: 1.305
   multiplicadorOroBoss: 6
   nivelMaximoDesbloqueado: 1
   avanceAutomatico: 1
@@ -9809,7 +9809,7 @@ MonoBehaviour:
     - nombre: "Picado del R\xEDo Azul"
       coste: 40000000
       tipoMejora: 9
-      valorEfecto: 0.01
+      valorEfecto: 0.04
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 100
@@ -10034,7 +10034,7 @@ MonoBehaviour:
     - nombre: Toque del Chef
       coste: 400000000000
       tipoMejora: 9
-      valorEfecto: 0.01
+      valorEfecto: 0.04
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 125
