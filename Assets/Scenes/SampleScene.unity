@@ -9528,7 +9528,7 @@ MonoBehaviour:
   imagenEnemigo: {fileID: 1874265739}
   heroePrefab: {fileID: 6313687704505489972, guid: f153904c5f7a83e41895f604db82704c, type: 3}
   contenedorHeroes: {fileID: 1929094146}
-  probabilidadCriticoClickBase: 0.05
+  probabilidadCriticoClickBase: 0.01
   multiplicadorCriticoClickBase: 2
   nivelActual: 1
   punksDerrotados: 0
@@ -9809,7 +9809,7 @@ MonoBehaviour:
     - nombre: "Picado del R\xEDo Azul"
       coste: 40000000
       tipoMejora: 9
-      valorEfecto: 0.04
+      valorEfecto: 0.01
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 100
@@ -10034,7 +10034,7 @@ MonoBehaviour:
     - nombre: Toque del Chef
       coste: 400000000000
       tipoMejora: 9
-      valorEfecto: 0.04
+      valorEfecto: 0.01
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 125
@@ -10870,7 +10870,7 @@ MonoBehaviour:
         Activa el reset del mundo mediante una purga total."
   - nombre: "F\xE9lix, el Ingeniero de Combate"
     nivel: 0
-    precioBase: 2.327e+19
+    precioBase: 6e+19
     "da\xF1oBase": 23460000000
     factorCrecimiento: 1.07
     desbloqueado: 0
@@ -10878,60 +10878,60 @@ MonoBehaviour:
     fotoDelHeroe: {fileID: -9126109262729226152, guid: 174e46681a2dfdd4bb1f18fe208dad63, type: 3}
     listaMejoras:
     - nombre: Guantelete de Asalto
-      coste: 8e+19
+      coste: 2.6e+21
       tipoMejora: 1
-      valorEfecto: 2
+      valorEfecto: 1.2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 10
+      nivelNecesario: 25
       iconoMejora: {fileID: 5771623358357662779, guid: 1b7954197229c334eb9502fc9c39c7a3, type: 3}
       descripcion: "F\xE9lix sabe que un buen pu\xF1etazo mejora mucho cuando lleva
         acero, servos y una mala idea brillante detr\xE1s. Sus primeros guanteletes
         convierten los golpes del equipo en impactos secos, pesados y mucho m\xE1s
         dolorosos. Duplica el da\xF1o de los clicks."
     - nombre: "Reactor de Pu\xF1o"
-      coste: 2.5e+20
+      coste: 1.4e+22
       tipoMejora: 1
-      valorEfecto: 2
+      valorEfecto: 1.2
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 25
+      nivelNecesario: 50
       iconoMejora: {fileID: 3628229194031312188, guid: 07deef87c87d8a74a9772593307d0506, type: 3}
       descripcion: "No basta con blindar el brazo: hay que alimentarlo. F\xE9lix
         acopla un n\xFAcleo de energ\xEDa a sus sistemas de combate y logra que cada
         golpe salga disparado con una potencia mec\xE1nica muy por encima de la humana.
         Duplica el da\xF1o de los clicks."
     - nombre: "Dron de Percusi\xF3n"
-      coste: 1.5e+21
+      coste: 9.6e+22
       tipoMejora: 8
       valorEfecto: 10
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 50
+      nivelNecesario: 75
       iconoMejora: {fileID: -9093936688080296817, guid: 9d5d52edf01baed4baafc177b9ebc75d, type: 3}
       descripcion: "F\xE9lix odia desperdiciar tiempo, as\xED que construy\xF3 m\xE1quinas
         capaces de repartir golpes incluso cuando nadie est\xE1 mirando. Sus drones
         de combate no hablan, no dudan y no se cansan: solo detectan objetivos y
         siguen golpeando. A\xF1ade 1 auto-click pasivo (10 clicks/s)."
     - nombre: "Conversor Cin\xE9tico"
-      coste: 1e+22
+      coste: 6.2e+23
       tipoMejora: 9
-      valorEfecto: 0.025
+      valorEfecto: 0.01
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 75
+      nivelNecesario: 100
       iconoMejora: {fileID: 2686203185486827176, guid: f8f8b9fa5c62f594d9c59720ed12da56, type: 3}
       descripcion: "F\xE9lix logra lo impensable: canalizar la fuerza total del equipo
         dentro de cada golpe manual. Gracias a su ingenier\xEDa, tus pu\xF1etazos
         ya no salen solos, sino empujados por la potencia acumulada de toda la escuadra.
         Tus clicks a\xF1aden un 2.5% del DPS global como da\xF1o adicional."
     - nombre: "N\xFAcleo de Sincron\xEDa"
-      coste: 8e+22
+      coste: 4.2e+24
       tipoMejora: 9
-      valorEfecto: 0.025
+      valorEfecto: 0.01
       habilidadActivaADesbloquear: 0
       comprada: 0
-      nivelNecesario: 100
+      nivelNecesario: 125
       iconoMejora: {fileID: 6302777636723597927, guid: b96bc39f46fcbb049bdf1da3569cf6ff, type: 3}
       descripcion: "Cuando todos los sistemas de F\xE9lix trabajan en armon\xEDa,
         cada click deja de ser un simple impacto y se convierte en la expresi\xF3n
@@ -10939,12 +10939,12 @@ MonoBehaviour:
         pero con ganas de romper mand\xEDbulas. Tus clicks a\xF1aden un 2.5% del
         DPS global como da\xF1o adicional."
     - nombre: Sobrecarga Heroica
-      coste: 4e+23
+      coste: 2.8e+25
       tipoMejora: 10
       valorEfecto: 2
       habilidadActivaADesbloquear: 4
       comprada: 0
-      nivelNecesario: 125
+      nivelNecesario: 150
       iconoMejora: {fileID: -186915860700574673, guid: 34c4648dbb378d245bb03120ed9bdd5c, type: 3}
       descripcion: "Cuando la situaci\xF3n exige dejar de probar prototipos y empezar
         a romper cosas en serio, F\xE9lix libera toda la potencia de sus creaciones.
@@ -10954,15 +10954,15 @@ MonoBehaviour:
         clicas."
   - nombre: Alex, el Custodio de las Estrellas
     nivel: 0
-    precioBase: 2.443e+20
-    "da\xF1oBase": 87990000000
+    precioBase: 1e+21
+    "da\xF1oBase": 110000000000
     factorCrecimiento: 1.07
     desbloqueado: 0
     tipoHeroe: 1
     fotoDelHeroe: {fileID: 4802199675827727941, guid: 512f79a493c9d04428f243dea4cfe64d, type: 3}
     listaMejoras:
     - nombre: "Trazo de Constelaci\xF3n"
-      coste: 7.5e+20
+      coste: 8e+21
       tipoMejora: 0
       valorEfecto: 2
       habilidadActivaADesbloquear: 0
@@ -10974,7 +10974,7 @@ MonoBehaviour:
         su magia, cada impacto cae con la precisi\xF3n fr\xEDa de una estrella se\xF1alando
         su destino. Duplica el da\xF1o de Alex."
     - nombre: Astrolabio del Horizonte
-      coste: 2.5e+21
+      coste: 4e+22
       tipoMejora: 0
       valorEfecto: 2.5
       habilidadActivaADesbloquear: 0
@@ -10986,7 +10986,7 @@ MonoBehaviour:
         y permite que la energ\xEDa estelar impacte con una fuerza mucho m\xE1s pura.
         Duplica el da\xF1o de Alex."
     - nombre: "\xD3rbita Coronada"
-      coste: 1.75e+22
+      coste: 2.5e+23
       tipoMejora: 0
       valorEfecto: 3
       habilidadActivaADesbloquear: 0
@@ -10998,7 +10998,7 @@ MonoBehaviour:
         gravita a su alrededor y cada descarga suya llega con la autoridad de un
         orden c\xF3smico perfecto. Multiplica por 2.5 el da\xF1o de Alex."
     - nombre: Lanza del Firmamento
-      coste: 1e+23
+      coste: 2e+24
       tipoMejora: 0
       valorEfecto: 5
       habilidadActivaADesbloquear: 0
@@ -11010,7 +11010,7 @@ MonoBehaviour:
         atravesando la oscuridad como si el propio universo dictara sentencia. Cuadruplica
         el da\xF1o de Alex."
     - nombre: Ojo del Zodiaco
-      coste: 8e+23
+      coste: 1.25e+25
       tipoMejora: 6
       valorEfecto: 0.03
       habilidadActivaADesbloquear: 0
@@ -11022,7 +11022,7 @@ MonoBehaviour:
         un simple click puede convertirse en un golpe perfecto, preciso y devastador.
         Aumenta un 3% la probabilidad de cr\xEDtico de click."
     - nombre: "Alineaci\xF3n Suprema"
-      coste: 4e+24
+      coste: 8e+25
       tipoMejora: 6
       valorEfecto: 0.03
       habilidadActivaADesbloquear: 0
@@ -11036,15 +11036,15 @@ MonoBehaviour:
         de click."
   - nombre: "Irene, la Guardiana del Crep\xFAsculo"
     nivel: 0
-    precioBase: 2.822e+21
-    "da\xF1oBase": 485000000000
+    precioBase: 1.8e+22
+    "da\xF1oBase": 650000000000
     factorCrecimiento: 1.075
     desbloqueado: 0
     tipoHeroe: 0
     fotoDelHeroe: {fileID: -9099666455544759401, guid: 18d17f5244b2c6f4f939a0f62ffcbda7, type: 3}
     listaMejoras:
     - nombre: Filo de Luna Nueva
-      coste: 1e+22
+      coste: 2e+23
       tipoMejora: 0
       valorEfecto: 2
       habilidadActivaADesbloquear: 0
@@ -11056,7 +11056,7 @@ MonoBehaviour:
         la noche misma hubiera decidido borrar su existencia. Duplica el da\xF1o
         de Irene."
     - nombre: Eclipse Interior
-      coste: 5e+22
+      coste: 9e+23
       tipoMejora: 0
       valorEfecto: 2
       habilidadActivaADesbloquear: 0
@@ -11068,7 +11068,7 @@ MonoBehaviour:
         de una calma oscura que convierte la duda del enemigo en condena. Duplica
         el da\xF1o de Irene."
     - nombre: "Plegaria del Crep\xFAsculo"
-      coste: 2.5e+23
+      coste: 6.5e+24
       tipoMejora: 0
       valorEfecto: 2.5
       habilidadActivaADesbloquear: 0
@@ -11080,7 +11080,7 @@ MonoBehaviour:
         su poder lunar despierta y su espada responde con una fuerza casi sagrada.
         Duplica el da\xF1o de Irene."
     - nombre: Manto de Medianoche
-      coste: 1.25e+24
+      coste: 4.5e+25
       tipoMejora: 0
       valorEfecto: 2.5
       habilidadActivaADesbloquear: 0
@@ -11092,7 +11092,7 @@ MonoBehaviour:
         alrededor y cada ataque cae con una elegancia aterradora. Multiplica por
         2.5 el da\xF1o de Irene."
     - nombre: Lunas Gemelas
-      coste: 8e+24
+      coste: 3e+26
       tipoMejora: 0
       valorEfecto: 5
       habilidadActivaADesbloquear: 0
@@ -11107,7 +11107,7 @@ MonoBehaviour:
   "contenedorTextoDa\xF1o": {fileID: 1874265737}
   intervaloAutoguardado: 10
   activarGananciasOffline: 1
-  multiplicadorGananciaOffline: 0.1
+  multiplicadorGananciaOffline: 0.25
   horasMaximasOffline: 8
   segundosMinimosParaOffline: 30
   panelGananciasOffline: {fileID: 26798758}
