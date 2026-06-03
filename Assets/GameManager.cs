@@ -100,6 +100,11 @@ public class GameManager : MonoBehaviour
     // Todavía no se usan en gameplay.
     private List<AmuletoPrestigioSaveData> amuletosPrestigioGuardados = new List<AmuletoPrestigioSaveData>();
 
+    [Header("Balance Purga Sagrada")]
+    [SerializeField] private int pisoMinimoEsquirlasSagradas = 150;
+    [SerializeField] private double esquirlasBasePurga = 4.0;
+    [SerializeField] private double exponenteEsquirlasPurga = 1.5;
+
     [Header("Ganancias Offline")]
     [SerializeField] private bool activarGananciasOffline = true;
     [SerializeField] private float multiplicadorGananciaOffline = 0.10f;
@@ -718,6 +723,30 @@ public class GameManager : MonoBehaviour
     public long ObtenerEsquirlasSagradas()
     {
         return esquirlasSagradas;
+    }
+    
+    public long CalcularEsquirlasGanadasPorPurga()
+    {
+        return CalcularEsquirlasGanadasPorPiso(nivelMaximoDesbloqueado);
+    }
+
+    public long CalcularEsquirlasGanadasPorPiso(int pisoMaximo)
+    {
+        if (pisoMaximo < pisoMinimoEsquirlasSagradas)
+            return 0;
+
+        double proporcion = (double)pisoMaximo / pisoMinimoEsquirlasSagradas;
+
+        double esquirlasCalculadas = esquirlasBasePurga *
+                                    Math.Pow(proporcion, exponenteEsquirlasPurga);
+
+        if (double.IsNaN(esquirlasCalculadas) || esquirlasCalculadas <= 0)
+            return 0;
+
+        if (double.IsInfinity(esquirlasCalculadas))
+            return long.MaxValue;
+
+        return Math.Max(0, (long)Math.Floor(esquirlasCalculadas));
     }
 
     public int ObtenerTotalPurgasRealizadas()
@@ -1594,6 +1623,47 @@ public class GameManager : MonoBehaviour
                 continue;
 
             Debug.Log($"Amuleto {i}: {amuleto.idAmuleto} | Nivel {amuleto.nivel}");
+        }
+    }
+
+    [ContextMenu("Debug Purga - Mostrar Esquirlas que ganaría ahora")]
+    public void DebugMostrarEsquirlasPurgaActual()
+    {
+        long esquirlasGanadas = CalcularEsquirlasGanadasPorPurga();
+
+        Debug.Log(
+            $"Purga Debug | Piso máximo: {nivelMaximoDesbloqueado} | " +
+            $"Esquirlas que ganaría: {esquirlasGanadas}"
+        );
+    }
+
+    [ContextMenu("Debug Purga - Probar tabla de Esquirlas")]
+    public void DebugProbarTablaEsquirlasPurga()
+    {
+        int[] pisosPrueba =
+        {
+            1,
+            100,
+            149,
+            150,
+            175,
+            200,
+            250,
+            300,
+            400,
+            500,
+            750,
+            1000
+        };
+
+        Debug.Log("===== TABLA ESQUIRLAS SAGRADAS =====");
+
+        for (int i = 0; i < pisosPrueba.Length; i++)
+        {
+            int piso = pisosPrueba[i];
+            long esquirlas = CalcularEsquirlasGanadasPorPiso(piso);
+
+            Debug.Log($"Piso {piso} → {esquirlas} Esquirlas Sagradas");
         }
     }
 
