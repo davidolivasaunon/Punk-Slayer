@@ -90,6 +90,16 @@ public class GameManager : MonoBehaviour
     private float tiempoDesdeUltimoGuardado = 0f;
     private bool guardadoPendiente = false;
     private string playerId = "";
+
+    [Header("Prestigio / Purga Sagrada")]
+    [SerializeField] private long esquirlasSagradas = 0;
+    [SerializeField] private int totalPurgasRealizadas = 0;
+    [SerializeField] private bool primeraPurgaRealizada = false;
+
+    // Preparado para futuros Amuletos.
+    // Todavía no se usan en gameplay.
+    private List<AmuletoPrestigioSaveData> amuletosPrestigioGuardados = new List<AmuletoPrestigioSaveData>();
+
     [Header("Ganancias Offline")]
     [SerializeField] private bool activarGananciasOffline = true;
     [SerializeField] private float multiplicadorGananciaOffline = 0.10f;
@@ -704,6 +714,42 @@ public class GameManager : MonoBehaviour
 
         return dps;
     }
+    
+    public long ObtenerEsquirlasSagradas()
+    {
+        return esquirlasSagradas;
+    }
+
+    public int ObtenerTotalPurgasRealizadas()
+    {
+        return totalPurgasRealizadas;
+    }
+
+    public bool PrimeraPurgaRealizada()
+    {
+        return primeraPurgaRealizada;
+    }
+
+    public List<AmuletoPrestigioSaveData> ObtenerCopiaAmuletosPrestigioGuardados()
+    {
+        List<AmuletoPrestigioSaveData> copia = new List<AmuletoPrestigioSaveData>();
+
+        for (int i = 0; i < amuletosPrestigioGuardados.Count; i++)
+        {
+            AmuletoPrestigioSaveData amuleto = amuletosPrestigioGuardados[i];
+
+            if (amuleto == null)
+                continue;
+
+            copia.Add(new AmuletoPrestigioSaveData
+            {
+                idAmuleto = amuleto.idAmuleto,
+                nivel = amuleto.nivel
+            });
+        }
+
+        return copia;
+    }
     private void ReiniciarMultiplicadoresMejoras()
     {
         multiplicadorClickGlobal = 1;
@@ -1163,6 +1209,34 @@ public class GameManager : MonoBehaviour
             ? Guid.NewGuid().ToString()
             : data.playerId;
 
+        // Datos permanentes de prestigio.
+        // Estos datos sobreviven a la futura Purga Sagrada.
+        esquirlasSagradas = Math.Max(0, data.esquirlasSagradas);
+        totalPurgasRealizadas = Mathf.Max(0, data.totalPurgasRealizadas);
+        primeraPurgaRealizada = data.primeraPurgaRealizada;
+
+        amuletosPrestigioGuardados.Clear();
+
+        if (data.amuletosPrestigio != null)
+        {
+            for (int i = 0; i < data.amuletosPrestigio.Count; i++)
+            {
+                AmuletoPrestigioSaveData amuletoGuardado = data.amuletosPrestigio[i];
+
+                if (amuletoGuardado == null)
+                    continue;
+
+                if (string.IsNullOrWhiteSpace(amuletoGuardado.idAmuleto))
+                    continue;
+
+                amuletosPrestigioGuardados.Add(new AmuletoPrestigioSaveData
+                {
+                    idAmuleto = amuletoGuardado.idAmuleto,
+                    nivel = Mathf.Max(0, amuletoGuardado.nivel)
+                });
+            }
+        }
+
         oroActual = data.oroActual;
         nivelActual = Mathf.Max(1, data.nivelActual);
         punksDerrotados = Mathf.Clamp(data.punksDerrotados, 0, PUNKS_PARA_JEFE - 1);
@@ -1328,6 +1402,31 @@ public class GameManager : MonoBehaviour
         SaveData data = new SaveData();
 
         data.playerId = playerId;
+        
+        // Datos permanentes de prestigio.
+        data.esquirlasSagradas = Math.Max(0, esquirlasSagradas);
+        data.totalPurgasRealizadas = Mathf.Max(0, totalPurgasRealizadas);
+        data.primeraPurgaRealizada = primeraPurgaRealizada;
+
+        data.amuletosPrestigio.Clear();
+
+        for (int i = 0; i < amuletosPrestigioGuardados.Count; i++)
+        {
+            AmuletoPrestigioSaveData amuleto = amuletosPrestigioGuardados[i];
+
+            if (amuleto == null)
+                continue;
+
+            if (string.IsNullOrWhiteSpace(amuleto.idAmuleto))
+                continue;
+
+            data.amuletosPrestigio.Add(new AmuletoPrestigioSaveData
+            {
+                idAmuleto = amuleto.idAmuleto,
+                nivel = Mathf.Max(0, amuleto.nivel)
+            });
+        }
+
         data.oroActual = oroActual;
         data.nivelActual = nivelActual;
         data.punksDerrotados = punksDerrotados;
@@ -1418,6 +1517,87 @@ public class GameManager : MonoBehaviour
     {
         SaveManager.BorrarGuardado();
     }
+
+    [ContextMenu("Debug Prestigio - Añadir 10 Esquirlas")]
+    public void DebugAñadirDiezEsquirlas()
+    {
+        esquirlasSagradas += 10;
+        GuardarPartida();
+
+        Debug.Log($"Debug Prestigio: ahora tienes {esquirlasSagradas} Esquirlas Sagradas.");
+    }
+
+    [ContextMenu("Debug Prestigio - Simular primera Purga realizada")]
+    public void DebugSimularPrimeraPurgaRealizada()
+    {
+        primeraPurgaRealizada = true;
+        totalPurgasRealizadas = Mathf.Max(1, totalPurgasRealizadas);
+
+        GuardarPartida();
+
+        Debug.Log(
+            $"Debug Prestigio: primeraPurgaRealizada = {primeraPurgaRealizada}, " +
+            $"totalPurgasRealizadas = {totalPurgasRealizadas}"
+        );
+    }
+
+    [ContextMenu("Debug Prestigio - Añadir Amuleto de prueba")]
+    public void DebugAñadirAmuletoPrestigioPrueba()
+    {
+        string idPrueba = "debug_amuleto_dpc";
+
+        AmuletoPrestigioSaveData existente = null;
+
+        for (int i = 0; i < amuletosPrestigioGuardados.Count; i++)
+        {
+            if (amuletosPrestigioGuardados[i] != null &&
+                amuletosPrestigioGuardados[i].idAmuleto == idPrueba)
+            {
+                existente = amuletosPrestigioGuardados[i];
+                break;
+            }
+        }
+
+        if (existente == null)
+        {
+            amuletosPrestigioGuardados.Add(new AmuletoPrestigioSaveData
+            {
+                idAmuleto = idPrueba,
+                nivel = 1
+            });
+        }
+        else
+        {
+            existente.nivel++;
+        }
+
+        GuardarPartida();
+
+        Debug.Log("Debug Prestigio: amuleto de prueba guardado/subido.");
+    }
+
+    [ContextMenu("Debug Prestigio - Mostrar datos")]
+    public void DebugMostrarDatosPrestigio()
+    {
+        Debug.Log(
+            $"Prestigio Debug | Esquirlas: {esquirlasSagradas} | " +
+            $"Purgas: {totalPurgasRealizadas} | " +
+            $"Primera Purga: {primeraPurgaRealizada} | " +
+            $"Amuletos guardados: {amuletosPrestigioGuardados.Count}"
+        );
+
+        for (int i = 0; i < amuletosPrestigioGuardados.Count; i++)
+        {
+            AmuletoPrestigioSaveData amuleto = amuletosPrestigioGuardados[i];
+
+            if (amuleto == null)
+                continue;
+
+            Debug.Log($"Amuleto {i}: {amuleto.idAmuleto} | Nivel {amuleto.nivel}");
+        }
+    }
+
+
     private void MostrarPanelGananciasOffline(double oroGanado, double minutosFuera)
     {
         if (panelGananciasOffline == null || textoGananciasOffline == null)

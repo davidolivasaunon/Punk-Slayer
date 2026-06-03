@@ -24,9 +24,19 @@ public class SaveData
     public long ultimaFechaGuardadoUtcTicks;
 
     // Héroes y mejoras
-    public List<HeroeSaveData> heroes = new List<HeroeSaveData>();
+   public List<HeroeSaveData> heroes = new List<HeroeSaveData>();
+
     // Cooldowns de habilidades activas
     public List<ActiveSkillCooldownSaveData> habilidadesActivas = new List<ActiveSkillCooldownSaveData>();
+
+    // Prestigio / Purga Sagrada
+    public long esquirlasSagradas = 0;
+    public int totalPurgasRealizadas = 0;
+    public bool primeraPurgaRealizada = false;
+
+    // Preparado para el futuro sistema de Amuletos.
+    // De momento solo guarda id + nivel.
+    public List<AmuletoPrestigioSaveData> amuletosPrestigio = new List<AmuletoPrestigioSaveData>();
 }
 
 [Serializable]
@@ -48,4 +58,10 @@ public class ActiveSkillCooldownSaveData
 
     // Para habilidades con cargas, como Sobrecarga Heroica.
     public int cargas;
+}
+[Serializable]
+public class AmuletoPrestigioSaveData
+{
+    public string idAmuleto;
+    public int nivel;
 }
