@@ -105,6 +105,9 @@ public class GameManager : MonoBehaviour
     [SerializeField] private double esquirlasBasePurga = 4.0;
     [SerializeField] private double exponenteEsquirlasPurga = 1.5;
 
+    [Header("Amuletos de Prestigio")]
+    [SerializeField] private List<AmuletoPrestigio> amuletosPrestigioDisponibles = new List<AmuletoPrestigio>();
+
     [Header("Ganancias Offline")]
     [SerializeField] private bool activarGananciasOffline = true;
     [SerializeField] private float multiplicadorGananciaOffline = 0.10f;
@@ -128,7 +131,7 @@ public class GameManager : MonoBehaviour
     listaUIHeroes.Clear();
 
     PrepararEstadoInicialHeroes();
-
+    InicializarAmuletosPrestigioPorDefectoSiHaceFalta();
     CargarPartidaSiExiste();
     GuardarPartida();
 
@@ -887,9 +890,228 @@ public class GameManager : MonoBehaviour
         return copia;
     }
 
+    public List<AmuletoPrestigio> ObtenerAmuletosPrestigioDisponibles()
+    {
+        return amuletosPrestigioDisponibles;
+    }
+
+    public AmuletoPrestigio ObtenerAmuletoPrestigioPorId(string idAmuleto)
+    {
+        if (string.IsNullOrWhiteSpace(idAmuleto))
+            return null;
+
+        for (int i = 0; i < amuletosPrestigioDisponibles.Count; i++)
+        {
+            AmuletoPrestigio amuleto = amuletosPrestigioDisponibles[i];
+
+            if (amuleto == null)
+                continue;
+
+            if (amuleto.id == idAmuleto)
+                return amuleto;
+        }
+
+        return null;
+    }
+
+    private AmuletoPrestigioSaveData ObtenerAmuletoPrestigioGuardadoPorId(string idAmuleto)
+    {
+        if (string.IsNullOrWhiteSpace(idAmuleto))
+            return null;
+
+        for (int i = 0; i < amuletosPrestigioGuardados.Count; i++)
+        {
+            AmuletoPrestigioSaveData amuletoGuardado = amuletosPrestigioGuardados[i];
+
+            if (amuletoGuardado == null)
+                continue;
+
+            if (amuletoGuardado.idAmuleto == idAmuleto)
+                return amuletoGuardado;
+        }
+
+        return null;
+    }
+
+    private AmuletoPrestigioSaveData ObtenerOCrearAmuletoPrestigioGuardado(string idAmuleto)
+    {
+        AmuletoPrestigioSaveData existente = ObtenerAmuletoPrestigioGuardadoPorId(idAmuleto);
+
+        if (existente != null)
+            return existente;
+
+        AmuletoPrestigioSaveData nuevo = new AmuletoPrestigioSaveData
+        {
+            idAmuleto = idAmuleto,
+            nivel = 0
+        };
+
+        amuletosPrestigioGuardados.Add(nuevo);
+
+        return nuevo;
+    }
+
+    public int ObtenerNivelAmuletoPrestigio(string idAmuleto)
+    {
+        AmuletoPrestigioSaveData amuletoGuardado = ObtenerAmuletoPrestigioGuardadoPorId(idAmuleto);
+
+        if (amuletoGuardado == null)
+            return 0;
+
+        return Mathf.Max(0, amuletoGuardado.nivel);
+    }
+
+    public bool AmuletoPrestigioEstaAlMaximo(string idAmuleto)
+    {
+        AmuletoPrestigio definicion = ObtenerAmuletoPrestigioPorId(idAmuleto);
+
+        if (definicion == null)
+            return true;
+
+        int nivelActual = ObtenerNivelAmuletoPrestigio(idAmuleto);
+
+        return nivelActual >= definicion.nivelMaximo;
+    }
+
+    public long CalcularCosteSiguienteNivelAmuletoPrestigio(string idAmuleto)
+    {
+        AmuletoPrestigio definicion = ObtenerAmuletoPrestigioPorId(idAmuleto);
+
+        if (definicion == null)
+            return long.MaxValue;
+
+        int nivelActual = ObtenerNivelAmuletoPrestigio(idAmuleto);
+
+        if (nivelActual >= definicion.nivelMaximo)
+            return long.MaxValue;
+
+        long costeBaseSeguro = Math.Max(1, definicion.costeBase);
+        double factorSeguro = Math.Max(1.01, definicion.factorCoste);
+
+        double costeCalculado = costeBaseSeguro * Math.Pow(factorSeguro, nivelActual);
+
+        if (double.IsNaN(costeCalculado) || costeCalculado <= 0)
+            return costeBaseSeguro;
+
+        if (double.IsInfinity(costeCalculado) || costeCalculado >= long.MaxValue)
+            return long.MaxValue;
+
+        return Math.Max(1, (long)Math.Ceiling(costeCalculado));
+    }
+
+    public bool PuedeComprarNivelAmuletoPrestigio(string idAmuleto)
+    {
+        AmuletoPrestigio definicion = ObtenerAmuletoPrestigioPorId(idAmuleto);
+
+        if (definicion == null)
+            return false;
+
+        if (AmuletoPrestigioEstaAlMaximo(idAmuleto))
+            return false;
+
+        long coste = CalcularCosteSiguienteNivelAmuletoPrestigio(idAmuleto);
+
+        if (coste <= 0 || coste == long.MaxValue)
+            return false;
+
+        return esquirlasSagradas >= coste;
+    }
+
+    public bool ComprarNivelAmuletoPrestigio(string idAmuleto)
+    {
+        AmuletoPrestigio definicion = ObtenerAmuletoPrestigioPorId(idAmuleto);
+
+        if (definicion == null)
+        {
+            Debug.LogWarning($"No existe ningún Amuleto de Prestigio con id '{idAmuleto}'.");
+            return false;
+        }
+
+        if (AmuletoPrestigioEstaAlMaximo(idAmuleto))
+        {
+            Debug.LogWarning($"El amuleto '{definicion.nombre}' ya está al nivel máximo.");
+            return false;
+        }
+
+        long coste = CalcularCosteSiguienteNivelAmuletoPrestigio(idAmuleto);
+
+        if (esquirlasSagradas < coste)
+        {
+            Debug.LogWarning(
+                $"No tienes suficientes Esquirlas Sagradas para comprar '{definicion.nombre}'. " +
+                $"Coste: {coste}, disponibles: {esquirlasSagradas}."
+            );
+
+            return false;
+        }
+
+        AmuletoPrestigioSaveData amuletoGuardado = ObtenerOCrearAmuletoPrestigioGuardado(idAmuleto);
+
+        esquirlasSagradas -= coste;
+        amuletoGuardado.nivel++;
+
+        GuardarPartida();
+
+        Debug.Log(
+            $"Amuleto comprado: {definicion.nombre} | " +
+            $"Nuevo nivel: {amuletoGuardado.nivel}/{definicion.nivelMaximo} | " +
+            $"Coste pagado: {coste} | " +
+            $"Esquirlas restantes: {esquirlasSagradas}"
+        );
+
+        return true;
+    }
+
     public bool PuedeEjecutarPurgaSagrada()
     {
         return CalcularEsquirlasGanadasPorPurga() > 0;
+    }
+
+    private void InicializarAmuletosPrestigioPorDefectoSiHaceFalta()
+    {
+        if (amuletosPrestigioDisponibles == null)
+            amuletosPrestigioDisponibles = new List<AmuletoPrestigio>();
+
+        if (amuletosPrestigioDisponibles.Count > 0)
+            return;
+
+        amuletosPrestigioDisponibles.Add(new AmuletoPrestigio
+        {
+            id = "amuleto_dpc_sagrado",
+            nombre = "Amuleto del Puño Sagrado",
+            descripcion = "Canaliza la furia purificada de Eva en cada golpe. Aumenta el daño por click de forma permanente.",
+            tipoEfecto = TipoEfectoAmuletoPrestigio.MultiplicadorDPC,
+            valorPorNivel = 0.10,
+            nivelMaximo = 100,
+            costeBase = 1,
+            factorCoste = 1.6
+        });
+
+        amuletosPrestigioDisponibles.Add(new AmuletoPrestigio
+        {
+            id = "amuleto_dps_sagrado",
+            nombre = "Amuleto del Juramento Ardiente",
+            descripcion = "Cada héroe combate bajo una promesa grabada en ceniza sagrada. Aumenta el DPS de héroes de forma permanente.",
+            tipoEfecto = TipoEfectoAmuletoPrestigio.MultiplicadorDPS,
+            valorPorNivel = 0.10,
+            nivelMaximo = 100,
+            costeBase = 1,
+            factorCoste = 1.6
+        });
+
+        amuletosPrestigioDisponibles.Add(new AmuletoPrestigio
+        {
+            id = "amuleto_oro_sagrado",
+            nombre = "Amuleto de la Ofrenda",
+            descripcion = "Los restos del mundo purgado vuelven convertidos en tributo. Aumenta el oro ganado de forma permanente.",
+            tipoEfecto = TipoEfectoAmuletoPrestigio.MultiplicadorOro,
+            valorPorNivel = 0.10,
+            nivelMaximo = 100,
+            costeBase = 1,
+            factorCoste = 1.65
+        });
+
+        Debug.Log("Amuletos de Prestigio por defecto inicializados.");
     }
 
 
@@ -1801,6 +2023,54 @@ public class GameManager : MonoBehaviour
         Debug.Log($"Debug Purga: nivelMaximoDesbloqueado simulado a {nivelMaximoDesbloqueado}.");
 
         EjecutarPurgaSagrada();
+    }
+
+    [ContextMenu("Debug Amuletos - Mostrar Amuletos")]
+    public void DebugMostrarAmuletosPrestigio()
+    {
+        Debug.Log($"===== AMULETOS DE PRESTIGIO | Esquirlas: {esquirlasSagradas} =====");
+
+        if (amuletosPrestigioDisponibles == null || amuletosPrestigioDisponibles.Count == 0)
+        {
+            Debug.LogWarning("No hay amuletos de prestigio disponibles.");
+            return;
+        }
+
+        for (int i = 0; i < amuletosPrestigioDisponibles.Count; i++)
+        {
+            AmuletoPrestigio amuleto = amuletosPrestigioDisponibles[i];
+
+            if (amuleto == null)
+                continue;
+
+            int nivel = ObtenerNivelAmuletoPrestigio(amuleto.id);
+            long coste = CalcularCosteSiguienteNivelAmuletoPrestigio(amuleto.id);
+            string costeTexto = coste == long.MaxValue ? "MAX" : coste.ToString();
+
+            Debug.Log(
+                $"{amuleto.nombre} | ID: {amuleto.id} | " +
+                $"Tipo: {amuleto.tipoEfecto} | Nivel: {nivel}/{amuleto.nivelMaximo} | " +
+                $"Coste siguiente: {costeTexto} | Valor/nivel: {amuleto.valorPorNivel}"
+            );
+        }
+    }
+
+    [ContextMenu("Debug Amuletos - Comprar DPC")]
+    public void DebugComprarAmuletoDPC()
+    {
+        ComprarNivelAmuletoPrestigio("amuleto_dpc_sagrado");
+    }
+
+    [ContextMenu("Debug Amuletos - Comprar DPS")]
+    public void DebugComprarAmuletoDPS()
+    {
+        ComprarNivelAmuletoPrestigio("amuleto_dps_sagrado");
+    }
+
+    [ContextMenu("Debug Amuletos - Comprar Oro")]
+    public void DebugComprarAmuletoOro()
+    {
+        ComprarNivelAmuletoPrestigio("amuleto_oro_sagrado");
     }
 
 

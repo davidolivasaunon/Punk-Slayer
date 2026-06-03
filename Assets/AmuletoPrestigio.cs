@@ -1,0 +1,39 @@
+using System;
+using UnityEngine;
+
+public enum TipoEfectoAmuletoPrestigio
+{
+    MultiplicadorDPC,
+    MultiplicadorDPS,
+    MultiplicadorOro,
+
+    // Preparados para futuro.
+    MultiplicadorGananciasOffline,
+    AumentoTiempoOffline,
+    BonusProbabilidadCriticoClick,
+    BonusDañoCriticoClick,
+    BonusEsquirlasSagradas,
+    ReduccionCosteHeroes,
+    ReduccionCooldownHabilidades,
+    PisoInicialTrasPurga
+}
+
+[Serializable]
+public class AmuletoPrestigio
+{
+    [Header("Identidad")]
+    public string id;
+    public string nombre;
+    [TextArea(2, 4)] public string descripcion;
+
+    [Header("Efecto")]
+    public TipoEfectoAmuletoPrestigio tipoEfecto;
+    public double valorPorNivel = 0.10;
+
+    [Header("Niveles")]
+    public int nivelMaximo = 100;
+
+    [Header("Coste")]
+    public long costeBase = 1;
+    public double factorCoste = 1.6;
+}
