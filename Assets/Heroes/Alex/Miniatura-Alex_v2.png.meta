@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 512f79a493c9d04428f243dea4cfe64d
+guid: 906e55353a0b36a428dc7d6584f37f26
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 4802199675827727941
-    second: Miniatura-Alex_0
+      213: -5381181694735915136
+    second: Miniatura-Alex_v2_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -126,7 +126,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Miniatura-Alex_0
+      name: Miniatura-Alex_v2_0
       rect:
         serializedVersion: 2
         x: 0
@@ -141,8 +141,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 54e253a7927d4a240800000000000000
-      internalID: 4802199675827727941
+      spriteID: 0876e6562c33255b0800000000000000
+      internalID: -5381181694735915136
       vertices: []
       indices: 
       edges: []
@@ -161,7 +161,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Miniatura-Alex_0: 4802199675827727941
+      Miniatura-Alex_v2_0: -5381181694735915136
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

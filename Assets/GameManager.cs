@@ -730,6 +730,11 @@ public class GameManager : MonoBehaviour
         return CalcularEsquirlasGanadasPorPiso(nivelMaximoDesbloqueado);
     }
 
+    public int ObtenerPisoMinimoEsquirlasSagradas()
+    {
+        return pisoMinimoEsquirlasSagradas;
+    }
+
     public long CalcularEsquirlasGanadasPorPiso(int pisoMaximo)
     {
         if (pisoMaximo < pisoMinimoEsquirlasSagradas)
