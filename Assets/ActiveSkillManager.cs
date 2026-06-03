@@ -6,6 +6,7 @@ public class ActiveSkillManager : MonoBehaviour
 {
     [Header("Referencias")]
     [SerializeField] private GameManager gameManager;
+    [SerializeField] private UIPopupPurgaSagrada popupPurgaSagrada;
 
     [Header("UI")]
     [SerializeField] private List<UIHabilidadActiva> botonesHabilidades = new List<UIHabilidadActiva>();
@@ -58,12 +59,16 @@ public class ActiveSkillManager : MonoBehaviour
     private void Reset()
     {
         gameManager = FindAnyObjectByType<GameManager>();
+        popupPurgaSagrada = FindAnyObjectByType<UIPopupPurgaSagrada>();
     }
 
     private void Awake()
     {
         if (gameManager == null)
             gameManager = FindAnyObjectByType<GameManager>();
+
+        if (popupPurgaSagrada == null)
+            popupPurgaSagrada = FindAnyObjectByType<UIPopupPurgaSagrada>();
 
         ConfigurarBotones();
     }
@@ -123,6 +128,9 @@ public class ActiveSkillManager : MonoBehaviour
             
             case TipoHabilidadActiva.SobrecargaHeroica:
                 UsarSobrecargaHeroica();
+                break;
+            case TipoHabilidadActiva.PurgaSagrada:
+                UsarPurgaSagrada();
                 break;
         }
     }
@@ -262,6 +270,29 @@ public class ActiveSkillManager : MonoBehaviour
         RefrescarUI();
     }
 
+    private void UsarPurgaSagrada()
+    {
+        if (!EstaDesbloqueada(TipoHabilidadActiva.PurgaSagrada))
+        {
+            RefrescarUI();
+            return;
+        }
+
+        if (popupPurgaSagrada == null)
+            popupPurgaSagrada = FindAnyObjectByType<UIPopupPurgaSagrada>();
+
+        if (popupPurgaSagrada != null)
+        {
+            popupPurgaSagrada.Abrir();
+        }
+        else
+        {
+            Debug.LogWarning("No se encontró UIPopupPurgaSagrada. No se puede abrir el popup de Purga.");
+        }
+
+        RefrescarUI();
+    }
+
     public double ObtenerMultiplicadorDpsTemporal()
     {
         if (ObtenerEfectoRestante(TipoHabilidadActiva.SobrecargaHeroica) <= 0f)
@@ -316,6 +347,9 @@ public class ActiveSkillManager : MonoBehaviour
                 return !EstaEnCooldown(tipo) &&
                     !EstaEfectoActivo(tipo) &&
                     gameManager.ObtenerDpsAutomaticoTotalBase() > 0;
+
+            case TipoHabilidadActiva.PurgaSagrada:
+                return true;
 
             default:
                 return false;
@@ -378,6 +412,9 @@ public class ActiveSkillManager : MonoBehaviour
             case TipoHabilidadActiva.SobrecargaHeroica:
                 return $"Durante {sobrecargaDuracion:0}s, cada click aumenta el DPS un {(sobrecargaBonusPorClick * 100):0}% hasta +{(sobrecargaCargasMaximas * sobrecargaBonusPorClick * 100):0}%.";
             
+            case TipoHabilidadActiva.PurgaSagrada:
+                return "Eva abre el velo y limpia el mundo corrupto. Reinicia la run para obtener Esquirlas Sagradas permanentes.";
+
             default:
                 return "Próximamente.";
         }
@@ -441,6 +478,16 @@ public class ActiveSkillManager : MonoBehaviour
                 return "";
             }
 
+            case TipoHabilidadActiva.PurgaSagrada:
+            {
+                long esquirlas = gameManager.CalcularEsquirlasGanadasPorPurga();
+
+                if (esquirlas <= 0)
+                    return $"Piso {gameManager.ObtenerPisoMinimoEsquirlasSagradas()} requerido";
+
+                return $"+{esquirlas} Esquirlas";
+            }
+
             default:
                 return "";
         }
@@ -450,6 +497,9 @@ public class ActiveSkillManager : MonoBehaviour
     {
         if (!EstaDesbloqueada(tipo))
             return "BLOQ.";
+
+        if (tipo == TipoHabilidadActiva.PurgaSagrada && PuedeUsarHabilidad(tipo))
+            return "PURGAR";
 
         if (PuedeUsarHabilidad(tipo))
             return "USAR";
