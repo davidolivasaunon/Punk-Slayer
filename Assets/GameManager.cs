@@ -748,6 +748,108 @@ public class GameManager : MonoBehaviour
 
         return Math.Max(0, (long)Math.Floor(esquirlasCalculadas));
     }
+    public void EjecutarPurgaSagrada()
+    {
+        long esquirlasGanadas = CalcularEsquirlasGanadasPorPurga();
+
+        if (esquirlasGanadas <= 0)
+        {
+            Debug.LogWarning(
+                $"Purga Sagrada cancelada. Piso máximo actual: {nivelMaximoDesbloqueado}. " +
+                $"Necesitas llegar al piso {pisoMinimoEsquirlasSagradas} para obtener Esquirlas Sagradas."
+            );
+
+            return;
+        }
+
+        long esquirlasAntes = esquirlasSagradas;
+
+        if (long.MaxValue - esquirlasSagradas < esquirlasGanadas)
+            esquirlasSagradas = long.MaxValue;
+        else
+            esquirlasSagradas += esquirlasGanadas;
+
+        totalPurgasRealizadas++;
+        primeraPurgaRealizada = true;
+
+        Debug.Log(
+            $"PURGA SAGRADA EJECUTADA | Piso máximo: {nivelMaximoDesbloqueado} | " +
+            $"Esquirlas ganadas: {esquirlasGanadas} | " +
+            $"Esquirlas antes: {esquirlasAntes} | " +
+            $"Esquirlas ahora: {esquirlasSagradas} | " +
+            $"Total purgas: {totalPurgasRealizadas}"
+        );
+
+        ResetearRunPorPurga();
+
+        GuardarPartida();
+    }
+
+    private void ResetearRunPorPurga()
+    {
+        // Progreso de la run actual.
+        oroActual = 0;
+        nivelActual = 1;
+        nivelMaximoDesbloqueado = 1;
+        punksDerrotados = 0;
+
+        esNivelDeJefe = false;
+        tiempoJefeRestante = 30f;
+
+        // El autoavance lo dejamos como preferencia del jugador.
+        // Si prefieres que siempre vuelva activado tras purgar, descomenta:
+        // avanceAutomatico = true;
+
+        ResetearHeroesPorPurga();
+
+        BuscarActiveSkillManagerSiHaceFalta();
+
+        if (activeSkillManager != null)
+        {
+            activeSkillManager.ResetearEstadoPorPurga();
+        }
+
+        acumuladorAutoClicks = 0;
+
+        CalcularDañoBanda();
+        ComprobarDesbloqueos();
+
+        GenerarEnemigo();
+
+        ActualizarTodasLasFilasHeroes();
+        ActualizarInterfaz();
+
+        guardadoPendiente = false;
+        tiempoDesdeUltimoGuardado = 0f;
+
+        Debug.Log("Run reseteada por Purga Sagrada.");
+    }
+
+    private void ResetearHeroesPorPurga()
+    {
+        if (listaHeroes == null)
+            return;
+
+        for (int i = 0; i < listaHeroes.Count; i++)
+        {
+            Heroe heroe = listaHeroes[i];
+
+            if (heroe == null)
+                continue;
+
+            heroe.nivel = 0;
+            heroe.desbloqueado = i == 0;
+
+            if (heroe.listaMejoras == null)
+                continue;
+
+            for (int j = 0; j < heroe.listaMejoras.Count; j++)
+            {
+                if (heroe.listaMejoras[j] != null)
+                    heroe.listaMejoras[j].comprada = false;
+            }
+        }
+    }
 
     public int ObtenerTotalPurgasRealizadas()
     {
@@ -779,6 +881,13 @@ public class GameManager : MonoBehaviour
 
         return copia;
     }
+
+    public bool PuedeEjecutarPurgaSagrada()
+    {
+        return CalcularEsquirlasGanadasPorPurga() > 0;
+    }
+
+
     private void ReiniciarMultiplicadoresMejoras()
     {
         multiplicadorClickGlobal = 1;
@@ -1665,6 +1774,28 @@ public class GameManager : MonoBehaviour
 
             Debug.Log($"Piso {piso} → {esquirlas} Esquirlas Sagradas");
         }
+    }
+
+    [ContextMenu("Debug Purga - Ejecutar Purga si es posible")]
+    public void DebugEjecutarPurgaSagrada()
+    {
+        EjecutarPurgaSagrada();
+    }
+
+    [Header("Debug Purga Sagrada")]
+    [SerializeField] private int debugPisoPruebaEsquirlas = 150;
+
+    [ContextMenu("Debug Purga - Simular piso máximo y ejecutar")]
+    public void DebugSimularPisoMaximoYEjecutarPurga()
+    {
+        int pisoSeguro = Mathf.Max(1, debugPisoPruebaEsquirlas);
+
+        nivelMaximoDesbloqueado = pisoSeguro;
+        nivelActual = Mathf.Clamp(nivelActual, 1, nivelMaximoDesbloqueado);
+
+        Debug.Log($"Debug Purga: nivelMaximoDesbloqueado simulado a {nivelMaximoDesbloqueado}.");
+
+        EjecutarPurgaSagrada();
     }
 
 

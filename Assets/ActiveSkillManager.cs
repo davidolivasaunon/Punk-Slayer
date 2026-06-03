@@ -606,6 +606,28 @@ public class ActiveSkillManager : MonoBehaviour
         RefrescarUI();
     }
 
+    public void ResetearEstadoPorPurga()
+    {
+        lluviaCooldownFinalUtcTicks = 0;
+
+        golpeCriticoCooldownFinalUtcTicks = 0;
+        golpeCriticoEfectoFinalUtcTicks = 0;
+
+        hackeoCooldownFinalUtcTicks = 0;
+        hackeoEfectoFinalUtcTicks = 0;
+
+        marcaCooldownFinalUtcTicks = 0;
+        marcaEfectoFinalUtcTicks = 0;
+
+        sobrecargaCooldownFinalUtcTicks = 0;
+        sobrecargaEfectoFinalUtcTicks = 0;
+        sobrecargaCargasActuales = 0;
+
+        RefrescarUI();
+
+        Debug.Log("Habilidades activas reseteadas por Purga Sagrada.");
+    }
+
     public void EscribirEnSaveData(SaveData data)
     {
         if (data == null)
