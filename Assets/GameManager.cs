@@ -541,6 +541,8 @@ public class GameManager : MonoBehaviour
 
         // Mejoras globales de oro.
         oroGanado *= multiplicadorOroGlobal;
+        // Bonus permanente de Amuletos de Prestigio.
+        oroGanado *= ObtenerMultiplicadorOroAmuletosPrestigio();
 
         // Marca de Recompensa.
         // En muerte real sí se aplica.
@@ -961,6 +963,49 @@ public class GameManager : MonoBehaviour
         return Mathf.Max(0, amuletoGuardado.nivel);
     }
 
+    private double ObtenerMultiplicadorAmuletosPrestigio(TipoEfectoAmuletoPrestigio tipoEfecto)
+    {
+        double bonusTotal = 0.0;
+
+        if (amuletosPrestigioDisponibles == null)
+            return 1.0;
+
+        for (int i = 0; i < amuletosPrestigioDisponibles.Count; i++)
+        {
+            AmuletoPrestigio amuleto = amuletosPrestigioDisponibles[i];
+
+            if (amuleto == null)
+                continue;
+
+            if (amuleto.tipoEfecto != tipoEfecto)
+                continue;
+
+            int nivel = ObtenerNivelAmuletoPrestigio(amuleto.id);
+
+            if (nivel <= 0)
+                continue;
+
+            bonusTotal += nivel * amuleto.valorPorNivel;
+        }
+
+        return Math.Max(1.0, 1.0 + bonusTotal);
+    }
+
+    public double ObtenerMultiplicadorDpcAmuletosPrestigio()
+    {
+        return ObtenerMultiplicadorAmuletosPrestigio(TipoEfectoAmuletoPrestigio.MultiplicadorDPC);
+    }
+
+    public double ObtenerMultiplicadorDpsAmuletosPrestigio()
+    {
+        return ObtenerMultiplicadorAmuletosPrestigio(TipoEfectoAmuletoPrestigio.MultiplicadorDPS);
+    }
+
+    public double ObtenerMultiplicadorOroAmuletosPrestigio()
+    {
+        return ObtenerMultiplicadorAmuletosPrestigio(TipoEfectoAmuletoPrestigio.MultiplicadorOro);
+    }
+
     public bool AmuletoPrestigioEstaAlMaximo(string idAmuleto)
     {
         AmuletoPrestigio definicion = ObtenerAmuletoPrestigioPorId(idAmuleto);
@@ -1049,6 +1094,9 @@ public class GameManager : MonoBehaviour
 
         esquirlasSagradas -= coste;
         amuletoGuardado.nivel++;
+
+        CalcularDañoBanda();
+        ActualizarInterfaz();
 
         GuardarPartida();
 
@@ -1228,14 +1276,20 @@ public class GameManager : MonoBehaviour
             dañoPasivoSuma += listaHeroes[i].ObtenerDañoActual();
         }
 
-        dpsPasivoHeroes = dañoPasivoSuma * multiplicadorDpsGlobal;
+        double multiplicadorDpsPrestigio = ObtenerMultiplicadorDpsAmuletosPrestigio();
+
+        dpsPasivoHeroes = dañoPasivoSuma * multiplicadorDpsGlobal * multiplicadorDpsPrestigio;
 
         // El clic gana una parte del DPS pasivo.
         // Importante: usamos dpsPasivoHeroes, no dañoPorSegundoTotal, para evitar bucles con autoclick.
         double bonusClickPorDps = dpsPasivoHeroes * porcentajeDpsGlobalAlClick;
 
         // Daño final del clic.
-        dañoPorClick = (1 + dañoHeroeClick + bonusClickPorDps) * multiplicadorClickGlobal;
+        double multiplicadorDpcPrestigio = ObtenerMultiplicadorDpcAmuletosPrestigio();
+
+        dañoPorClick = (1 + dañoHeroeClick + bonusClickPorDps) *
+                    multiplicadorClickGlobal *
+                    multiplicadorDpcPrestigio;
 
         // El autoclick ya no se convierte en DPS.
         // Ahora ejecuta clicks reales desde ActualizarAutoclicker().
@@ -2071,6 +2125,17 @@ public class GameManager : MonoBehaviour
     public void DebugComprarAmuletoOro()
     {
         ComprarNivelAmuletoPrestigio("amuleto_oro_sagrado");
+    }
+
+    [ContextMenu("Debug Amuletos - Mostrar Multiplicadores Activos")]
+    public void DebugMostrarMultiplicadoresAmuletos()
+    {
+        Debug.Log(
+            $"Multiplicadores Amuletos | " +
+            $"DPC x{ObtenerMultiplicadorDpcAmuletosPrestigio():0.###} | " +
+            $"DPS x{ObtenerMultiplicadorDpsAmuletosPrestigio():0.###} | " +
+            $"Oro x{ObtenerMultiplicadorOroAmuletosPrestigio():0.###}"
+        );
     }
 
 
