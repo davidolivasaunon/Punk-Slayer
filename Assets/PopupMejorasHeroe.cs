@@ -19,6 +19,12 @@ public class PopupMejorasHeroe : MonoBehaviour
     private GameManager gameManager;
     private int indiceHeroeActual = -1;
 
+    [Header("Refresco automático")]
+    [SerializeField] private bool refrescarMientrasEstaAbierto = true;
+    [SerializeField] private float intervaloRefresco = 0.15f;
+
+    private float tiempoDesdeUltimoRefresco = 0f;
+
     private readonly List<UITarjetaMejora> tarjetasGeneradas = new List<UITarjetaMejora>();
 
     private void Awake()
@@ -32,10 +38,29 @@ public class PopupMejorasHeroe : MonoBehaviour
         Cerrar();
     }
 
+    private void Update()
+    {
+        if (!refrescarMientrasEstaAbierto)
+            return;
+
+        if (panelCompleto == null || !panelCompleto.activeInHierarchy)
+            return;
+
+        tiempoDesdeUltimoRefresco += Time.unscaledDeltaTime;
+
+        if (tiempoDesdeUltimoRefresco < intervaloRefresco)
+            return;
+
+        tiempoDesdeUltimoRefresco = 0f;
+
+        ActualizarTarjetasGeneradas();
+    }
+
     public void Mostrar(GameManager manager, int indiceHeroe)
     {
         gameManager = manager;
         indiceHeroeActual = indiceHeroe;
+        tiempoDesdeUltimoRefresco = 0f;
 
         if (panelCompleto != null)
             panelCompleto.SetActive(true);
@@ -87,6 +112,20 @@ public class PopupMejorasHeroe : MonoBehaviour
         if (rtContenido != null)
         {
             LayoutRebuilder.ForceRebuildLayoutImmediate(rtContenido);
+        }
+    }
+
+    public void ActualizarTarjetasGeneradas()
+    {
+        for (int i = tarjetasGeneradas.Count - 1; i >= 0; i--)
+        {
+            if (tarjetasGeneradas[i] == null)
+            {
+                tarjetasGeneradas.RemoveAt(i);
+                continue;
+            }
+
+            tarjetasGeneradas[i].ActualizarTarjeta();
         }
     }
     
