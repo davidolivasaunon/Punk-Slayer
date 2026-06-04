@@ -1931,10 +1931,68 @@ public class GameManager : MonoBehaviour
         GuardarPartida();
     }
 
-    [ContextMenu("Borrar partida guardada")]
-    public void BorrarPartidaGuardadaDebug()
+    [ContextMenu("Debug - Resetear partida COMPLETA")]
+    public void DebugResetearPartidaCompleta()
     {
+        // 1. Borrar archivo anterior.
         SaveManager.BorrarGuardado();
+
+        // 2. Nuevo ID de jugador.
+        playerId = Guid.NewGuid().ToString();
+
+        // 3. Resetear progreso normal de run.
+        oroActual = 0;
+        nivelActual = 1;
+        nivelMaximoDesbloqueado = 1;
+        punksDerrotados = 0;
+
+        esNivelDeJefe = false;
+        tiempoJefeRestante = 30f;
+
+        avanceAutomatico = true;
+
+        // 4. Resetear prestigio.
+        esquirlasSagradas = 0;
+        totalPurgasRealizadas = 0;
+        primeraPurgaRealizada = false;
+
+        // 5. Resetear amuletos.
+        amuletosPrestigioGuardados.Clear();
+
+        // 6. Resetear héroes y mejoras.
+        ResetearHeroesPorPurga();
+
+        // 7. Resetear habilidades activas.
+        BuscarActiveSkillManagerSiHaceFalta();
+
+        if (activeSkillManager != null)
+            activeSkillManager.ResetearEstadoPorPurga();
+
+        // 8. Resetear autoclicker/acumuladores.
+        acumuladorAutoClicks = 0;
+
+        // 9. Recalcular todo.
+        CalcularDañoBanda();
+        ComprobarDesbloqueos();
+
+        // 10. Generar enemigo inicial.
+        GenerarEnemigo();
+
+        // 11. Actualizar UI.
+        ActualizarTodasLasFilasHeroes();
+        ActualizarInterfaz();
+
+        if (panelGananciasOffline != null)
+            panelGananciasOffline.SetActive(false);
+
+        // 12. Resetear control de guardado.
+        guardadoPendiente = false;
+        tiempoDesdeUltimoGuardado = 0f;
+
+        // 13. Guardar una partida limpia nueva.
+        GuardarPartida();
+
+        Debug.Log("DEBUG RESET COMPLETO: partida, Esquirlas, Purgas y Amuletos reseteados a cero.");
     }
 
     [ContextMenu("Debug Prestigio - Añadir 10 Esquirlas")]
