@@ -49,10 +49,8 @@ public class UIHeroe : MonoBehaviour
         if (idHeroe < 0 || idHeroe >= gameManager.listaHeroes.Count) return;
 
         Heroe datosHeroe = gameManager.listaHeroes[idHeroe];
-        GameObject objetoVisible = transform.parent != null ? transform.parent.gameObject : gameObject;
-        objetoVisible.SetActive(datosHeroe.desbloqueado);
+        gameObject.SetActive(datosHeroe.desbloqueado);
     }
-
     public void ActualizarUICompleta()
     {
         ActualizarTexto();

@@ -463,6 +463,7 @@ public class GameManager : MonoBehaviour
 
         GenerarEnemigo();
         ActualizarInterfaz();
+        ThemeManager.Instance.ApplyThemeForZone(nivelActual); 
 
         if (guardar)
         {
@@ -1334,7 +1335,7 @@ public class GameManager : MonoBehaviour
     {
         // 1. Formateamos el oro actual
         if (textoOroComponente != null) 
-            textoOroComponente.text = FormatearNumero(oroActual) + " ₵"; // O " Créditos"
+            textoOroComponente.text = FormatearNumero(oroActual); // O " Créditos"
 
         // 2. Formateamos la vida actual y máxima del punk
         if (textoVidaEnemigo != null)
@@ -1801,7 +1802,7 @@ public class GameManager : MonoBehaviour
             return;
 
         oroActual += oroOffline;
-        Debug.Log($"Ganancias offline: {FormatearNumero(oroOffline)} ₵");
+        Debug.Log($"Ganancias offline: {FormatearNumero(oroOffline)}");
         Debug.Log($"Tiempo fuera real: {tiempoFuera.TotalMinutes:F1} minutos");
         Debug.Log($"Tiempo contado: {segundosCalculados / 60.0:F1} minutos");
 
@@ -2206,7 +2207,7 @@ public class GameManager : MonoBehaviour
 
         textoGananciasOffline.text =
             $"Mientras estabas fuera, tu banda ha conseguido:\n" +
-            $"<color=#00FFFF>{FormatearNumero(oroGanado)}</color> ₵\n\n" +
+            $"<color=#00FFFF>{FormatearNumero(oroGanado)}</color>\n\n" +
             $"Tiempo offline: {minutosFuera:F0} min";
 
         Canvas.ForceUpdateCanvases();
