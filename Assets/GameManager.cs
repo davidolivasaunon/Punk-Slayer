@@ -8,9 +8,11 @@ public class GameManager : MonoBehaviour
 {
     [Header("UI Global")]
     public TextMeshProUGUI textoOroComponente; 
-    public TextMeshProUGUI textoNivelProgreso; // NUEVO: Para poner en pantalla "Nivel 1 (Punk 3/10)" o "¡JEFE!"
+    public TextMeshProUGUI textoNivelProgreso;   // ya existe - será el del PISO (izquierda)
+    public TextMeshProUGUI textoEstadoPiso;      // ← AÑADE ESTA - será el ESTADO (derecha)
     public TextMeshProUGUI textoVidaEnemigo;   // NUEVO: Para la barra de vida del punk actual
     public TextMeshProUGUI textoTemporizador;  // NUEVO: Solo se activa en los Jefes (30s)
+    public GameObject panelTemporizador;
     public Slider sliderVidaEnemigo;
     public UnityEngine.UI.Image imagenEnemigo; // El componente que acabamos de crear en el Paso 1
     private List<Sprite> spritesPunksNormales = new List<Sprite>();
@@ -70,6 +72,8 @@ public class GameManager : MonoBehaviour
     public Button botonPisoAnterior;
     public Button botonPisoSiguiente;
     public Button botonAutoAvance;
+    public Sprite spriteAutoOn;    // ← AÑADE
+    public Sprite spriteAutoOff;   // ← AÑADE
     public TextMeshProUGUI textoBotonAutoAvance;
 
     private double enemigoVidaMaxima;
@@ -507,7 +511,21 @@ public class GameManager : MonoBehaviour
 
         ActualizarInterfaz();
         GuardarPartida();
+        ActualizarAspectoBotonAuto(); 
     }
+
+    private void ActualizarAspectoBotonAuto()
+{
+    if (botonAutoAvance != null && spriteAutoOn != null && spriteAutoOff != null)
+    {
+        Image img = botonAutoAvance.GetComponent<Image>();
+        if (img != null)
+            img.sprite = avanceAutomatico ? spriteAutoOn : spriteAutoOff;
+    }
+
+    if (textoBotonAutoAvance != null)
+        textoBotonAutoAvance.text = avanceAutomatico ? "AUTO: ON" : "AUTO: OFF";
+}
     private double CalcularVidaMaximaEnemigo(int nivel, bool esJefe)
     {
         int nivelSeguro = Mathf.Max(1, nivel);
@@ -1352,32 +1370,23 @@ public class GameManager : MonoBehaviour
         {
             string vidaActualStr = FormatearNumero(enemigoVidaActual);
             string vidaMaxStr = FormatearNumero(enemigoVidaMaxima);
-            textoVidaEnemigo.text = $"HP: {vidaActualStr} / {vidaMaxStr}";
+            textoVidaEnemigo.text = $"{vidaActualStr} / {vidaMaxStr}";
         }
         if (sliderVidaEnemigo != null)
         {
         sliderVidaEnemigo.value = (float)enemigoVidaActual;
         }
 
+        // Texto del PISO (izquierda) - siempre el mismo formato
         if (textoNivelProgreso != null)
         {
             if (esNivelDeJefe)
             {
-                textoNivelProgreso.text =
-                    $"Piso {nivelActual}/{nivelMaximoDesbloqueado} - <color=#FF6B6B>¡CIBER-JEFE!</color>";
+                textoNivelProgreso.text = $"Piso {nivelActual}/{nivelMaximoDesbloqueado}";
             }
             else if (EstaFarmeandoPisoCompletado())
             {
-                if (avanceAutomatico)
-                {
-                    textoNivelProgreso.text =
-                        $"Piso {nivelActual}/{nivelMaximoDesbloqueado} - <color=#00FFAA>AUTO AVANCE</color>";
-                }
-                else
-                {
-                    textoNivelProgreso.text =
-                        $"Piso {nivelActual}/{nivelMaximoDesbloqueado} - <color=#FFD700>FARMEANDO</color>";
-                }
+                textoNivelProgreso.text = $"Piso {nivelActual}/{nivelMaximoDesbloqueado}";
             }
             else
             {
@@ -1386,9 +1395,36 @@ public class GameManager : MonoBehaviour
             }
         }
 
-        if (!esNivelDeJefe && textoTemporizador != null)
+        // Texto del ESTADO (derecha) - cambia según la situación
+        // Texto del ESTADO (derecha)
+        if (textoEstadoPiso != null)
         {
-            textoTemporizador.text = ""; 
+            if (esNivelDeJefe)
+            {
+                textoEstadoPiso.text = "<color=#FF6B6B>¡CIBER-JEFE!</color>";
+            }
+            else if (EstaFarmeandoPisoCompletado())
+            {
+                // Estás en un piso anterior al máximo
+                if (avanceAutomatico)
+                    textoEstadoPiso.text = "<color=#00FFAA>AUTO AVANCE</color>";
+                else
+                    textoEstadoPiso.text = "<color=#FFD700>FARMEANDO</color>";
+            }
+            else
+            {
+                // Estás en el último piso desbloqueado (avanzando)
+                if (avanceAutomatico)
+                    textoEstadoPiso.text = "<color=#00FFAA>AVANZANDO</color>";
+                else
+                    textoEstadoPiso.text = "<color=#FFD700>FARMEANDO</color>";
+            }
+        }
+
+        // Mostrar/ocultar el panel del temporizador según sea jefe
+        if (panelTemporizador != null)
+        {
+            panelTemporizador.SetActive(esNivelDeJefe);
         }
         ActualizarUIControlPisos();
     }

@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: b5adadbfcf3417d47943f7b9dd0c295b
+guid: 586c5fdfe08426149829a36922001506
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -8441065159616513105
-    second: Captura de pantalla 2026-05-24 211919_0
+      213: 8352508350853602866
+    second: Zone1_E3_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -126,13 +126,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Captura de pantalla 2026-05-24 211919_0
+      name: Zone1_E3_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
-        width: 1010
-        height: 870
+        x: 2
+        y: 8
+        width: 1022
+        height: 1498
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -141,8 +141,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: fabb123c5ff4bda80800000000000000
-      internalID: -8441065159616513105
+      spriteID: 23edc1477121ae370800000000000000
+      internalID: 8352508350853602866
       vertices: []
       indices: 
       edges: []
@@ -161,7 +161,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Captura de pantalla 2026-05-24 211919_0: -8441065159616513105
+      Zone1_E3_0: 8352508350853602866
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

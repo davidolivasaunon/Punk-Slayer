@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 5c4bdfb0aabb77042a69375d51530104
+guid: 07bc63367ad9dcd488649e31201b116f
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -2978014019846851748
-    second: ChatGPT Image 26 may 2026, 13_00_56_0
+      213: -5209703721384901448
+    second: ChatGPT Image 5 jun 2026, 12_31_20_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -126,23 +126,23 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: ChatGPT Image 26 may 2026, 13_00_56_0
+      name: BordeVida
       rect:
         serializedVersion: 2
-        x: 11
-        y: 0
-        width: 1403
-        height: 1024
+        x: 0
+        y: 469
+        width: 1536
+        height: 171
       alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 150, y: 0, z: 150, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: c5335e2f608fba6d0800000000000000
-      internalID: -2978014019846851748
+      spriteID: 8b482dd411a63b7b0800000000000000
+      internalID: -5209703721384901448
       vertices: []
       indices: 
       edges: []
@@ -151,7 +151,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 69f524cbce9521040b360fef04cc16a6
     internalID: 0
     vertices: []
     indices: 
@@ -161,7 +161,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      ChatGPT Image 26 may 2026, 13_00_56_0: -2978014019846851748
+      BordeVida: -5209703721384901448
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

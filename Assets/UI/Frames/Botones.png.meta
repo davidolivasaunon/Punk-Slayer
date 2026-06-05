@@ -178,50 +178,6 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
-    - serializedVersion: 2
-      name: "Pesta\xF1aOscura"
-      rect:
-        serializedVersion: 2
-        x: 18
-        y: 169
-        width: 701
-        height: 294
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 150, y: 100, z: 150, w: 100}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 2027594c33782f750800000000000000
-      internalID: 6337276282074919426
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: "Pesta\xF1aElegida"
-      rect:
-        serializedVersion: 2
-        x: 729
-        y: 166
-        width: 704
-        height: 301
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 150, y: 100, z: 150, w: 100}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: fbc4430b62e844cf0800000000000000
-      internalID: -268933780919268161
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
     outline: []
     customData: 
     physicsShape: []

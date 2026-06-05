@@ -22,6 +22,10 @@ public class UITabsSimple : MonoBehaviour
     [SerializeField] private Color colorActiva = new Color(0.35f, 0.95f, 0.45f);
     [SerializeField] private Color colorInactiva = Color.white;
 
+    [Header("Sprites de pestaña")]
+    [SerializeField] private bool cambiarSprites = true;
+    [SerializeField] private Sprite spriteActiva;
+    [SerializeField] private Sprite spriteInactiva;
     private void Awake()
     {
         ConfigurarBotones();
@@ -60,17 +64,26 @@ public class UITabsSimple : MonoBehaviour
 
     private void PintarBoton(Button boton, bool activa)
     {
-        if (!cambiarColorBotones || boton == null)
+        if (boton == null)
             return;
 
-        ColorBlock colores = boton.colors;
+        // Cambio por sprite (recomendado con tu arte)
+        if (cambiarSprites)
+        {
+            Image img = boton.GetComponent<Image>();
+            if (img != null)
+                img.sprite = activa ? spriteActiva : spriteInactiva;
+        }
 
-        Color color = activa ? colorActiva : colorInactiva;
-
-        colores.normalColor = color;
-        colores.selectedColor = color;
-        colores.highlightedColor = color;
-
-        boton.colors = colores;
+        // Cambio por color (opcional, lo dejamos por si acaso)
+        if (cambiarColorBotones)
+        {
+            ColorBlock colores = boton.colors;
+            Color color = activa ? colorActiva : colorInactiva;
+            colores.normalColor = color;
+            colores.selectedColor = color;
+            colores.highlightedColor = color;
+            boton.colors = colores;
+        }
     }
 }
