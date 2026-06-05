@@ -18,6 +18,7 @@ public enum TipoMejora
 }
 public enum TipoHeroe
 {
+    Clicks,
     DpsPuro,
     Hibrido,
     Support
@@ -70,6 +71,11 @@ public class Heroe
 
     private double ObtenerMultiplicadorEscaladoAutomatico()
     {
+        // El héroe de clics no usa el escalado automático
+        if (tipoHeroe == TipoHeroe.Clicks)
+            return 1;
+        //
+        
         const int nivelInicioEscalado = 500;
         const int intervaloMejoraPequena = 25;
         const int intervaloEvolucionGrande = 1000;

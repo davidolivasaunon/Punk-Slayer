@@ -13,7 +13,8 @@ public class UIMejora : MonoBehaviour
 
     [Header("Colores")]
     public Color colorComprada = Color.green;
-    public Color colorDisponible = Color.red;
+    public Color colorDisponibleConDinero = Color.green;
+    public Color colorDisponibleSinDinero = Color.yellow;
     public Color colorFaltaNivel = Color.gray;
 
     private GameManager gameManager;
@@ -73,11 +74,21 @@ public class UIMejora : MonoBehaviour
         if (imagenFondo != null)
         {
             if (mejora.comprada)
+            {
                 imagenFondo.color = colorComprada;
-            else if (heroe.nivel >= mejora.nivelNecesario)
-                imagenFondo.color = colorDisponible;
-            else
+            }
+            else if (heroe.nivel < mejora.nivelNecesario)
+            {
                 imagenFondo.color = colorFaltaNivel;
+            }
+            else if (gameManager.TieneOroSuficiente(mejora.coste))
+            {
+                imagenFondo.color = colorDisponibleConDinero;
+            }
+            else
+            {
+                imagenFondo.color = colorDisponibleSinDinero;
+            }
         }
 
         // Aunque no se pueda comprar todavía, el botón abre el popup del héroe.

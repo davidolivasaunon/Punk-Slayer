@@ -7,6 +7,7 @@ public class UIHeroe : MonoBehaviour
 {
     [Header("Referencias UI Básicas")]
     public TextMeshProUGUI textoNombre;
+    public TextMeshProUGUI textoRol;  
     public TextMeshProUGUI textoNivel;
     public TextMeshProUGUI textoGanancias;
     public TextMeshProUGUI textoCoste;
@@ -68,8 +69,28 @@ public class UIHeroe : MonoBehaviour
         if (textoNombre != null)
             textoNombre.text = datosHeroe.nombre;
 
+        // ← AQUÍ pegas el bloque del rol
+        if (textoRol != null)
+        {
+            switch (datosHeroe.tipoHeroe)
+            {
+                case TipoHeroe.Clicks:
+                    textoRol.text = "HÉROE DE CLICS";
+                    break;
+                case TipoHeroe.DpsPuro:
+                    textoRol.text = "HÉROE DPS";
+                    break;
+                case TipoHeroe.Hibrido:
+                    textoRol.text = "HÉROE HÍBRIDO";
+                    break;
+                case TipoHeroe.Support:
+                    textoRol.text = "HÉROE SUPPORT";
+                    break;
+            }
+        }
+
         if (textoNivel != null)
-            textoNivel.text = $"Nivel: <color=#58A6FF>{datosHeroe.nivel}</color>";
+            textoNivel.text = $"Nivel: <color=#9B4DCA>{datosHeroe.nivel}</color>";
 
         if (textoGanancias != null)
         {
@@ -77,8 +98,8 @@ public class UIHeroe : MonoBehaviour
             string dañoFormateado = gameManager.FormatearNumero(dañoMostrado);
 
             textoGanancias.text = idHeroe == 0
-                ? $"DPC: +{dañoFormateado}"
-                : $"DPS: {dañoFormateado}";
+                ? $"DPC: <color=#9B4DCA>+{dañoFormateado}</color>"
+                : $"DPS: <color=#9B4DCA>{dañoFormateado}</color>";
         }
 
         if (textoCoste != null)

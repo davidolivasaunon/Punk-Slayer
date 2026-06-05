@@ -6078,15 +6078,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: DINERO
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 974a8f5554c555644b1bc9cc53c07911, type: 2}
-  m_sharedMaterial: {fileID: 7423025002758174680, guid: 974a8f5554c555644b1bc9cc53c07911, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: e63f8418ce33e6e40a7b8572bdb822b9, type: 2}
+  m_sharedMaterial: {fileID: -713069728800403552, guid: e63f8418ce33e6e40a7b8572bdb822b9, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+    rgba: 4291356400
+  m_fontColor: {r: 0.9411765, g: 0.9019608, b: 0.78431374, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -10950,7 +10950,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ThemeManager
   backgroundImage: {fileID: 842214394}
   audioSource: {fileID: 0}
-  themes: []
+  themes:
+  - {fileID: 11400000, guid: 71008aacb6b2ccc4ea721f28898b859b, type: 2}
 --- !u!4 &1549879733
 Transform:
   m_ObjectHideFlags: 0
@@ -12750,7 +12751,7 @@ MonoBehaviour:
     "da\xF1oBase": 1
     factorCrecimiento: 1.07
     desbloqueado: 1
-    tipoHeroe: 1
+    tipoHeroe: 0
     fotoDelHeroe: {fileID: 5599816471379483731, guid: ef4816735a6e8164ea1c2850e5242ef7, type: 3}
     listaMejoras:
     - nombre: "Pu\xF1o Antimugre"
@@ -12827,7 +12828,7 @@ MonoBehaviour:
     "da\xF1oBase": 8
     factorCrecimiento: 1.075
     desbloqueado: 0
-    tipoHeroe: 0
+    tipoHeroe: 1
     fotoDelHeroe: {fileID: -2000062608463621333, guid: ef3d044ea2fb4ed4cb0f3a8ec7614268, type: 3}
     listaMejoras:
     - nombre: "Munici\xF3n de Juicio"
@@ -12891,7 +12892,7 @@ MonoBehaviour:
     "da\xF1oBase": 20
     factorCrecimiento: 1.07
     desbloqueado: 0
-    tipoHeroe: 1
+    tipoHeroe: 2
     fotoDelHeroe: {fileID: 8230872164300931044, guid: 70607c9afa1ad1e4ba4509bb5bc44719, type: 3}
     listaMejoras:
     - nombre: "Pu\xF1o de Hierro"
@@ -12956,7 +12957,7 @@ MonoBehaviour:
     "da\xF1oBase": 35
     factorCrecimiento: 1.065
     desbloqueado: 0
-    tipoHeroe: 2
+    tipoHeroe: 3
     fotoDelHeroe: {fileID: -9221435982343743173, guid: 6c5518ffd924e8b46a384786c2a988a6, type: 3}
     listaMejoras:
     - nombre: "Canto del Mart\xEDn Pescador"
@@ -13021,7 +13022,7 @@ MonoBehaviour:
     "da\xF1oBase": 250
     factorCrecimiento: 1.07
     desbloqueado: 0
-    tipoHeroe: 1
+    tipoHeroe: 2
     fotoDelHeroe: {fileID: 3733082473636314784, guid: 8b5ce2f27a4eae84aa9e228327061618, type: 3}
     listaMejoras:
     - nombre: Disparo a Bocajarro

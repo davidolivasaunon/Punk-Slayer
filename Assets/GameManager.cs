@@ -42,6 +42,8 @@ public class GameManager : MonoBehaviour
     private double multiplicadorCriticoClickActual = 2;
     private double autoClicksPorSegundo = 0;
     private double acumuladorAutoClicks = 0;
+    private float tiempoDesdeUltimoRefrescoMejoras = 0f;
+    private const float intervaloRefrescoMejoras = 0.5f;
     private double porcentajeDpsGlobalAlClick = 0;
 
     // Lógica del sistema de oleadas / Punk Slayer
@@ -186,6 +188,14 @@ public class GameManager : MonoBehaviour
                 FalloJefe();
             }
             ActualizarTextoTemporizador();
+        }
+
+        // Refresco periódico de los colores de las mejoras (estado de dinero)
+        tiempoDesdeUltimoRefrescoMejoras += Time.deltaTime;
+        if (tiempoDesdeUltimoRefrescoMejoras >= intervaloRefrescoMejoras)
+        {
+            tiempoDesdeUltimoRefrescoMejoras = 0f;
+            RefrescarColoresMejoras();
         }
 
         GestionarAutoguardado();
@@ -1335,7 +1345,7 @@ public class GameManager : MonoBehaviour
     {
         // 1. Formateamos el oro actual
         if (textoOroComponente != null) 
-            textoOroComponente.text = FormatearNumero(oroActual); // O " Créditos"
+            textoOroComponente.text = FormatearNumero(oroActual) + " ₵"; // O " Créditos"
 
         // 2. Formateamos la vida actual y máxima del punk
         if (textoVidaEnemigo != null)
@@ -1381,6 +1391,17 @@ public class GameManager : MonoBehaviour
             textoTemporizador.text = ""; 
         }
         ActualizarUIControlPisos();
+    }
+
+    private void RefrescarColoresMejoras()
+    {
+        for (int i = 0; i < listaUIHeroes.Count; i++)
+        {
+            if (listaUIHeroes[i] != null && listaUIHeroes[i].gameObject.activeInHierarchy)
+            {
+                listaUIHeroes[i].ActualizarUICompleta();
+            }
+        }
     }
 
     private void ActualizarTextoTemporizador()
@@ -1802,7 +1823,7 @@ public class GameManager : MonoBehaviour
             return;
 
         oroActual += oroOffline;
-        Debug.Log($"Ganancias offline: {FormatearNumero(oroOffline)}");
+        Debug.Log($"Ganancias offline: {FormatearNumero(oroOffline)} ₵");
         Debug.Log($"Tiempo fuera real: {tiempoFuera.TotalMinutes:F1} minutos");
         Debug.Log($"Tiempo contado: {segundosCalculados / 60.0:F1} minutos");
 
@@ -2207,7 +2228,7 @@ public class GameManager : MonoBehaviour
 
         textoGananciasOffline.text =
             $"Mientras estabas fuera, tu banda ha conseguido:\n" +
-            $"<color=#00FFFF>{FormatearNumero(oroGanado)}</color>\n\n" +
+            $"<color=#00FFFF>{FormatearNumero(oroGanado)} ₵</color>\n\n" +
             $"Tiempo offline: {minutosFuera:F0} min";
 
         Canvas.ForceUpdateCanvases();
