@@ -163,7 +163,7 @@ GameObject:
   - component: {fileID: 849338252632857316}
   - component: {fileID: 5047726776284213412}
   m_Layer: 5
-  m_Name: BotonMejoraUI
+  m_Name: BotonMejora
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

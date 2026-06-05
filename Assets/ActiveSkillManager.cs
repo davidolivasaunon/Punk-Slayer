@@ -11,6 +11,19 @@ public class ActiveSkillManager : MonoBehaviour
     [Header("UI")]
     [SerializeField] private List<UIHabilidadActiva> botonesHabilidades = new List<UIHabilidadActiva>();
 
+    [Header("UI - Generación por prefab")]
+    [SerializeField] private UIHabilidadActiva prefabTarjetaHabilidad;
+    [SerializeField] private Transform contenedorHabilidades;   // será ContentHabilidades
+    [SerializeField] private List<TipoHabilidadActiva> habilidadesAMostrar = new List<TipoHabilidadActiva>
+    {
+        TipoHabilidadActiva.LluviaDeGolpes,
+        TipoHabilidadActiva.GolpeCriticoGarantizado,
+        TipoHabilidadActiva.HackeoDeSistemas,
+        TipoHabilidadActiva.MarcaDeRecompensa,
+        TipoHabilidadActiva.SobrecargaHeroica,
+        TipoHabilidadActiva.PurgaSagrada,
+    };
+
     [Header("Debug")]
     [SerializeField] private bool desbloquearTodasParaProbar = false;
 
@@ -93,10 +106,36 @@ public class ActiveSkillManager : MonoBehaviour
 
     private void ConfigurarBotones()
     {
+        // Modo nuevo: generar las tarjetas desde un único prefab.
+        if (prefabTarjetaHabilidad != null && contenedorHabilidades != null)
+        {
+            ConstruirTarjetasDesdePrefab();
+            return;
+        }
+
+        // Modo antiguo: tarjetas colocadas a mano (respaldo).
         for (int i = 0; i < botonesHabilidades.Count; i++)
         {
             if (botonesHabilidades[i] != null)
                 botonesHabilidades[i].Configurar(this);
+        }
+    }
+
+    private void ConstruirTarjetasDesdePrefab()
+    {
+        botonesHabilidades.Clear();
+
+        if (habilidadesAMostrar == null)
+            return;
+
+        for (int i = 0; i < habilidadesAMostrar.Count; i++)
+        {
+            UIHabilidadActiva tarjeta = Instantiate(prefabTarjetaHabilidad, contenedorHabilidades);
+            tarjeta.name = $"Tarjeta_{habilidadesAMostrar[i]}";
+            tarjeta.tipoHabilidad = habilidadesAMostrar[i];
+            tarjeta.Configurar(this);
+
+            botonesHabilidades.Add(tarjeta);
         }
     }
 

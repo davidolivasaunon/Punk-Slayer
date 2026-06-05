@@ -1356,6 +1356,9 @@ public class GameManager : MonoBehaviour
 
         RecalcularTodo();
         ActualizarTodasLasFilasHeroes();
+        BuscarActiveSkillManagerSiHaceFalta();
+        if (activeSkillManager != null)
+            activeSkillManager.RefrescarUI();
 
         GuardarPartida();
     }
