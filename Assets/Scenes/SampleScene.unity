@@ -8609,7 +8609,7 @@ MonoBehaviour:
   iconoMarcaRecompensa: {fileID: 8995520280483648541, guid: 24c95f41188ddb54bb760b5ea1ad63fe, type: 3}
   iconoSobrecarga: {fileID: -186915860700574673, guid: 34c4648dbb378d245bb03120ed9bdd5c, type: 3}
   iconoPurgaSagrada: {fileID: 6187803170651095945, guid: 3cc6d33fe9862ec4dba56188bb5236d6, type: 3}
-  desbloquearTodasParaProbar: 1
+  desbloquearTodasParaProbar: 0
   lluviaSegundosDps: 30
   lluviaCooldown: 300
   golpeCriticoDuracion: 30
@@ -10781,9 +10781,9 @@ MonoBehaviour:
   "prefabTextoDa\xF1o": {fileID: 583143578282844318, guid: cf38576479720d44bb261adab096e038, type: 3}
   "contenedorTextoDa\xF1o": {fileID: 1874265737}
   intervaloAutoguardado: 10
-  esquirlasSagradas: 20
-  totalPurgasRealizadas: 1
-  primeraPurgaRealizada: 1
+  esquirlasSagradas: 0
+  totalPurgasRealizadas: 0
+  primeraPurgaRealizada: 0
   pisoMinimoEsquirlasSagradas: 150
   esquirlasBasePurga: 4
   exponenteEsquirlasPurga: 1.5
