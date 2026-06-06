@@ -5,7 +5,6 @@ using UnityEngine.UI;
 
 public class UIHabilidadActiva : MonoBehaviour
 {
-    private enum EstadoVisual { Lista, NoLista }
 
     [Header("Configuración")]
     public TipoHabilidadActiva tipoHabilidad = TipoHabilidadActiva.LluviaDeGolpes;
@@ -14,6 +13,8 @@ public class UIHabilidadActiva : MonoBehaviour
     public TextMeshProUGUI textoNombre;
     public TextMeshProUGUI textoDescripcion;
     public TextMeshProUGUI textoEstado;
+    public TextMeshProUGUI textoStatDuracion;
+    public TextMeshProUGUI textoStatCooldown;
 
     public Button botonUsar;
     public TextMeshProUGUI textoBotonUsar;
@@ -30,11 +31,16 @@ public class UIHabilidadActiva : MonoBehaviour
     [Range(0f, 1f)] public float alphaLista = 1f;
     [Range(0f, 1f)] public float alphaNoLista = 0.6f;
 
-    [Header("Tinte del marco (opcional)")]
-    [Tooltip("Si está desactivado, el sprite del marco se muestra tal cual, sin recolorear.")]
-    public bool tintarMarco = false;
-    public Color tinteLista = Color.white;
-    public Color tinteNoLista = new Color(0.7f, 0.7f, 0.7f, 1f);
+    [Header("Tinte del marco por estado")]
+    public bool tintarMarco = true;
+    public Color tinteDisponible = new Color(0.78f, 0.59f, 0.24f, 1f);  // dorado
+    public Color tinteCooldown = new Color(0.23f, 0.16f, 0.23f, 1f);    // gris/morado apagado
+    public Color tinteActiva = new Color(0.36f, 0.79f, 0.65f, 1f);      // verde esmeralda
+
+    [Header("Sprites del botón")]
+    public Sprite spriteBotonActivo;
+    public Sprite spriteBotonApagado;
+    public Sprite spriteBotonEnEfecto;   // morado (activa)
 
     [Header("Aparición")]
     [Tooltip("Anima un pequeño 'pop' cuando la habilidad se desbloquea DURANTE la partida.")]
@@ -109,9 +115,29 @@ public class UIHabilidadActiva : MonoBehaviour
         // 2. Rellenar textos.
         if (textoNombre != null)
             textoNombre.text = manager.ObtenerNombre(tipoHabilidad);
+        
+        if (imagenIcono != null)
+        {
+            Sprite icono = manager.ObtenerIcono(tipoHabilidad);
+            if (icono != null)
+                imagenIcono.sprite = icono;
+        }
 
         if (textoDescripcion != null)
             textoDescripcion.text = manager.ObtenerDescripcion(tipoHabilidad);
+
+        // Stats fijos: duración del efecto y cooldown total
+        if (textoStatDuracion != null)
+        {
+            float duracion = manager.ObtenerEfectoTotal(tipoHabilidad);
+            textoStatDuracion.text = duracion > 0f ? $"DUR\n{duracion:0}s" : "DUR\n—";
+        }
+
+        if (textoStatCooldown != null)
+        {
+            float cdTotal = manager.ObtenerCooldownTotal(tipoHabilidad);
+            textoStatCooldown.text = cdTotal > 0f ? $"CD\n{cdTotal:0}s" : "CD\n—";
+        }
 
         if (textoEstado != null)
         {
@@ -129,20 +155,59 @@ public class UIHabilidadActiva : MonoBehaviour
         if (textoBotonUsar != null)
             textoBotonUsar.text = manager.ObtenerTextoBoton(tipoHabilidad);
 
-        // 4. Estado visual: lista (brillante) o no lista (atenuada).
-        AplicarEstadoVisual(puedeUsarse ? EstadoVisual.Lista : EstadoVisual.NoLista);
+        // 4. Estado visual según los 3 estados
+        bool efectoActivo = manager.EstaEfectoActivo(tipoHabilidad);
+        AplicarEstadoVisual(puedeUsarse, efectoActivo);
     }
 
-    private void AplicarEstadoVisual(EstadoVisual estado)
+    private void AplicarEstadoVisual(bool puedeUsarse, bool efectoActivo)
     {
+        // Determinar el estado: activa > disponible > cooldown
+        Color color;
+        float alpha;
+        bool mostrarBrillo;
+
+        if (efectoActivo)
+        {
+            color = tinteActiva;
+            alpha = alphaLista;
+            mostrarBrillo = true;
+        }
+        else if (puedeUsarse)
+        {
+            color = tinteDisponible;
+            alpha = alphaLista;
+            mostrarBrillo = true;
+        }
+        else
+        {
+            color = tinteCooldown;
+            alpha = alphaNoLista;
+            mostrarBrillo = false;
+        }
+
         if (grupoVisual != null)
-            grupoVisual.alpha = (estado == EstadoVisual.Lista) ? alphaLista : alphaNoLista;
+            grupoVisual.alpha = alpha;
 
         if (brilloLista != null)
-            brilloLista.SetActive(estado == EstadoVisual.Lista);
+            brilloLista.SetActive(mostrarBrillo);
 
         if (tintarMarco && imagenFondo != null)
-            imagenFondo.color = (estado == EstadoVisual.Lista) ? tinteLista : tinteNoLista;
+            imagenFondo.color = color;
+        
+        if (botonUsar != null)
+        {
+            Image imgBoton = botonUsar.GetComponent<Image>();
+            if (imgBoton != null)
+            {
+                if (efectoActivo && spriteBotonEnEfecto != null)
+                    imgBoton.sprite = spriteBotonEnEfecto;        // morado: activa
+                else if (puedeUsarse && spriteBotonActivo != null)
+                    imgBoton.sprite = spriteBotonActivo;          // dorado: disponible
+                else if (spriteBotonApagado != null)
+                    imgBoton.sprite = spriteBotonApagado;         // oscuro: cooldown
+            }
+        }
     }
 
     private void AnimarAparicion()

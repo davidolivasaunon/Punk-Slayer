@@ -24,6 +24,15 @@ public class ActiveSkillManager : MonoBehaviour
         TipoHabilidadActiva.PurgaSagrada,
     };
 
+    [Header("Iconos de habilidades")]
+    [SerializeField] private Sprite iconoLluviaDeGolpes;
+    [SerializeField] private Sprite iconoGolpeCritico;
+    [SerializeField] private Sprite iconoHackeo;
+    [SerializeField] private Sprite iconoMarcaRecompensa;
+    [SerializeField] private Sprite iconoSobrecarga;
+    [SerializeField] private Sprite iconoPurgaSagrada;
+    
+    
     [Header("Debug")]
     [SerializeField] private bool desbloquearTodasParaProbar = false;
 
@@ -566,7 +575,7 @@ public class ActiveSkillManager : MonoBehaviour
                 float efectoRestante = ObtenerEfectoRestante(tipo);
 
                 if (efectoRestante > 0f)
-                    return "ACTIVA";
+                    return $"ACTIVA {FormatearTiempo(efectoRestante)}";
 
                 float cooldownRestante = ObtenerCooldownRestante(tipo);
 
@@ -581,7 +590,7 @@ public class ActiveSkillManager : MonoBehaviour
                 float efectoRestante = ObtenerEfectoRestante(tipo);
 
                 if (efectoRestante > 0f)
-                    return "ACTIVA";
+                    return $"ACTIVA {FormatearTiempo(efectoRestante)}";
 
                 float cooldownRestante = ObtenerCooldownRestante(tipo);
 
@@ -596,7 +605,7 @@ public class ActiveSkillManager : MonoBehaviour
                 float efectoRestante = ObtenerEfectoRestante(tipo);
 
                 if (efectoRestante > 0f)
-                    return "ACTIVA";
+                    return $"ACTIVA {FormatearTiempo(efectoRestante)}";
 
                 float cooldownRestante = ObtenerCooldownRestante(tipo);
 
@@ -611,7 +620,7 @@ public class ActiveSkillManager : MonoBehaviour
                 float efectoRestante = ObtenerEfectoRestante(tipo);
 
                 if (efectoRestante > 0f)
-                    return $"{sobrecargaCargasActuales}/{sobrecargaCargasMaximas}";
+                    return $"{sobrecargaCargasActuales}/{sobrecargaCargasMaximas} · {FormatearTiempo(efectoRestante)}";
 
                 float cooldownRestante = ObtenerCooldownRestante(tipo);
 
@@ -764,7 +773,7 @@ public class ActiveSkillManager : MonoBehaviour
         });
     }
 
-    private float ObtenerCooldownRestante(TipoHabilidadActiva tipo)
+    public float ObtenerCooldownRestante(TipoHabilidadActiva tipo)
     {
         long cooldownFinalTicks = 0;
 
@@ -803,7 +812,7 @@ public class ActiveSkillManager : MonoBehaviour
         return (float)restante.TotalSeconds;
     }
 
-    private float ObtenerEfectoRestante(TipoHabilidadActiva tipo)
+    public float ObtenerEfectoRestante(TipoHabilidadActiva tipo)
     {
         long efectoFinalTicks = 0;
 
@@ -836,6 +845,44 @@ public class ActiveSkillManager : MonoBehaviour
             return 0f;
 
         return (float)restante.TotalSeconds;
+    }
+
+    public float ObtenerCooldownTotal(TipoHabilidadActiva tipo)
+    {
+        switch (tipo)
+        {
+            case TipoHabilidadActiva.LluviaDeGolpes: return lluviaCooldown;
+            case TipoHabilidadActiva.GolpeCriticoGarantizado: return golpeCriticoCooldown;
+            case TipoHabilidadActiva.HackeoDeSistemas: return hackeoCooldown;
+            case TipoHabilidadActiva.MarcaDeRecompensa: return marcaCooldown;
+            case TipoHabilidadActiva.SobrecargaHeroica: return sobrecargaCooldown;
+            default: return 0f;
+        }
+    }
+
+    public float ObtenerEfectoTotal(TipoHabilidadActiva tipo)
+    {
+        switch (tipo)
+        {
+            case TipoHabilidadActiva.GolpeCriticoGarantizado: return golpeCriticoDuracion;
+            case TipoHabilidadActiva.HackeoDeSistemas: return hackeoDuracion;
+            case TipoHabilidadActiva.MarcaDeRecompensa: return marcaDuracion;
+            case TipoHabilidadActiva.SobrecargaHeroica: return sobrecargaDuracion;
+            default: return 0f;
+        }
+    }
+    public Sprite ObtenerIcono(TipoHabilidadActiva tipo)
+    {
+        switch (tipo)
+        {
+            case TipoHabilidadActiva.LluviaDeGolpes: return iconoLluviaDeGolpes;
+            case TipoHabilidadActiva.GolpeCriticoGarantizado: return iconoGolpeCritico;
+            case TipoHabilidadActiva.HackeoDeSistemas: return iconoHackeo;
+            case TipoHabilidadActiva.MarcaDeRecompensa: return iconoMarcaRecompensa;
+            case TipoHabilidadActiva.SobrecargaHeroica: return iconoSobrecarga;
+            case TipoHabilidadActiva.PurgaSagrada: return iconoPurgaSagrada;
+            default: return null;
+        }
     }
 
     private void LimpiarTiemposTerminados()

@@ -53,6 +53,10 @@ public class UIGridDosColumnasResponsive : MonoBehaviour
         if (grid == null || rectTransform == null || columnas <= 0)
             return;
 
+        // Sincronizar el número de columnas con el Grid
+        grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+        grid.constraintCount = columnas;
+
         float anchoTotal = rectTransform.rect.width;
 
         float paddingHorizontal = grid.padding.left + grid.padding.right;
