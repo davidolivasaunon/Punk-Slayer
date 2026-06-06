@@ -522,9 +522,6 @@ public class GameManager : MonoBehaviour
         if (img != null)
             img.sprite = avanceAutomatico ? spriteAutoOn : spriteAutoOff;
     }
-
-    if (textoBotonAutoAvance != null)
-        textoBotonAutoAvance.text = avanceAutomatico ? "AUTO: ON" : "AUTO: OFF";
 }
     private double CalcularVidaMaximaEnemigo(int nivel, bool esJefe)
     {
@@ -836,8 +833,6 @@ public class GameManager : MonoBehaviour
         tiempoJefeRestante = 30f;
 
         // El autoavance lo dejamos como preferencia del jugador.
-        // Si prefieres que siempre vuelva activado tras purgar, descomenta:
-        // avanceAutomatico = true;
 
         ResetearHeroesPorPurga();
 
@@ -1383,11 +1378,7 @@ public class GameManager : MonoBehaviour
         // Texto del PISO (izquierda) - siempre el mismo formato
         if (textoNivelProgreso != null)
         {
-            if (esNivelDeJefe)
-            {
-                textoNivelProgreso.text = $"Piso {nivelActual}/{nivelMaximoDesbloqueado}";
-            }
-            else if (EstaFarmeandoPisoCompletado())
+            if (esNivelDeJefe || EstaFarmeandoPisoCompletado())
             {
                 textoNivelProgreso.text = $"Piso {nivelActual}/{nivelMaximoDesbloqueado}";
             }
@@ -2285,7 +2276,6 @@ public class GameManager : MonoBehaviour
             panelGananciasOffline.SetActive(false);
         }
     }
-        //BORRAR ES UNA PRUEBA PARA SIMULAR EL OFFLINE
     [ContextMenu("Debug - Simular 1 hora offline")]
     public void DebugSimularUnaHoraOffline()
     {
