@@ -25,6 +25,7 @@ public class AmuletoPrestigio
     public string id;
     public string nombre;
     [TextArea(2, 4)] public string descripcion;
+    public Sprite icono;
 
     [Header("Efecto")]
     public TipoEfectoAmuletoPrestigio tipoEfecto;

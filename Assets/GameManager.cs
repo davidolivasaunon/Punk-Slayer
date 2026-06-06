@@ -137,7 +137,6 @@ public class GameManager : MonoBehaviour
     listaUIHeroes.Clear();
 
     PrepararEstadoInicialHeroes();
-    InicializarAmuletosPrestigioPorDefectoSiHaceFalta();
     CargarPartidaSiExiste();
     GuardarPartida();
 
@@ -1137,53 +1136,6 @@ public class GameManager : MonoBehaviour
     public bool PuedeEjecutarPurgaSagrada()
     {
         return CalcularEsquirlasGanadasPorPurga() > 0;
-    }
-
-    private void InicializarAmuletosPrestigioPorDefectoSiHaceFalta()
-    {
-        if (amuletosPrestigioDisponibles == null)
-            amuletosPrestigioDisponibles = new List<AmuletoPrestigio>();
-
-        if (amuletosPrestigioDisponibles.Count > 0)
-            return;
-
-        amuletosPrestigioDisponibles.Add(new AmuletoPrestigio
-        {
-            id = "amuleto_dpc_sagrado",
-            nombre = "Amuleto del Puño Sagrado",
-            descripcion = "Canaliza la furia purificada de Eva en cada golpe. Aumenta el daño por click de forma permanente.",
-            tipoEfecto = TipoEfectoAmuletoPrestigio.MultiplicadorDPC,
-            valorPorNivel = 0.10,
-            nivelMaximo = 100,
-            costeBase = 1,
-            factorCoste = 1.6
-        });
-
-        amuletosPrestigioDisponibles.Add(new AmuletoPrestigio
-        {
-            id = "amuleto_dps_sagrado",
-            nombre = "Amuleto del Juramento Ardiente",
-            descripcion = "Cada héroe combate bajo una promesa grabada en ceniza sagrada. Aumenta el DPS de héroes de forma permanente.",
-            tipoEfecto = TipoEfectoAmuletoPrestigio.MultiplicadorDPS,
-            valorPorNivel = 0.10,
-            nivelMaximo = 100,
-            costeBase = 1,
-            factorCoste = 1.6
-        });
-
-        amuletosPrestigioDisponibles.Add(new AmuletoPrestigio
-        {
-            id = "amuleto_oro_sagrado",
-            nombre = "Amuleto de la Ofrenda",
-            descripcion = "Los restos del mundo purgado vuelven convertidos en tributo. Aumenta el oro ganado de forma permanente.",
-            tipoEfecto = TipoEfectoAmuletoPrestigio.MultiplicadorOro,
-            valorPorNivel = 0.10,
-            nivelMaximo = 100,
-            costeBase = 1,
-            factorCoste = 1.65
-        });
-
-        Debug.Log("Amuletos de Prestigio por defecto inicializados.");
     }
 
 

@@ -320,12 +320,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIPanelAmuletosPrestigio
   gameManager: {fileID: 1817002356}
-  contenidoAmuletos: {fileID: 1971879406}
+  contenidoAmuletos: {fileID: 730973807}
   panelBloqueado: {fileID: 1887013677}
   textoEsquirlas: {fileID: 1799579419}
-  textoBloqueado: {fileID: 177534539}
+  textoBloqueado: {fileID: 0}
   contenedorAmuletos: {fileID: 823561281}
-  prefabTarjetaAmuleto: {fileID: 8489704325249274171, guid: a1c9d9fae336363429513fa4fd787730, type: 3}
+  prefabTarjetaAmuleto: {fileID: 3179173321773618798, guid: 3d580d28867f37c418237025e5397ef3, type: 3}
 --- !u!1 &26798758
 GameObject:
   m_ObjectHideFlags: 0
@@ -10975,7 +10975,37 @@ MonoBehaviour:
   pisoMinimoEsquirlasSagradas: 150
   esquirlasBasePurga: 4
   exponenteEsquirlasPurga: 1.5
-  amuletosPrestigioDisponibles: []
+  amuletosPrestigioDisponibles:
+  - id: 1
+    nombre: "Amuleto del Pu\xF1o Sagrado"
+    descripcion: "Canaliza la furia purificada de Eva en cada golpe. Aumenta el da\xF1o
+      por click de forma permanente."
+    icono: {fileID: 0}
+    tipoEfecto: 0
+    valorPorNivel: 0.5
+    nivelMaximo: 100
+    costeBase: 1
+    factorCoste: 1.6
+  - id: 2
+    nombre: Amuleto del Juramento Ardiente
+    descripcion: "Cada h\xE9roe combate bajo una promesa grabada en ceniza sagrada.
+      Aumenta el DPS de h\xE9roes de forma permanente."
+    icono: {fileID: 0}
+    tipoEfecto: 1
+    valorPorNivel: 0.5
+    nivelMaximo: 100
+    costeBase: 1
+    factorCoste: 1.6
+  - id: 3
+    nombre: Amuleto de la Ofrenda
+    descripcion: Los restos del mundo purgado vuelven convertidos en tributo. Aumenta
+      el oro ganado de forma permanente.
+    icono: {fileID: 0}
+    tipoEfecto: 2
+    valorPorNivel: 0.5
+    nivelMaximo: 100
+    costeBase: 1
+    factorCoste: 1.6
   activarGananciasOffline: 1
   multiplicadorGananciaOffline: 0.25
   horasMaximasOffline: 8

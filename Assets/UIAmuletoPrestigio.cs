@@ -14,6 +14,9 @@ public class UIAmuletoPrestigio : MonoBehaviour
     [Header("Botón")]
     [SerializeField] private Button botonComprar;
 
+    [Header("Icono")]
+    [SerializeField] private Image imagenIcono;
+
     private GameManager gameManager;
     private UIPanelAmuletosPrestigio panelPadre;
     private AmuletoPrestigio amuleto;
@@ -46,32 +49,32 @@ public class UIAmuletoPrestigio : MonoBehaviour
         if (textoNombre != null)
             textoNombre.text = amuleto.nombre;
 
+        if (imagenIcono != null && amuleto.icono != null)
+            imagenIcono.sprite = amuleto.icono;
+
         if (textoDescripcion != null)
             textoDescripcion.text = amuleto.descripcion;
 
         if (textoNivel != null)
-            textoNivel.text = $"Nivel {nivelActual}/{amuleto.nivelMaximo}";
+        {
+            double bonusPorNivel = amuleto.valorPorNivel * 100.0;
+            double bonusTotal = nivelActual * bonusPorNivel;
+            textoNivel.text =
+                $"Nivel {nivelActual}/{amuleto.nivelMaximo}   " +
+                $"<color=#C8963E>+{bonusTotal:0.#}%</color> (+{bonusPorNivel:0.#}%/nivel)";
+        }
 
         if (textoCoste != null)
         {
             if (estaMaximo)
                 textoCoste.text = "Coste: MAX";
             else
-                textoCoste.text = $"Coste: {coste} Esquirlas";
+                textoCoste.text = $"{coste} Esq";
         }
 
         if (botonComprar != null)
             botonComprar.interactable = puedeComprar;
 
-        if (textoBotonComprar != null)
-        {
-            if (estaMaximo)
-                textoBotonComprar.text = "MAX";
-            else if (puedeComprar)
-                textoBotonComprar.text = "COMPRAR";
-            else
-                textoBotonComprar.text = "SIN ESQUIRLAS";
-        }
     }
 
     private void Comprar()
