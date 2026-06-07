@@ -56,12 +56,12 @@ public class GameManager : MonoBehaviour
 
     [Header("Balance Vida Enemigos")]
     [SerializeField] private double vidaBaseEnemigo = 10;
-    [SerializeField] private double factorVidaPorNivel = 1.245;
+    [SerializeField] private double factorVidaPorNivel = 1.05;
     [SerializeField] private double multiplicadorVidaBoss = 10;
 
     [Header("Balance Oro Enemigos")]
     [SerializeField] private double oroBase = 5;
-    [SerializeField] private double factorOroPorNivel = 1.27;
+    [SerializeField] private double factorOroPorNivel = 1.07;
     [SerializeField] private double multiplicadorOroBoss = 8;
 
     [Header("Control de Pisos")]
@@ -107,8 +107,8 @@ public class GameManager : MonoBehaviour
     private List<AmuletoPrestigioSaveData> amuletosPrestigioGuardados = new List<AmuletoPrestigioSaveData>();
 
     [Header("Balance Purga Sagrada")]
-    [SerializeField] private int pisoMinimoEsquirlasSagradas = 150;
-    [SerializeField] private double esquirlasBasePurga = 4.0;
+    [SerializeField] private int pisoMinimoEsquirlasSagradas = 100;
+    [SerializeField] private double esquirlasBasePurga = 25.0;
     [SerializeField] private double exponenteEsquirlasPurga = 1.5;
 
     [Header("Amuletos de Prestigio")]
@@ -988,7 +988,8 @@ public class GameManager : MonoBehaviour
 
     private double ObtenerMultiplicadorAmuletosPrestigio(TipoEfectoAmuletoPrestigio tipoEfecto)
     {
-        double bonusTotal = 0.0;
+        double bonusAditivo = 0.0;          // suma de (nivel * valorPorNivel) de los amuletos aditivos
+        double factorMultiplicativo = 1.0;  // producto de (valorPorNivel ^ nivel) de los multiplicativos
 
         if (amuletosPrestigioDisponibles == null)
             return 1.0;
@@ -1008,10 +1009,13 @@ public class GameManager : MonoBehaviour
             if (nivel <= 0)
                 continue;
 
-            bonusTotal += nivel * amuleto.valorPorNivel;
+            if (amuleto.modoEfecto == ModoEfectoAmuleto.Multiplicativo)
+                factorMultiplicativo *= Math.Pow(amuleto.valorPorNivel, nivel);
+            else
+                bonusAditivo += nivel * amuleto.valorPorNivel;
         }
 
-        return Math.Max(1.0, 1.0 + bonusTotal);
+        return Math.Max(1.0, (1.0 + bonusAditivo) * factorMultiplicativo);
     }
 
     public double ObtenerMultiplicadorDpcAmuletosPrestigio()
@@ -1036,6 +1040,9 @@ public class GameManager : MonoBehaviour
         if (definicion == null)
             return true;
 
+        if (definicion.sinTope)
+            return false;
+
         int nivelActual = ObtenerNivelAmuletoPrestigio(idAmuleto);
 
         return nivelActual >= definicion.nivelMaximo;
@@ -1050,13 +1057,24 @@ public class GameManager : MonoBehaviour
 
         int nivelActual = ObtenerNivelAmuletoPrestigio(idAmuleto);
 
-        if (nivelActual >= definicion.nivelMaximo)
+        if (!definicion.sinTope && nivelActual >= definicion.nivelMaximo)
             return long.MaxValue;
 
         long costeBaseSeguro = Math.Max(1, definicion.costeBase);
-        double factorSeguro = Math.Max(1.01, definicion.factorCoste);
 
-        double costeCalculado = costeBaseSeguro * Math.Pow(factorSeguro, nivelActual);
+        double costeCalculado;
+
+        if (definicion.modoCoste == ModoCosteAmuleto.Polinomico)
+        {
+            double exponenteSeguro = Math.Max(0.1, definicion.exponenteCoste);
+            // Coste del siguiente nivel = costeBase * (nivelActual + 1) ^ exponente
+            costeCalculado = costeBaseSeguro * Math.Pow(nivelActual + 1, exponenteSeguro);
+        }
+        else
+        {
+            double factorSeguro = Math.Max(1.01, definicion.factorCoste);
+            costeCalculado = costeBaseSeguro * Math.Pow(factorSeguro, nivelActual);
+        }
 
         if (double.IsNaN(costeCalculado) || costeCalculado <= 0)
             return costeBaseSeguro;

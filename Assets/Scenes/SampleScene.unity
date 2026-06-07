@@ -9394,10 +9394,10 @@ MonoBehaviour:
   nivelActual: 1
   punksDerrotados: 0
   vidaBaseEnemigo: 40
-  factorVidaPorNivel: 1.21
+  factorVidaPorNivel: 1.05
   multiplicadorVidaBoss: 20
   oroBase: 5
-  factorOroPorNivel: 1.305
+  factorOroPorNivel: 1.07
   multiplicadorOroBoss: 6
   nivelMaximoDesbloqueado: 1
   avanceAutomatico: 1
@@ -10972,8 +10972,8 @@ MonoBehaviour:
   esquirlasSagradas: 0
   totalPurgasRealizadas: 0
   primeraPurgaRealizada: 0
-  pisoMinimoEsquirlasSagradas: 150
-  esquirlasBasePurga: 4
+  pisoMinimoEsquirlasSagradas: 100
+  esquirlasBasePurga: 25
   exponenteEsquirlasPurga: 1.5
   amuletosPrestigioDisponibles:
   - id: 1
@@ -10982,30 +10982,42 @@ MonoBehaviour:
       por click de forma permanente."
     icono: {fileID: 0}
     tipoEfecto: 0
+    modoEfecto: 0
     valorPorNivel: 0.5
+    sinTope: 0
     nivelMaximo: 100
+    modoCoste: 0
     costeBase: 1
     factorCoste: 1.6
+    exponenteCoste: 1.35
   - id: 2
     nombre: Amuleto del Juramento Ardiente
     descripcion: "Cada h\xE9roe combate bajo una promesa grabada en ceniza sagrada.
       Aumenta el DPS de h\xE9roes de forma permanente."
     icono: {fileID: 0}
     tipoEfecto: 1
-    valorPorNivel: 0.5
-    nivelMaximo: 100
-    costeBase: 1
-    factorCoste: 1.6
+    modoEfecto: 1
+    valorPorNivel: 1.36
+    sinTope: 1
+    nivelMaximo: 0
+    modoCoste: 1
+    costeBase: 6
+    factorCoste: 1.35
+    exponenteCoste: 1.35
   - id: 3
     nombre: Amuleto de la Ofrenda
     descripcion: Los restos del mundo purgado vuelven convertidos en tributo. Aumenta
       el oro ganado de forma permanente.
     icono: {fileID: 0}
     tipoEfecto: 2
+    modoEfecto: 0
     valorPorNivel: 0.5
+    sinTope: 0
     nivelMaximo: 100
+    modoCoste: 0
     costeBase: 1
     factorCoste: 1.6
+    exponenteCoste: 1.35
   activarGananciasOffline: 1
   multiplicadorGananciaOffline: 0.25
   horasMaximasOffline: 8
