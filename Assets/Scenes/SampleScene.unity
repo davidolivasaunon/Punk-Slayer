@@ -10822,7 +10822,7 @@ MonoBehaviour:
     factorCrecimiento: 1.07
     desbloqueado: 0
     tipoHeroe: 2
-    fotoDelHeroe: {fileID: 4802199675827727941, guid: 512f79a493c9d04428f243dea4cfe64d, type: 3}
+    fotoDelHeroe: {fileID: -5381181694735915136, guid: 906e55353a0b36a428dc7d6584f37f26, type: 3}
     listaMejoras:
     - nombre: "Trazo de Constelaci\xF3n"
       coste: 8e+21

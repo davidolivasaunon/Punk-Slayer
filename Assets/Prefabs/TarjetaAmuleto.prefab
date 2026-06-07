@@ -1159,7 +1159,7 @@ MonoBehaviour:
   textoNivel: {fileID: 3120756605484912644}
   textoCoste: {fileID: 4872584711744099703}
   textoBotonComprar: {fileID: 0}
-  botonComprar: {fileID: 0}
+  botonComprar: {fileID: 2778601257929017988}
   imagenIcono: {fileID: 2156593102356083885}
 --- !u!1 &7581845970092956309
 GameObject:
