@@ -38,8 +38,11 @@ public class UIMejora : MonoBehaviour
 
         if (boton != null)
         {
+            // Antes el icono abría el popup. Ahora la apertura la gestiona la tarjeta
+            // completa (UIHeroe.OnPointerClick). Desactivamos el Button para que el
+            // icono sea solo informativo y deje pasar el toque (burbujee) a la tarjeta.
             boton.onClick.RemoveAllListeners();
-            boton.onClick.AddListener(AbrirPopup);
+            boton.enabled = false;
         }
 
         ActualizarEstado();
@@ -90,15 +93,5 @@ public class UIMejora : MonoBehaviour
                 imagenFondo.color = colorDisponibleSinDinero;
             }
         }
-
-        // Aunque no se pueda comprar todavía, el botón abre el popup del héroe.
-        if (boton != null)
-            boton.interactable = true;
-    }
-
-    private void AbrirPopup()
-    {
-        if (gameManager != null)
-            gameManager.AbrirPopupMejorasHeroe(indiceHeroe);
     }
 }

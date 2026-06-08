@@ -1,9 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 using TMPro;
 
-public class UIHeroe : MonoBehaviour
+public class UIHeroe : MonoBehaviour, IPointerClickHandler
 {
     [Header("Referencias UI Básicas")]
     public TextMeshProUGUI textoNombre;
@@ -42,6 +43,18 @@ public class UIHeroe : MonoBehaviour
         CrearBotonesMejoras();
         ActualizarUICompleta();
         ActualizarVisibilidad();
+    }
+
+    // Al tocar la tarjeta (cualquier zona que no sea un control hijo que consuma
+    // el evento, como BotonSubirNivel) se abre el popup de mejoras de este héroe.
+    // uGUI propaga el click hacia arriba: los Button hijos lo capturan ellos mismos
+    // y NO llegan hasta aquí, por lo que "mejorar héroe" sigue funcionando aparte.
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        if (gameManager == null) return;
+        if (idHeroe < 0 || idHeroe >= gameManager.listaHeroes.Count) return;
+
+        gameManager.AbrirPopupMejorasHeroe(idHeroe);
     }
 
     public void ActualizarVisibilidad()

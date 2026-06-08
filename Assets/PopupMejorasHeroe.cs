@@ -10,6 +10,7 @@ public class PopupMejorasHeroe : MonoBehaviour
 
     [Header("Contenido")]
     public TextMeshProUGUI textoNombreHeroe;
+    public Image imagenHeroe; // Image de arriba del popup; se enlaza a heroe.fotoDelHeroe
     public Transform contenedorTarjetas;
     public UITarjetaMejora prefabTarjetaMejora;
 
@@ -87,6 +88,22 @@ public class PopupMejorasHeroe : MonoBehaviour
 
         if (textoNombreHeroe != null)
             textoNombreHeroe.text = $"Mejoras de {heroe.nombre}";
+
+        // Enlaza la imagen del popup con la foto real del héroe mostrado.
+        // Fallback: si el héroe no tiene foto, se conserva el sprite puesto a mano
+        // en el inspector (y si tampoco hay ninguno, se oculta la Image).
+        if (imagenHeroe != null)
+        {
+            if (heroe.fotoDelHeroe != null)
+            {
+                imagenHeroe.sprite = heroe.fotoDelHeroe;
+                imagenHeroe.enabled = true;
+            }
+            else
+            {
+                imagenHeroe.enabled = imagenHeroe.sprite != null;
+            }
+        }
 
         for (int i = 0; i < heroe.listaMejoras.Count; i++)
         {
