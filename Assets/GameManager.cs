@@ -2276,7 +2276,7 @@ public class GameManager : MonoBehaviour
 
         if (textoBotonAutoAvance != null)
         {
-            textoBotonAutoAvance.text = avanceAutomatico ? "AUTO: ON" : "AUTO: OFF";
+            textoBotonAutoAvance.text = avanceAutomatico ? "AVANCE: ON" : "AVANCE: OFF";
         }
 
         if (botonAutoAvance != null)
