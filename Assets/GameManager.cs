@@ -128,6 +128,12 @@ public class GameManager : MonoBehaviour
     [Header("Popup de Mejoras de Héroe")]
     public PopupMejorasHeroe popupMejorasHeroe;
 
+    public const int MODO_COMPRA_MAX = -1;
+
+    [Header("Compra múltiple")]
+    // Cantidad de niveles a comprar de golpe: 1, 10, 25, 100... o MODO_COMPRA_MAX.
+    public int cantidadCompraSeleccionada = 1;
+
     [Header("Habilidades Activas")]
     [SerializeField] private ActiveSkillManager activeSkillManager;
 
@@ -1292,20 +1298,58 @@ public class GameManager : MonoBehaviour
 
     public void ComprarHeroe(int indiceHeroe)
     {
+        if (indiceHeroe < 0 || indiceHeroe >= listaHeroes.Count) return;
+
         Heroe heroeAComprar = listaHeroes[indiceHeroe];
-        double coste = heroeAComprar.ObtenerPrecioActual();
 
-        if (oroActual >= coste)
-        {
-            oroActual -= coste;
-            heroeAComprar.nivel++;
+        int cantidad = ResolverCantidadCompra(indiceHeroe);
+        if (cantidad <= 0) return;
 
-            ComprobarDesbloqueos();
-            RecalcularTodo();
-            ActualizarTodasLasFilasHeroes();
+        double coste = heroeAComprar.ObtenerCosteParaNiveles(cantidad);
 
-            GuardarPartida();
-        }
+        // En cantidades fijas (x10/x25/x100) exigimos poder pagar el lote completo;
+        // si no llega, no se compra nada. El modo MAX ya viene acotado por el oro.
+        if (coste > oroActual) return;
+
+        oroActual -= coste;
+        heroeAComprar.nivel += cantidad;
+
+        ComprobarDesbloqueos();
+        RecalcularTodo();
+        ActualizarTodasLasFilasHeroes();
+
+        GuardarPartida();
+    }
+
+    // Resuelve el modo actual a un número concreto de niveles para ESTE héroe.
+    // En MAX devuelve cuántos puede pagar ahora mismo; en fijo devuelve la cantidad.
+    public int ResolverCantidadCompra(int indiceHeroe)
+    {
+        if (indiceHeroe < 0 || indiceHeroe >= listaHeroes.Count) return 0;
+
+        if (cantidadCompraSeleccionada == MODO_COMPRA_MAX)
+            return listaHeroes[indiceHeroe].ObtenerMaxNivelesComprables(oroActual);
+
+        return cantidadCompraSeleccionada;
+    }
+
+    public double ObtenerCosteCompra(int indiceHeroe, int cantidad)
+    {
+        if (indiceHeroe < 0 || indiceHeroe >= listaHeroes.Count) return 0;
+        return listaHeroes[indiceHeroe].ObtenerCosteParaNiveles(cantidad);
+    }
+
+    public bool PuedeComprarHeroe(int indiceHeroe)
+    {
+        int cantidad = ResolverCantidadCompra(indiceHeroe);
+        if (cantidad <= 0) return false;
+        return ObtenerCosteCompra(indiceHeroe, cantidad) <= oroActual;
+    }
+
+    public void EstablecerCantidadCompra(int cantidad)
+    {
+        cantidadCompraSeleccionada = cantidad;
+        ActualizarTodasLasFilasHeroes();
     }
 
     public void ComprarMejora(int indiceHeroe, int indiceMejora)

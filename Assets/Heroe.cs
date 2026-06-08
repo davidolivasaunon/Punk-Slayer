@@ -69,6 +69,57 @@ public class Heroe
         return precioBase * System.Math.Pow(factorCrecimiento, nivel);
     }
 
+    // Coste de comprar 'cantidad' niveles seguidos desde el nivel actual.
+    // Suma geométrica cerrada: costeActual * (f^cantidad - 1) / (f - 1).
+    public double ObtenerCosteParaNiveles(int cantidad)
+    {
+        if (cantidad <= 0) return 0;
+
+        double factor = factorCrecimiento;
+        double costeActual = ObtenerPrecioActual();
+
+        if (System.Math.Abs(factor - 1.0) < 1e-9)
+            return costeActual * cantidad;
+
+        return costeActual * (System.Math.Pow(factor, cantidad) - 1.0) / (factor - 1.0);
+    }
+
+    // Máximo de niveles que se pueden comprar con 'oroDisponible' (para el modo MAX).
+    public int ObtenerMaxNivelesComprables(double oroDisponible)
+    {
+        if (oroDisponible <= 0) return 0;
+
+        double factor = factorCrecimiento;
+        double costeActual = ObtenerPrecioActual();
+        if (costeActual <= 0) return 0;
+
+        int m;
+        if (System.Math.Abs(factor - 1.0) < 1e-9)
+        {
+            m = (int)System.Math.Floor(oroDisponible / costeActual);
+        }
+        else
+        {
+            double ratio = 1.0 + (oroDisponible * (factor - 1.0)) / costeActual;
+            if (ratio <= 1.0) return 0;
+            m = (int)System.Math.Floor(System.Math.Log(ratio) / System.Math.Log(factor));
+        }
+
+        if (m < 0) m = 0;
+
+        // Ajuste fino por redondeo en coma flotante (1-2 iteraciones como mucho).
+        while (m > 0 && ObtenerCosteParaNiveles(m) > oroDisponible)
+            m--;
+        while (ObtenerCosteParaNiveles(m + 1) <= oroDisponible)
+            m++;
+
+        // Tope de seguridad para evitar desbordes de int en casos patológicos.
+        const int TOPE_MAX = 100000;
+        if (m > TOPE_MAX) m = TOPE_MAX;
+
+        return m;
+    }
+
     private double ObtenerMultiplicadorEscaladoAutomatico()
     {
         // El héroe de clics no usa el escalado automático

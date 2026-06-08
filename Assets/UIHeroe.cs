@@ -77,7 +77,6 @@ public class UIHeroe : MonoBehaviour, IPointerClickHandler
         if (idHeroe < 0 || idHeroe >= gameManager.listaHeroes.Count) return;
 
         Heroe datosHeroe = gameManager.listaHeroes[idHeroe];
-        double costeSiguiente = datosHeroe.ObtenerPrecioActual();
 
         if (textoNombre != null)
             textoNombre.text = datosHeroe.nombre;
@@ -116,7 +115,22 @@ public class UIHeroe : MonoBehaviour, IPointerClickHandler
         }
 
         if (textoCoste != null)
-            textoCoste.text = $"{gameManager.FormatearNumero(costeSiguiente)} ₵";
+        {
+            int cantidad = gameManager.ResolverCantidadCompra(idHeroe);
+
+            if (cantidad <= 0)
+            {
+                // Modo MAX sin oro ni para 1 nivel: mostramos el coste de 1.
+                double coste1 = datosHeroe.ObtenerCosteParaNiveles(1);
+                textoCoste.text = $"{gameManager.FormatearNumero(coste1)} ₵";
+            }
+            else
+            {
+                double costeTotal = gameManager.ObtenerCosteCompra(idHeroe, cantidad);
+                string sufijo = cantidad > 1 ? $" (x{cantidad})" : "";
+                textoCoste.text = $"{gameManager.FormatearNumero(costeTotal)} ₵{sufijo}";
+            }
+        }
 
         if (fotoHeroe != null && datosHeroe.fotoDelHeroe != null)
             fotoHeroe.sprite = datosHeroe.fotoDelHeroe;
@@ -131,6 +145,9 @@ public class UIHeroe : MonoBehaviour, IPointerClickHandler
 
         if (bordeFotoHeroe != null)
             bordeFotoHeroe.color = datosHeroe.nivel > 0 ? colorDesbloqueado : colorBloqueado;
+
+        if (botonSubirNivel != null)
+            botonSubirNivel.interactable = gameManager.PuedeComprarHeroe(idHeroe);
 
         ActualizarBotonesMejoras();
     }
