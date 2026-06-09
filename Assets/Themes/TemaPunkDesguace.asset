@@ -15,4 +15,4 @@ MonoBehaviour:
   background: {fileID: 6070846049137137869, guid: a48baecad7ede0340b5fc318c8792adc, type: 3}
   ambientMusic: {fileID: 0}
   themeName: Desguace
-  fromZone: 2
+  fromZone: 101

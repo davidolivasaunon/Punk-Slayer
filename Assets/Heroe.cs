@@ -120,56 +120,44 @@ public class Heroe
         return m;
     }
 
+    // Escalado automático del daño según el nivel del héroe.
+    //
+    // Sistema:
+    //   - Por debajo del nivel 1000: SIN escalado (multiplicador = 1).
+    //     El daño es lineal: dañoBase * nivel.
+    //   - A partir del nivel 1000: una mejora cada 25 niveles, con base según el tipo.
+    //
+    // Convención EXACTA:
+    //   multiplicador = base ^ floor((nivel - 1000) / 25)
+    //   - En el nivel 1000 el exponente es 0  -> multiplicador = 1 (todavía sin salto).
+    //   - El primer salto cae en el 1025, el segundo en el 1050, etc.
+    //   Ejemplos:
+    //     DpsPuro nivel 2000 -> 3 ^ ((2000-1000)/25) = 3 ^ 40
+    //     Hibrido nivel 1100 -> 2 ^ ((1100-1000)/25) = 2 ^ 4 = 16
     private double ObtenerMultiplicadorEscaladoAutomatico()
     {
-        // El héroe de clics no usa el escalado automático
-        if (tipoHeroe == TipoHeroe.Clicks)
-            return 1;
-        //
-        
-        const int nivelInicioEscalado = 500;
-        const int intervaloMejoraPequena = 25;
-        const int intervaloEvolucionGrande = 1000;
+        const int nivelInicioEscalado = 1000;
+        const int intervaloMejora = 25;
 
+        // Por debajo del nivel de inicio: daño lineal, sin escalado.
         if (nivel < nivelInicioEscalado)
             return 1;
 
-        double multiplicadorPequeno = 1;
-        double multiplicadorGrande = 1;
-
+        // Base del escalado según el tipo de héroe.
+        double baseEscalado;
         switch (tipoHeroe)
         {
-            case TipoHeroe.DpsPuro:
-                multiplicadorPequeno = 2.0;
-                multiplicadorGrande = 50000.0;
-                break;
-
-            case TipoHeroe.Hibrido:
-                multiplicadorPequeno = 1.75;
-                multiplicadorGrande = 20000.0;
-                break;
-
-            case TipoHeroe.Support:
-                multiplicadorPequeno = 1.5;
-                multiplicadorGrande = 5000.0;
-                break;
+            case TipoHeroe.DpsPuro: baseEscalado = 3.0; break;
+            case TipoHeroe.Hibrido: baseEscalado = 2.0; break;
+            case TipoHeroe.Support: baseEscalado = 1.5; break;
+            case TipoHeroe.Clicks:  baseEscalado = 1.0; break; // x1 = sin escalado
+            default:                baseEscalado = 1.0; break;
         }
 
-        int mejorasPequenasTotales =
-            ((nivel - nivelInicioEscalado) / intervaloMejoraPequena) + 1;
+        // (nivel - 1000) >= 0 garantizado aquí, así que la división entera == floor.
+        int saltos = (nivel - nivelInicioEscalado) / intervaloMejora;
 
-        int evolucionesGrandes =
-            nivel / intervaloEvolucionGrande;
-
-        int mejorasPequenasAplicables =
-            System.Math.Max(0, mejorasPequenasTotales - evolucionesGrandes);
-
-        double multiplicadorFinal = 1;
-
-        multiplicadorFinal *= System.Math.Pow(multiplicadorPequeno, mejorasPequenasAplicables);
-        multiplicadorFinal *= System.Math.Pow(multiplicadorGrande, evolucionesGrandes);
-
-        return multiplicadorFinal;
+        return System.Math.Pow(baseEscalado, saltos);
     }
 
     // Calcula el daño que este héroe aporta antes de multiplicadores globales.

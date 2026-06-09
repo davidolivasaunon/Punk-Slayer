@@ -3671,9 +3671,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'AVANCE: OFF
-
-'
+  m_text: 'AVANCE: ON'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -5555,8 +5553,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 55
-  m_fontSizeBase: 55
+  m_fontSize: 50
+  m_fontSizeBase: 50
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -6349,7 +6347,7 @@ RectTransform:
   m_Father: {fileID: 860825970}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.07, y: 0.2}
-  m_AnchorMax: {x: 0.4, y: 0.7}
+  m_AnchorMax: {x: 0.5, y: 0.7}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -6400,8 +6398,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 55
-  m_fontSizeBase: 55
+  m_fontSize: 50
+  m_fontSizeBase: 50
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -9388,6 +9386,7 @@ MonoBehaviour:
   themes:
   - {fileID: 11400000, guid: 71008aacb6b2ccc4ea721f28898b859b, type: 2}
   - {fileID: 11400000, guid: 719f92ab6d292074fabfe51a38d5f6cc, type: 2}
+  - {fileID: 11400000, guid: 0fef72ce829856646ba128b4ce2cd1d4, type: 2}
 --- !u!4 &1549879733
 Transform:
   m_ObjectHideFlags: 0
@@ -10893,6 +10892,32 @@ MonoBehaviour:
       descripcion: "Para Dani, la ciudad no se salva con discursos: se salva eliminando
         lo que la pudre desde dentro. Cuando activa el protocolo, no hay advertencias,
         solo ejecuci\xF3n t\xE1ctica. Multiplica por 2.5 el da\xF1o de Dani."
+    - nombre: "Operaci\xF3n Limpieza"
+      coste: 3e+34
+      tipoMejora: 0
+      valorEfecto: 100000000000
+      habilidadActivaADesbloquear: 0
+      comprada: 0
+      nivelNecesario: 1000
+      iconoMejora: {fileID: -2555502649965950667, guid: 375a21fb904627c4daaa7f4e2bad252d, type: 3}
+      descripcion: "Dani deja de actuar como un tirador aislado y empieza a ejecutar
+        una operaci\xF3n completa. Marca rutas, cubre \xE1ngulos, corta retiradas
+        y convierte cada disparo en parte de un plan mayor. La ciudad no se recupera
+        con ruido, sino con precisi\xF3n quir\xFArgica. Multiplica enormemente el
+        da\xF1o de Dani."
+    - nombre: Sentencia de Plomo Final
+      coste: 8e+65
+      tipoMejora: 0
+      valorEfecto: 150000
+      habilidadActivaADesbloquear: 0
+      comprada: 0
+      nivelNecesario: 2000
+      iconoMejora: {fileID: -8908345591736567035, guid: 2e41023f87191534fa65af7d0e1e8118, type: 3}
+      descripcion: "Cuando Dani alcanza este punto, ya no combate para contener el
+        caos: combate para terminarlo. Cada bala sale con una calma absoluta, como
+        si el juicio ya estuviera decidido antes de apretar el gatillo. No hay gritos,
+        no hay advertencias, no hay segunda oportunidad. Multiplica de forma extrema
+        el da\xF1o de Dani."
   - nombre: Manolo, el Dictador
     nivel: 0
     precioBase: 900
@@ -11167,6 +11192,34 @@ MonoBehaviour:
       descripcion: "El cable rodea, aprieta y gu\xEDa la punta hacia el \xFAnico
         lugar que importa. Van no necesita fuerza bruta: solo un instante de tensi\xF3n
         perfecta para cerrar la pelea. Multiplica por 2.5 el da\xF1o de Van."
+    - nombre: "Danza del Hilo Carmes\xED"
+      coste: 4e+38
+      tipoMejora: 0
+      valorEfecto: 2000000000000
+      habilidadActivaADesbloquear: 0
+      comprada: 0
+      nivelNecesario: 1000
+      iconoMejora: {fileID: -1565147136829498267, guid: 5b8482523d54a884abd50320dbd2e6d8, type: 3}
+      descripcion: "Cuando Van alcanza este nivel de dominio, el cable deja de parecer
+        un arma y empieza a parecer una ley f\xEDsica. Gira, corta, se enrolla y
+        reaparece con una fluidez imposible, como si el combate entero estuviera
+        atrapado en el ritmo de su mu\xF1eca. Los enemigos ya no pelean contra un
+        hombre, sino contra una tormenta roja imposible de leer. Multiplica enormemente
+        el da\xF1o de Van."
+    - nombre: Veredicto de la Punta Roja
+      coste: 1e+70
+      tipoMejora: 0
+      valorEfecto: 120000
+      habilidadActivaADesbloquear: 0
+      comprada: 0
+      nivelNecesario: 2000
+      iconoMejora: {fileID: -8510642288523890433, guid: dd61660c5bf257643959d8b92935a82c, type: 3}
+      descripcion: "En su punto m\xE1s alto, Van ya no necesita intercambiar golpes
+        ni prolongar la pelea. El cable se tensa una sola vez, la punta encuentra
+        el \xFAnico \xE1ngulo que importa y el combate queda decidido en un instante
+        limpio, preciso y brutal. No hay exhibici\xF3n innecesaria: solo una ejecuci\xF3n
+        perfecta, como si el propio aire dictara sentencia con tinta roja. Multiplica
+        de forma extrema el da\xF1o de Van."
   - nombre: Jorge, el Chef Errante
     nivel: 0
     precioBase: 12000000
@@ -11398,6 +11451,32 @@ MonoBehaviour:
       descripcion: "Cuando Paco carga su remate definitivo, la cancha desaparece
         y solo queda la ca\xEDda. La bola cruza la oscuridad como un meteorito violeta,
         directa al punto d\xE9bil del enemigo. Multiplica por 2.5 el da\xF1o de Paco."
+    - nombre: "\xD3rbita del Remate Eterno"
+      coste: 5e+41
+      tipoMejora: 0
+      valorEfecto: 30000000000000
+      habilidadActivaADesbloquear: 0
+      comprada: 0
+      nivelNecesario: 1000
+      iconoMejora: {fileID: -1008092370423097267, guid: b650f70110a099649b09deca577be830, type: 3}
+      descripcion: "Paco ya no salta solo para rematar: asciende como si la propia
+        noche lo elevara hacia un punto perfecto sobre el combate. Desde ah\xED,
+        la bola gira a su alrededor como un astro oscuro esperando caer. Cuando por
+        fin la golpea, lo que baja no es un remate, sino una condena lanzada desde
+        lo alto. Multiplica enormemente el da\xF1o de Paco."
+    - nombre: Juicio de la Cancha Negra
+      coste: 1e+70
+      tipoMejora: 0
+      valorEfecto: 150000
+      habilidadActivaADesbloquear: 0
+      comprada: 0
+      nivelNecesario: 2000
+      iconoMejora: {fileID: 3108563679839180921, guid: f4053895b6d886a4a8898b900328ef1a, type: 3}
+      descripcion: "Cuando Paco alcanza su forma definitiva, la pista desaparece
+        y solo queda el instante del impacto. La bola cae desde la oscuridad como
+        un meteorito de energ\xEDa violeta, atraviesa el aire con una violencia elegante
+        y revienta el suelo con la autoridad de un veredicto final. Nadie devuelve
+        ese remate. Multiplica de forma extrema el da\xF1o de Paco."
   - nombre: Mario, Maestro Reflejo
     nivel: 0
     precioBase: 13000000000
@@ -11694,6 +11773,32 @@ MonoBehaviour:
         su marca sobre el terreno, la presa deja de tener escapatoria: la noche la
         encierra, el lobo la acorrala y el golpe final cae con una precisi\xF3n despiadada.
         Multiplica por 2.5 el da\xF1o de Lario."
+    - nombre: Noche de la Manada Silente
+      coste: 6e+45
+      tipoMejora: 0
+      valorEfecto: 400000000000000
+      habilidadActivaADesbloquear: 0
+      comprada: 0
+      nivelNecesario: 1000
+      iconoMejora: {fileID: -4792860073644314572, guid: 0aaf6e06c6f89724d9727efa83dbe9c1, type: 3}
+      descripcion: "Aunque lo llamen solitario, hay noches en las que Lario parece
+        moverse como si toda una manada cazara a trav\xE9s de \xE9l. Su lobo espectral
+        extiende su presencia por el campo, la niebla oculta cada paso y el enemigo
+        empieza a caer antes de comprender desde d\xF3nde lleg\xF3 el ataque. Multiplica
+        enormemente el da\xF1o de Lario."
+    - nombre: Sentencia del Colmillo Lunar
+      coste: 1.5e+77
+      tipoMejora: 0
+      valorEfecto: 150000
+      habilidadActivaADesbloquear: 0
+      comprada: 0
+      nivelNecesario: 2000
+      iconoMejora: {fileID: 4304096895787491114, guid: 3eeeb696988a8d74c9133962e88551f1, type: 3}
+      descripcion: "Cuando Lario alcanza su punto m\xE1ximo, deja de perseguir a
+        la presa: simplemente aparece en su final. Ballesta, daga y lobo act\xFAan
+        como una \xFAnica voluntad afilada, guiada por la luna y por un instinto
+        que jam\xE1s falla. No hay forcejeo ni caos, solo una ejecuci\xF3n limpia,
+        silenciosa y definitiva. Multiplica de forma extrema el da\xF1o de Lario."
   - nombre: Aki, el Coloso Amarillo
     nivel: 0
     precioBase: 182325937500000
@@ -11922,6 +12027,30 @@ MonoBehaviour:
         malota y se convierte en el centro de un pogo violento, brillante y absolutamente
         devastador. Nadie sale limpio cuando ella se viene arriba. Multiplica por
         2.5 el da\xF1o de Celia."
+    - nombre: "Distorsi\xF3n Salvaje"
+      coste: 7e+48
+      tipoMejora: 0
+      valorEfecto: 5000000000000000
+      habilidadActivaADesbloquear: 0
+      comprada: 0
+      nivelNecesario: 1000
+      iconoMejora: {fileID: 2428896467114012871, guid: 2888756c9d6ce9543b1768d5cbbb6edc, type: 3}
+      descripcion: "Celia sube el volumen hasta que la m\xFAsica deja de sonar y
+        empieza a morder. Cada golpe de su bate llega acompa\xF1ado de una ola de
+        ruido sucio, ne\xF3n roto y carcajadas de alguien que se lo est\xE1 pasando
+        demasiado bien reventando punkys. Multiplica enormemente el da\xF1o de Celia."
+    - nombre: Concierto del Caos Final
+      coste: 2e+80
+      tipoMejora: 0
+      valorEfecto: 150000
+      habilidadActivaADesbloquear: 0
+      comprada: 0
+      nivelNecesario: 2000
+      iconoMejora: {fileID: 8474598352602489075, guid: add6087950d5db941a0e639d53e52a0d, type: 3}
+      descripcion: "Cuando Celia se corona de verdad, el campo de batalla se convierte
+        en su escenario. Los altavoces flotan, el suelo vibra, el aire se rompe y
+        cada punky entiende que no ha venido a una pelea: ha venido al \xFAltimo
+        concierto de su vida. Multiplica de forma extrema el da\xF1o de Celia."
   - nombre: Monty, el Melenas de las Cuerdas
     nivel: 0
     precioBase: 2.111e+17
@@ -12308,6 +12437,32 @@ MonoBehaviour:
         una belleza casi peligrosa. Dos medias lunas brillan como alas de plata oscura,
         guiando sus golpes hacia el punto exacto donde la noche quiere abrir una
         herida. Multiplica por 2.5 el da\xF1o de Irene."
+    - nombre: Liturgia de la Luna Marchita
+      coste: 8e+54
+      tipoMejora: 0
+      valorEfecto: 66600000000000000
+      habilidadActivaADesbloquear: 0
+      comprada: 0
+      nivelNecesario: 1000
+      iconoMejora: {fileID: -8354493358647124819, guid: 0412c2aabc8f96f4fbf13097a7ad0bd0, type: 3}
+      descripcion: "Irene eleva su plegaria cuando la luna entra en su fase m\xE1s
+        inquietante. Su espada absorbe el silencio del crep\xFAsculo y cada tajo
+        cae con la solemnidad de un rito antiguo, como si la noche misma hubiese
+        decidido castigar a quienes ensucian el mundo. Multiplica enormemente el
+        da\xF1o de Irene."
+    - nombre: "Eclipse de la \xDAltima Vigilia"
+      coste: 2e+86
+      tipoMejora: 0
+      valorEfecto: 666666
+      habilidadActivaADesbloquear: 0
+      comprada: 0
+      nivelNecesario: 2000
+      iconoMejora: {fileID: -8644919135891306313, guid: 7caeac8171da2e54daee35b7eb7a4bae, type: 3}
+      descripcion: "Cuando Irene alcanza su c\xE9nit, deja de combatir como una simple
+        guardiana y se convierte en el velo final entre la pureza y la corrupci\xF3n.
+        El eclipse cae, la luz se ahoga y su hoja dicta sentencia sobre todo lo impuro
+        con una calma casi sagrada. No queda rabia, solo juicio. Multiplica de forma
+        extrema el da\xF1o de Irene."
   "prefabTextoDa\xF1o": {fileID: 583143578282844318, guid: cf38576479720d44bb261adab096e038, type: 3}
   "contenedorTextoDa\xF1o": {fileID: 1874265737}
   intervaloAutoguardado: 10
@@ -12329,7 +12484,7 @@ MonoBehaviour:
     sinTope: 1
     nivelMaximo: 0
     modoCoste: 1
-    costeBase: 4
+    costeBase: 3
     factorCoste: 1.3
     exponenteCoste: 1.3
   - id: 2
@@ -12343,7 +12498,7 @@ MonoBehaviour:
     sinTope: 1
     nivelMaximo: 0
     modoCoste: 1
-    costeBase: 4
+    costeBase: 3
     factorCoste: 1.3
     exponenteCoste: 1.3
   - id: 3
@@ -12357,7 +12512,7 @@ MonoBehaviour:
     sinTope: 1
     nivelMaximo: 0
     modoCoste: 1
-    costeBase: 4
+    costeBase: 3
     factorCoste: 1.3
     exponenteCoste: 1.3
   activarGananciasOffline: 1
@@ -12680,7 +12835,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 8352508350853602866, guid: 586c5fdfe08426149829a36922001506, type: 3}
+  m_Sprite: {fileID: -7822830275876745301, guid: f1e040c5cfa8daa4ca65147c4ee231a5, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1

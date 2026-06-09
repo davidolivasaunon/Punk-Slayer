@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9e3a1b6786ebb53439640fdb32bdb6ea, type: 3}
   m_Name: TemaPunkManicomio
   m_EditorClassIdentifier: Assembly-CSharp::ZoneTheme
-  background: {fileID: 4950819335889327219, guid: d6f7f9cf13c442441b48130b2531931a, type: 3}
+  background: {fileID: 3591700976485772308, guid: 60fae5fbe3854e144820051901b5affd, type: 3}
   ambientMusic: {fileID: 0}
-  themeName: Punk Sacro
-  fromZone: 1
+  themeName: Manicomio
+  fromZone: 201
