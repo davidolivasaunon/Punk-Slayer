@@ -9387,6 +9387,7 @@ MonoBehaviour:
   audioSource: {fileID: 0}
   themes:
   - {fileID: 11400000, guid: 71008aacb6b2ccc4ea721f28898b859b, type: 2}
+  - {fileID: 11400000, guid: 719f92ab6d292074fabfe51a38d5f6cc, type: 2}
 --- !u!4 &1549879733
 Transform:
   m_ObjectHideFlags: 0
