@@ -147,7 +147,7 @@ public class Heroe
         double baseEscalado;
         switch (tipoHeroe)
         {
-            case TipoHeroe.DpsPuro: baseEscalado = 3.0; break;
+            case TipoHeroe.DpsPuro: baseEscalado = 2.5; break;
             case TipoHeroe.Hibrido: baseEscalado = 2.0; break;
             case TipoHeroe.Support: baseEscalado = 1.5; break;
             case TipoHeroe.Clicks:  baseEscalado = 1.0; break; // x1 = sin escalado
