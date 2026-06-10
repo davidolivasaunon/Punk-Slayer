@@ -146,6 +146,9 @@ public class GameManager : MonoBehaviour
 
         PrepararEstadoInicialHeroes();
         await CargarPartida();      // antes: CargarPartidaSiExiste();
+        // Cuando el jugador vincula/recupera su cuenta, intentamos cargar su partida de la nube.
+        if (GestorNube.Instancia != null)
+            GestorNube.Instancia.AlVincularCuenta += OnCuentaVinculadaORecuperada;
         GuardarPartida();
 
     // Creación física de los prefabs
@@ -210,6 +213,25 @@ public class GameManager : MonoBehaviour
         }
 
         GestionarAutoguardado();
+    }
+
+    private async void OnCuentaVinculadaORecuperada()
+    {
+        SaveData nube = await GestorNube.Instancia.DescargarDeNube();
+
+        if (nube == null)
+        {
+            Debug.Log("[GameManager] No hay partida en la nube para esta cuenta.");
+            return;
+        }
+
+        Debug.Log("[GameManager] Partida recuperada de la nube. Aplicando...");
+        AplicarSaveData(nube);
+        SaveManager.Guardar(nube);
+
+        // Refrescar toda la UI del juego.
+        ActualizarTodasLasFilasHeroes();
+        ActualizarInterfaz();
     }
 
     // ANTES: RegistrarClick (Daba oro). AHORA: Golpea al Punk con tu daño por click

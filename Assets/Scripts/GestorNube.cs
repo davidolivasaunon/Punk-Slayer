@@ -139,8 +139,11 @@ public class GestorNube : MonoBehaviour
                 catch (AuthenticationException ex)
                     when (ex.ErrorCode == AuthenticationErrorCodes.AccountAlreadyLinked)
                 {
-                    // Ya estaba vinculada (o es la misma sesión). Todo correcto.
-                    Debug.Log("[GestorNube] La cuenta ya estaba vinculada.");
+                    // La cuenta de Unity ya pertenece a otro Player ID (el original).
+                    // Cerramos la sesión anónima actual y logueamos con la cuenta real.
+                    AuthenticationService.Instance.SignOut();
+                    await AuthenticationService.Instance.SignInWithUnityAsync(accessToken);
+                    Debug.Log("[GestorNube] Sesión restaurada con la cuenta original.");
                 }
             }
 

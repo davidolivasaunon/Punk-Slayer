@@ -132,7 +132,7 @@ public class UIPopupOpciones : MonoBehaviour
     private void OnCuentaVinculada()
     {
         MostrarMensaje("✓ Cuenta vinculada. Tu progreso está protegido.");
-        ActualizarEstado();
+        Invoke(nameof(ActualizarEstado), 0.5f);
     }
 
     private void OnError(string mensaje)
