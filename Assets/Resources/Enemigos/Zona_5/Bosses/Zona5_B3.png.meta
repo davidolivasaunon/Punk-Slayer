@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 4726b4eea9f96214e98e8836ace3761b
+guid: d0609b79ca49731438060f7ac0a8ea44
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -816720538178273614
-    second: Fondo301-400_0
+      213: -4659817362388869537
+    second: Zona5_B3_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -126,13 +126,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Fondo301-400_0
+      name: Zona5_B3_0
       rect:
         serializedVersion: 2
         x: 0
-        y: 0
-        width: 841
-        height: 1870
+        y: 8
+        width: 1024
+        height: 1503
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -141,8 +141,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 2be3e196ffc6aa4f0800000000000000
-      internalID: -816720538178273614
+      spriteID: f5e1d943cc0055fb0800000000000000
+      internalID: -4659817362388869537
       vertices: []
       indices: 
       edges: []
@@ -161,7 +161,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Fondo301-400_0: -816720538178273614
+      Zona5_B3_0: -4659817362388869537
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

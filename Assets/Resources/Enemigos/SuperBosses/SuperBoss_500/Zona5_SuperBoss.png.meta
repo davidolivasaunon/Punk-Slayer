@@ -1,10 +1,13 @@
 fileFormatVersion: 2
-guid: a48baecad7ede0340b5fc318c8792adc
+guid: 236508a414fb70043ad471af4e6c0d74
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 6070846049137137869
-    second: Fondo101-200_0
+      213: 1498502136659173382
+    second: Zona5_SuperBoss_0
+  - first:
+      213: 41329135682636970
+    second: Zona5_SuperBoss_1
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -46,7 +49,7 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 2
+  spriteMode: 1
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
@@ -126,13 +129,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Fondo101-200_0
+      name: Zona5_SuperBoss_0
       rect:
         serializedVersion: 2
         x: 0
-        y: 0
-        width: 841
-        height: 1870
+        y: 8
+        width: 1024
+        height: 1497
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -141,8 +144,30 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: dc817e4215aff3450800000000000000
-      internalID: 6070846049137137869
+      spriteID: 600ebbef0cfbbc410800000000000000
+      internalID: 1498502136659173382
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Zona5_SuperBoss_1
+      rect:
+        serializedVersion: 2
+        x: 944
+        y: 152
+        width: 80
+        height: 63
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aaccc3341a4d29000800000000000000
+      internalID: 41329135682636970
       vertices: []
       indices: 
       edges: []
@@ -151,7 +176,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 5e97eb03825dee720800000000000000
     internalID: 0
     vertices: []
     indices: 
@@ -161,7 +186,8 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Fondo101-200_0: 6070846049137137869
+      Zona5_SuperBoss_0: 1498502136659173382
+      Zona5_SuperBoss_1: 41329135682636970
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

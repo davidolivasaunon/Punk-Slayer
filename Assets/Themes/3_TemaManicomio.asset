@@ -10,9 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9e3a1b6786ebb53439640fdb32bdb6ea, type: 3}
-  m_Name: TemaPunkSacro
+  m_Name: 3_TemaManicomio
   m_EditorClassIdentifier: Assembly-CSharp::ZoneTheme
-  background: {fileID: 4950819335889327219, guid: d6f7f9cf13c442441b48130b2531931a, type: 3}
+  background: {fileID: -6677409219791976215, guid: 3399d461d3bc10a428131a69697dc6b4, type: 3}
   ambientMusic: {fileID: 0}
-  themeName: Punk Sacro
-  fromZone: 1
+  themeName: Manicomio
+  fromZone: 201

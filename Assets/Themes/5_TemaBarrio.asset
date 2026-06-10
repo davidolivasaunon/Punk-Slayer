@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e3a1b6786ebb53439640fdb32bdb6ea, type: 3}
+  m_Name: 5_TemaBarrio
+  m_EditorClassIdentifier: Assembly-CSharp::ZoneTheme
+  background: {fileID: 5175120867017436485, guid: bf46c77d32f17ed4caaf8e72b573871e, type: 3}
+  ambientMusic: {fileID: 0}
+  themeName: Cementerio
+  fromZone: 401

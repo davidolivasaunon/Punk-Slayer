@@ -10,9 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9e3a1b6786ebb53439640fdb32bdb6ea, type: 3}
-  m_Name: TemaPunkDesguace
+  m_Name: 2_TemaDesguace
   m_EditorClassIdentifier: Assembly-CSharp::ZoneTheme
-  background: {fileID: 6070846049137137869, guid: a48baecad7ede0340b5fc318c8792adc, type: 3}
+  background: {fileID: 4116430370862497894, guid: 3da8000f39f6165459ff4f83419d1153, type: 3}
   ambientMusic: {fileID: 0}
   themeName: Desguace
   fromZone: 101

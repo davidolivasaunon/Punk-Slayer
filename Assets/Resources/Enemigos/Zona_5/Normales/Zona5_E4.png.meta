@@ -1,10 +1,13 @@
 fileFormatVersion: 2
-guid: d6f7f9cf13c442441b48130b2531931a
+guid: 59bb62fcac64ff8449c2a358401c35fd
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 4950819335889327219
-    second: ChatGPT Image 4 jun 2026, 23_24_50_0
+      213: -4057764548440962664
+    second: Zona5_E4_0
+  - first:
+      213: 6914848680359240978
+    second: Zona5_E4_1
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -46,7 +49,7 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 2
+  spriteMode: 1
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
@@ -72,10 +75,10 @@ TextureImporter:
   platformSettings:
   - serializedVersion: 4
     buildTarget: DefaultTexturePlatform
-    maxTextureSize: 4096
+    maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 2
+    textureCompression: 1
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -126,13 +129,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: ChatGPT Image 4 jun 2026, 23_24_50_0
+      name: Zona5_E4_0
       rect:
         serializedVersion: 2
         x: 0
-        y: 0
-        width: 841
-        height: 1870
+        y: 8
+        width: 1024
+        height: 1503
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -141,8 +144,30 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 37491d694f7d4b440800000000000000
-      internalID: 4950819335889327219
+      spriteID: 899c00464acefa7c0800000000000000
+      internalID: -4057764548440962664
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Zona5_E4_1
+      rect:
+        serializedVersion: 2
+        x: 46
+        y: 735
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 21524640d3a76ff50800000000000000
+      internalID: 6914848680359240978
       vertices: []
       indices: 
       edges: []
@@ -151,7 +176,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 5e97eb03825dee720800000000000000
     internalID: 0
     vertices: []
     indices: 
@@ -161,7 +186,8 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      ChatGPT Image 4 jun 2026, 23_24_50_0: 4950819335889327219
+      Zona5_E4_0: -4057764548440962664
+      Zona5_E4_1: 6914848680359240978
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
