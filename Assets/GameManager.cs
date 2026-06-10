@@ -461,6 +461,10 @@ public class GameManager : MonoBehaviour
 
         Debug.Log($"¡El jefe te ha pateado! Volviendo al piso {nivelAnterior}.");
 
+        // Desactivar AUTO para que el jugador farmee en paz antes de reintentar.
+        avanceAutomatico = false;
+        ActualizarAspectoBotonAuto();
+
         CambiarNivelManual(nivelAnterior, false);
 
         GuardarPartida();
@@ -756,6 +760,29 @@ public class GameManager : MonoBehaviour
         }
 
         return dps;
+    }
+
+    /// <summary>
+    /// DPS real de un héroe individual, con todos los multiplicadores globales aplicados.
+    /// Es lo que se muestra en la tarjeta de cada héroe.
+    /// </summary>
+    public double ObtenerDpsIndividualReal(int idHeroe)
+    {
+        if (idHeroe < 0 || idHeroe >= listaHeroes.Count) return 0;
+
+        Heroe heroe = listaHeroes[idHeroe];
+        if (heroe.nivel <= 0) return 0;
+
+        double dañoBase = heroe.ObtenerDañoActual();
+
+        if (idHeroe == 0)
+        {
+            // Héroe de clicks: no lleva multiplicadores de DPS pasivo
+            return dañoBase;
+        }
+
+        double multiplicadorPrestigio = ObtenerMultiplicadorDpsAmuletosPrestigio();
+        return dañoBase * multiplicadorDpsGlobal * multiplicadorPrestigio;
     }
     
     public long ObtenerEsquirlasSagradas()

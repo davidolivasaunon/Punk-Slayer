@@ -106,7 +106,7 @@ public class UIHeroe : MonoBehaviour, IPointerClickHandler
 
         if (textoGanancias != null)
         {
-            double dañoMostrado = datosHeroe.nivel > 0 ? datosHeroe.ObtenerDañoActual() : 0;
+            double dañoMostrado = gameManager.ObtenerDpsIndividualReal(idHeroe);
             string dañoFormateado = gameManager.FormatearNumero(dañoMostrado);
 
             textoGanancias.text = idHeroe == 0
