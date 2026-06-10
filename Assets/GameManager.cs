@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine.UI;
+using System.Threading.Tasks;
 
 public class GameManager : MonoBehaviour
 {
@@ -138,13 +139,14 @@ public class GameManager : MonoBehaviour
     [SerializeField] private ActiveSkillManager activeSkillManager;
 
  
-    private void Start()
-{
-    listaUIHeroes.Clear();
+    private async void Start()
+    {
 
-    PrepararEstadoInicialHeroes();
-    CargarPartidaSiExiste();
-    GuardarPartida();
+        listaUIHeroes.Clear();
+
+        PrepararEstadoInicialHeroes();
+        await CargarPartida();      // antes: CargarPartidaSiExiste();
+        GuardarPartida();
 
     // Creación física de los prefabs
     for (int i = 0; i < listaHeroes.Count; i++)
@@ -1679,16 +1681,11 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    private void CargarPartidaSiExiste()
+    private void AplicarSaveData(SaveData data)
     {
-        SaveData data = SaveManager.Cargar();
+       
 
-        if (data == null)
-        {
-            playerId = Guid.NewGuid().ToString();
-            Debug.Log("Nueva partida. PlayerId generado: " + playerId);
-            return;
-        }
+        if (data == null) return;
 
         playerId = string.IsNullOrEmpty(data.playerId)
             ? Guid.NewGuid().ToString()
@@ -1783,6 +1780,50 @@ public class GameManager : MonoBehaviour
 
         Debug.Log("Partida aplicada correctamente.");
     }
+
+    private async Task CargarPartida()
+    {
+        SaveData local = SaveManager.Cargar();
+
+        if (local != null)
+        {
+            // Hay partida local: arrancamos con ella al instante.
+            AplicarSaveData(local);
+            return;
+        }
+
+        // No hay local (¿instalación nueva?). Intentamos traerla de la nube.
+        SaveData nube = await IntentarDescargarDeNube();
+
+        if (nube != null)
+        {
+            Debug.Log("Sin guardado local: restaurada partida desde la nube.");
+            AplicarSaveData(nube);
+            SaveManager.Guardar(nube); // copia local para próximas cargas instantáneas
+            return;
+        }
+
+        // Ni local ni nube: partida nueva.
+        playerId = Guid.NewGuid().ToString();
+        Debug.Log("Nueva partida. PlayerId generado: " + playerId);
+    }
+
+// Espera (con tope de 5 s) a que la nube conecte y descarga la partida.
+    private async Task<SaveData> IntentarDescargarDeNube()
+    {
+        if (GestorNube.Instancia == null) return null;
+
+        float esperado = 0f;
+        while (!GestorNube.Instancia.EstaListo && esperado < 5f)
+        {
+            await Task.Delay(100);
+            esperado += 0.1f;
+        }
+
+        if (!GestorNube.Instancia.EstaListo) return null;
+
+        return await GestorNube.Instancia.DescargarDeNube();
+    }
     private void AplicarGananciasOffline(SaveData data)
     {
         if (!activarGananciasOffline)
@@ -1873,19 +1914,25 @@ public class GameManager : MonoBehaviour
 
         MostrarPanelGananciasOffline(oroOffline, segundosCalculados / 60.0);
     }
-    
-
     public void GuardarPartida()
     {
         if (listaHeroes == null) return;
 
+        SaveData data = ConstruirSaveData();
+        SaveManager.Guardar(data);
+
+        guardadoPendiente = false;
+        tiempoDesdeUltimoGuardado = 0f;
+    }
+
+    public SaveData ConstruirSaveData()
+    {
         if (string.IsNullOrEmpty(playerId))
         {
             playerId = Guid.NewGuid().ToString();
         }
 
         SaveData data = new SaveData();
-
         data.playerId = playerId;
         
         // Datos permanentes de prestigio.
@@ -1953,6 +2000,30 @@ public class GameManager : MonoBehaviour
 
         guardadoPendiente = false;
         tiempoDesdeUltimoGuardado = 0f;
+        return data;
+    }
+    // Sube la partida actual a la nube sin bloquear el juego (fire-and-forget).
+    private void SubirGuardadoANube()
+    {
+        if (listaHeroes == null) return;
+        if (GestorNube.Instancia == null || !GestorNube.Instancia.EstaListo) return;
+
+        _ = GestorNube.Instancia.SubirANube(ConstruirSaveData());
+    }
+
+    private void OnApplicationPause(bool pausado)
+    {
+        if (pausado)
+        {
+            GuardarPartida();
+            SubirGuardadoANube();
+        }
+    }
+
+    private void OnApplicationQuit()
+    {
+        GuardarPartida();
+        SubirGuardadoANube();
     }
 
     private void MarcarGuardadoPendiente()
@@ -1984,18 +2055,8 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    private void OnApplicationPause(bool pausado)
-    {
-        if (pausado)
-        {
-            GuardarPartida();
-        }
-    }
-
-    private void OnApplicationQuit()
-    {
-        GuardarPartida();
-    }
+    [ContextMenu("Nube - Subir ahora")]
+    private void DebugSubirNube() { SubirGuardadoANube(); }
 
     [ContextMenu("Debug - Resetear partida COMPLETA")]
     public void DebugResetearPartidaCompleta()

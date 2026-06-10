@@ -781,11 +781,11 @@ PlayerSettings:
   activeInputHandler: 1
   windowsGamepadBackendHint: 0
   enableDirectStorage: 0
-  cloudProjectId: 40e322ba-8af9-4154-8571-8844bbf63609
+  cloudProjectId: 0a5ead42-34f7-493e-b10d-d1e5d2359c02
   framebufferDepthMemorylessMode: 0
   qualitySettingsNames: []
-  projectName: TheRealPunkSlayer
-  organizationId: unity_ad5a756f1dd14b3ef52e
+  projectName: Punk Slayer
+  organizationId: unity_2a309d8efb3b69de3624
   cloudEnabled: 0
   legacyClampBlendShapeWeights: 0
   hmiLoadingImage: {fileID: 0}
