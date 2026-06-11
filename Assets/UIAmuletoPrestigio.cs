@@ -59,9 +59,18 @@ public class UIAmuletoPrestigio : MonoBehaviour
         {
             double bonusPorNivel = amuleto.valorPorNivel * 100.0;
             double bonusTotal = nivelActual * bonusPorNivel;
+
+            // Los amuletos reductores (CD, coste héroes, vida jefe) se muestran con signo "−".
+            bool esReductor =
+                amuleto.tipoEfecto == TipoEfectoAmuletoPrestigio.ReduccionCooldownHabilidades ||
+                amuleto.tipoEfecto == TipoEfectoAmuletoPrestigio.ReduccionCosteHeroes ||
+                amuleto.tipoEfecto == TipoEfectoAmuletoPrestigio.ReduccionVidaMaximaJefe;
+
+            string signo = esReductor ? "−" : "+";
+
             textoNivel.text =
                 $"Nivel {nivelActual}/{amuleto.nivelMaximo}   " +
-                $"<color=#C8963E>+{bonusTotal:0.#}%</color> (+{bonusPorNivel:0.#}%/nivel)";
+                $"<color=#C8963E>{signo}{bonusTotal:0.#}%</color> ({signo}{bonusPorNivel:0.#}%/nivel)";
         }
 
         if (textoCoste != null)

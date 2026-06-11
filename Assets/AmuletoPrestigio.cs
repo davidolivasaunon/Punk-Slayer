@@ -15,7 +15,10 @@ public enum TipoEfectoAmuletoPrestigio
     BonusEsquirlasSagradas,
     ReduccionCosteHeroes,
     ReduccionCooldownHabilidades,
-    PisoInicialTrasPurga
+    PisoInicialTrasPurga,
+
+    // Añadido al final para no descuadrar la serialización de los anteriores.
+    ReduccionVidaMaximaJefe
 }
 
 // Cómo se aplica el efecto del amuleto al subir de nivel.
@@ -42,6 +45,10 @@ public class AmuletoPrestigio
     public ModoEfectoAmuleto modoEfecto = ModoEfectoAmuleto.Aditivo;
     // Aditivo: +valorPorNivel por nivel (ej. 0.10). Multiplicativo: factor por nivel (ej. 1.36).
     public double valorPorNivel = 0.10;
+
+    // Solo se usa si tipoEfecto = ReduccionCooldownHabilidades:
+    // indica a qué habilidad concreta reduce el cooldown este amuleto.
+    public TipoHabilidadActiva habilidadObjetivo = TipoHabilidadActiva.LluviaDeGolpes;
 
     [Header("Niveles")]
     public bool sinTope = false;        // si true, ignora nivelMaximo (amuleto infinito)

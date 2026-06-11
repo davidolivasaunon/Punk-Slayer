@@ -196,7 +196,7 @@ public class ActiveSkillManager : MonoBehaviour
 
         gameManager.InfligirDañoDesdeHabilidad(dañoTotal, true);
 
-        lluviaCooldownFinalUtcTicks = DateTime.UtcNow.AddSeconds(lluviaCooldown).Ticks;
+        lluviaCooldownFinalUtcTicks = DateTime.UtcNow.AddSeconds(lluviaCooldown * gameManager.ObtenerFactorCooldownHabilidad(TipoHabilidadActiva.LluviaDeGolpes)).Ticks;
 
         RefrescarUI();
 
@@ -216,7 +216,7 @@ public class ActiveSkillManager : MonoBehaviour
         DateTime ahora = DateTime.UtcNow;
 
         golpeCriticoEfectoFinalUtcTicks = ahora.AddSeconds(golpeCriticoDuracion).Ticks;
-        golpeCriticoCooldownFinalUtcTicks = ahora.AddSeconds(golpeCriticoCooldown).Ticks;
+        golpeCriticoCooldownFinalUtcTicks = ahora.AddSeconds(golpeCriticoCooldown * gameManager.ObtenerFactorCooldownHabilidad(TipoHabilidadActiva.GolpeCriticoGarantizado)).Ticks;
 
         RefrescarUI();
 
@@ -240,7 +240,7 @@ public class ActiveSkillManager : MonoBehaviour
         DateTime ahora = DateTime.UtcNow;
 
         hackeoEfectoFinalUtcTicks = ahora.AddSeconds(hackeoDuracion).Ticks;
-        hackeoCooldownFinalUtcTicks = ahora.AddSeconds(hackeoCooldown).Ticks;
+        hackeoCooldownFinalUtcTicks = ahora.AddSeconds(hackeoCooldown * gameManager.ObtenerFactorCooldownHabilidad(TipoHabilidadActiva.HackeoDeSistemas)).Ticks;
 
         RefrescarUI();
 
@@ -267,7 +267,7 @@ public class ActiveSkillManager : MonoBehaviour
         DateTime ahora = DateTime.UtcNow;
 
         marcaEfectoFinalUtcTicks = ahora.AddSeconds(marcaDuracion).Ticks;
-        marcaCooldownFinalUtcTicks = ahora.AddSeconds(marcaCooldown).Ticks;
+        marcaCooldownFinalUtcTicks = ahora.AddSeconds(marcaCooldown * gameManager.ObtenerFactorCooldownHabilidad(TipoHabilidadActiva.MarcaDeRecompensa)).Ticks;
 
         RefrescarUI();
 
@@ -295,7 +295,7 @@ public class ActiveSkillManager : MonoBehaviour
         DateTime ahora = DateTime.UtcNow;
 
         sobrecargaEfectoFinalUtcTicks = ahora.AddSeconds(sobrecargaDuracion).Ticks;
-        sobrecargaCooldownFinalUtcTicks = ahora.AddSeconds(sobrecargaCooldown).Ticks;
+        sobrecargaCooldownFinalUtcTicks = ahora.AddSeconds(sobrecargaCooldown * gameManager.ObtenerFactorCooldownHabilidad(TipoHabilidadActiva.SobrecargaHeroica)).Ticks;
         sobrecargaCargasActuales = 0;
 
         RefrescarUI();
@@ -849,15 +849,22 @@ public class ActiveSkillManager : MonoBehaviour
 
     public float ObtenerCooldownTotal(TipoHabilidadActiva tipo)
     {
+        float baseCd;
         switch (tipo)
         {
-            case TipoHabilidadActiva.LluviaDeGolpes: return lluviaCooldown;
-            case TipoHabilidadActiva.GolpeCriticoGarantizado: return golpeCriticoCooldown;
-            case TipoHabilidadActiva.HackeoDeSistemas: return hackeoCooldown;
-            case TipoHabilidadActiva.MarcaDeRecompensa: return marcaCooldown;
-            case TipoHabilidadActiva.SobrecargaHeroica: return sobrecargaCooldown;
+            case TipoHabilidadActiva.LluviaDeGolpes: baseCd = lluviaCooldown; break;
+            case TipoHabilidadActiva.GolpeCriticoGarantizado: baseCd = golpeCriticoCooldown; break;
+            case TipoHabilidadActiva.HackeoDeSistemas: baseCd = hackeoCooldown; break;
+            case TipoHabilidadActiva.MarcaDeRecompensa: baseCd = marcaCooldown; break;
+            case TipoHabilidadActiva.SobrecargaHeroica: baseCd = sobrecargaCooldown; break;
             default: return 0f;
         }
+
+        // Aplicamos la reduccion de los amuletos de CD para que la barra de la UI cuadre.
+        if (gameManager != null && tipo != TipoHabilidadActiva.PurgaSagrada)
+            baseCd *= gameManager.ObtenerFactorCooldownHabilidad(tipo);
+
+        return baseCd;
     }
 
     public float ObtenerEfectoTotal(TipoHabilidadActiva tipo)

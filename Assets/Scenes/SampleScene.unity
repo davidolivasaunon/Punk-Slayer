@@ -12380,7 +12380,7 @@ MonoBehaviour:
     - nombre: Sentencia de Plomo Final
       coste: 8e+65
       tipoMejora: 0
-      valorEfecto: 50000
+      valorEfecto: 1000
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 2000
@@ -12667,7 +12667,7 @@ MonoBehaviour:
     - nombre: "Danza del Hilo Carmes\xED"
       coste: 4e+38
       tipoMejora: 0
-      valorEfecto: 500000000000
+      valorEfecto: 50000000000
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 1000
@@ -12681,7 +12681,7 @@ MonoBehaviour:
     - nombre: Veredicto de la Punta Roja
       coste: 1e+70
       tipoMejora: 0
-      valorEfecto: 40000
+      valorEfecto: 1000
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 2000
@@ -12926,7 +12926,7 @@ MonoBehaviour:
     - nombre: "\xD3rbita del Remate Eterno"
       coste: 5e+41
       tipoMejora: 0
-      valorEfecto: 5000000000000
+      valorEfecto: 135135135135
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 1000
@@ -12939,7 +12939,7 @@ MonoBehaviour:
     - nombre: Juicio de la Cancha Negra
       coste: 1e+70
       tipoMejora: 0
-      valorEfecto: 50000
+      valorEfecto: 1000
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 2000
@@ -13248,7 +13248,7 @@ MonoBehaviour:
     - nombre: Noche de la Manada Silente
       coste: 6e+45
       tipoMejora: 0
-      valorEfecto: 50000000000000
+      valorEfecto: 250000000000
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 1000
@@ -13261,7 +13261,7 @@ MonoBehaviour:
     - nombre: Sentencia del Colmillo Lunar
       coste: 1.5e+77
       tipoMejora: 0
-      valorEfecto: 50000
+      valorEfecto: 1000
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 2000
@@ -13502,7 +13502,7 @@ MonoBehaviour:
     - nombre: "Distorsi\xF3n Salvaje"
       coste: 7e+48
       tipoMejora: 0
-      valorEfecto: 750000000000000
+      valorEfecto: 750000000000
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 1000
@@ -13514,7 +13514,7 @@ MonoBehaviour:
     - nombre: Concierto del Caos Final
       coste: 2e+80
       tipoMejora: 0
-      valorEfecto: 50000
+      valorEfecto: 1000
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 2000
@@ -13912,7 +13912,7 @@ MonoBehaviour:
     - nombre: Liturgia de la Luna Marchita
       coste: 8e+54
       tipoMejora: 0
-      valorEfecto: 11100000000000000
+      valorEfecto: 3000000000000
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 1000
@@ -13925,7 +13925,7 @@ MonoBehaviour:
     - nombre: "Eclipse de la \xDAltima Vigilia"
       coste: 2e+86
       tipoMejora: 0
-      valorEfecto: 111111
+      valorEfecto: 1000
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 2000
@@ -13938,6 +13938,7 @@ MonoBehaviour:
   "prefabTextoDa\xF1o": {fileID: 583143578282844318, guid: cf38576479720d44bb261adab096e038, type: 3}
   "contenedorTextoDa\xF1o": {fileID: 1874265737}
   intervaloAutoguardado: 10
+  intervaloSubidaNube: 120
   esquirlasSagradas: 0
   totalPurgasRealizadas: 0
   primeraPurgaRealizada: 0
@@ -13947,12 +13948,12 @@ MonoBehaviour:
   amuletosPrestigioDisponibles:
   - id: 1
     nombre: "Amuleto del Pu\xF1o Sagrado"
-    descripcion: "Canaliza la furia purificada de Eva en cada golpe. Aumenta el da\xF1o
-      por click de forma permanente."
+    descripcion: "Aumenta el da\xF1o por click de forma permanente."
     icono: {fileID: 3896605317216211830, guid: 97d78ef3b082f984a9ea3040a3aec007, type: 3}
     tipoEfecto: 0
     modoEfecto: 1
     valorPorNivel: 1.5
+    habilidadObjetivo: 0
     sinTope: 1
     nivelMaximo: 0
     modoCoste: 1
@@ -13961,12 +13962,12 @@ MonoBehaviour:
     exponenteCoste: 1.3
   - id: 2
     nombre: Amuleto del Juramento Ardiente
-    descripcion: "Cada h\xE9roe combate bajo una promesa grabada en ceniza sagrada.
-      Aumenta el DPS de h\xE9roes de forma permanente."
+    descripcion: "Aumenta el DPS de h\xE9roes de forma permanente."
     icono: {fileID: -381585555735650382, guid: 38bf1daaaf1f8464c9093e03aa0666f3, type: 3}
     tipoEfecto: 1
     modoEfecto: 1
     valorPorNivel: 2
+    habilidadObjetivo: 0
     sinTope: 1
     nivelMaximo: 0
     modoCoste: 1
@@ -13975,18 +13976,116 @@ MonoBehaviour:
     exponenteCoste: 1.3
   - id: 3
     nombre: Amuleto de la Ofrenda
-    descripcion: Los restos del mundo purgado vuelven convertidos en tributo. Aumenta
-      el oro ganado de forma permanente.
+    descripcion: Aumenta el oro ganado de forma permanente.
     icono: {fileID: -3525669901259126860, guid: 4e8046bc8c46d1942b7f113af41bae8f, type: 3}
     tipoEfecto: 2
     modoEfecto: 1
     valorPorNivel: 1.5
+    habilidadObjetivo: 0
     sinTope: 1
     nivelMaximo: 0
     modoCoste: 1
     costeBase: 3
     factorCoste: 1.3
     exponenteCoste: 1.3
+  - id: 4
+    nombre: Rosario de Tormenta
+    descripcion: Reduce el tiempo de recarga de Lluvia de Golpes
+    icono: {fileID: 3629514052859113016, guid: ddb8a7f9ed2e98141b656990a0e4b1d2, type: 3}
+    tipoEfecto: 9
+    modoEfecto: 0
+    valorPorNivel: 0.01
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 50
+    modoCoste: 0
+    costeBase: 8
+    factorCoste: 1.22
+    exponenteCoste: 1.22
+  - id: 5
+    nombre: Estigma Certero
+    descripcion: "Reduce el tiempo de recarga de Golpe Cr\xEDtico"
+    icono: {fileID: 318753989840025864, guid: 004551f41874fec49bf6d1d4fcdcb36e, type: 3}
+    tipoEfecto: 9
+    modoEfecto: 0
+    valorPorNivel: 0.01
+    habilidadObjetivo: 1
+    sinTope: 0
+    nivelMaximo: 50
+    modoCoste: 0
+    costeBase: 8
+    factorCoste: 1.22
+    exponenteCoste: 1.22
+  - id: 6
+    nombre: "C\xF3dice Profanado"
+    descripcion: Reduce el tiempo de recarga de Hackeo de Sistemas
+    icono: {fileID: 10294608878852454, guid: 1ea4d1164a3349749ac84687d9fbcb29, type: 3}
+    tipoEfecto: 9
+    modoEfecto: 0
+    valorPorNivel: 0.01
+    habilidadObjetivo: 2
+    sinTope: 0
+    nivelMaximo: 50
+    modoCoste: 0
+    costeBase: 8
+    factorCoste: 1.22
+    exponenteCoste: 1.22
+  - id: 7
+    nombre: Sello del Diezmo
+    descripcion: Reduce el tiempo de recarga de Marca de Recompensa
+    icono: {fileID: -6773961379477829866, guid: 8d169e0bb982c684f8f1617390101330, type: 3}
+    tipoEfecto: 9
+    modoEfecto: 0
+    valorPorNivel: 0.01
+    habilidadObjetivo: 3
+    sinTope: 0
+    nivelMaximo: 50
+    modoCoste: 0
+    costeBase: 8
+    factorCoste: 1.22
+    exponenteCoste: 1.22
+  - id: 8
+    nombre: "C\xE1liz Sobrecargado"
+    descripcion: Reduce el tiempo de recarga de Sobrecarga Heroica
+    icono: {fileID: -1919504775348209137, guid: cec88c9d169ee4d47bd08bcdf4f70784, type: 3}
+    tipoEfecto: 9
+    modoEfecto: 0
+    valorPorNivel: 0.01
+    habilidadObjetivo: 4
+    sinTope: 0
+    nivelMaximo: 50
+    modoCoste: 0
+    costeBase: 8
+    factorCoste: 1.22
+    exponenteCoste: 1.22
+  - id: red_costeheroes
+    nombre: Voto de Pobreza
+    descripcion: "Reduce el coste de los h\xE9roes"
+    icono: {fileID: 5914457558315908335, guid: cdcf5292d49cbdd4ea4c10b36c2ec5dd, type: 3}
+    tipoEfecto: 8
+    modoEfecto: 0
+    valorPorNivel: 0.01
+    habilidadObjetivo: 4
+    sinTope: 0
+    nivelMaximo: 99
+    modoCoste: 0
+    costeBase: 50
+    factorCoste: 1.12
+    exponenteCoste: 1.12
+  - id: red_vidajefe
+    nombre: Anatema del Coloso
+    descripcion: "Reduce la vida m\xE1xima de los jefes."
+    icono: {fileID: -2506007856715913412, guid: 7eb39717c78df34478ba2b232dd92f9e, type: 3}
+    tipoEfecto: 11
+    modoEfecto: 0
+    valorPorNivel: 0.01
+    habilidadObjetivo: 4
+    sinTope: 0
+    nivelMaximo: 75
+    modoCoste: 0
+    costeBase: 300
+    factorCoste: 1.13
+    exponenteCoste: 1.13
   activarGananciasOffline: 1
   multiplicadorGananciaOffline: 0.25
   horasMaximasOffline: 8

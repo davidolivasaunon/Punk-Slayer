@@ -610,6 +610,7 @@ public class GameManager : MonoBehaviour
         if (esJefe)
         {
             vida *= multiplicadorVidaBoss;
+            vida *= ObtenerFactorVidaJefe();   // ← NUEVO: reducción por amuleto
         }
 
         if (double.IsNaN(vida) || double.IsInfinity(vida) || vida < 1)
@@ -1120,6 +1121,68 @@ public class GameManager : MonoBehaviour
         return Math.Max(1.0, (1.0 + bonusAditivo) * factorMultiplicativo);
     }
 
+    // Factor de cooldown (0.5..1.0) para una habilidad concreta, según sus amuletos
+    // de reducción de CD. 1.0 = sin reducción; 0.5 = -50% (máximo con tope de 50 niveles).
+    public float ObtenerFactorCooldownHabilidad(TipoHabilidadActiva habilidad)
+    {
+        double reduccion = 0.0;
+
+        if (amuletosPrestigioDisponibles != null)
+        {
+            for (int i = 0; i < amuletosPrestigioDisponibles.Count; i++)
+            {
+                AmuletoPrestigio amuleto = amuletosPrestigioDisponibles[i];
+                if (amuleto == null) continue;
+                if (amuleto.tipoEfecto != TipoEfectoAmuletoPrestigio.ReduccionCooldownHabilidades) continue;
+                if (amuleto.habilidadObjetivo != habilidad) continue;
+
+                int nivel = ObtenerNivelAmuletoPrestigio(amuleto.id);
+                if (nivel <= 0) continue;
+
+                reduccion += nivel * amuleto.valorPorNivel; // aditivo: 0.01 = 1% por nivel
+            }
+        }
+
+        reduccion = Math.Min(reduccion, 0.9); // seguridad: nunca reducir más del 90%
+        return (float)(1.0 - reduccion);
+    }
+
+    // Suma de reducción aditiva (nivel * valorPorNivel) de los amuletos de un tipo reductor.
+    private double ObtenerReduccionAmuletos(TipoEfectoAmuletoPrestigio tipo)
+    {
+        double reduccion = 0.0;
+
+        if (amuletosPrestigioDisponibles != null)
+        {
+            for (int i = 0; i < amuletosPrestigioDisponibles.Count; i++)
+            {
+                AmuletoPrestigio amuleto = amuletosPrestigioDisponibles[i];
+                if (amuleto == null) continue;
+                if (amuleto.tipoEfecto != tipo) continue;
+
+                int nivel = ObtenerNivelAmuletoPrestigio(amuleto.id);
+                if (nivel <= 0) continue;
+
+                reduccion += nivel * amuleto.valorPorNivel;
+            }
+        }
+
+        return reduccion;
+    }
+
+    // Factor de vida máxima de jefes (0.25..1.0). Máx -75% con tope de 75 niveles.
+    public double ObtenerFactorVidaJefe()
+    {
+        double reduccion = Math.Min(ObtenerReduccionAmuletos(TipoEfectoAmuletoPrestigio.ReduccionVidaMaximaJefe), 0.9);
+        return 1.0 - reduccion;
+    }
+
+    // Factor de coste de héroes (0.01..1.0). Máx -99% con tope de 99 niveles.
+    public double ObtenerFactorCosteHeroes()
+    {
+        double reduccion = Math.Min(ObtenerReduccionAmuletos(TipoEfectoAmuletoPrestigio.ReduccionCosteHeroes), 0.99);
+        return 1.0 - reduccion;
+    }
     public double ObtenerMultiplicadorDpcAmuletosPrestigio()
     {
         return ObtenerMultiplicadorAmuletosPrestigio(TipoEfectoAmuletoPrestigio.MultiplicadorDPC);
@@ -1401,7 +1464,7 @@ public class GameManager : MonoBehaviour
         int cantidad = ResolverCantidadCompra(indiceHeroe);
         if (cantidad <= 0) return;
 
-        double coste = heroeAComprar.ObtenerCosteParaNiveles(cantidad);
+        double coste = heroeAComprar.ObtenerCosteParaNiveles(cantidad) * ObtenerFactorCosteHeroes();
 
         // En cantidades fijas (x10/x25/x100) exigimos poder pagar el lote completo;
         // si no llega, no se compra nada. El modo MAX ya viene acotado por el oro.
@@ -1424,7 +1487,7 @@ public class GameManager : MonoBehaviour
         if (indiceHeroe < 0 || indiceHeroe >= listaHeroes.Count) return 0;
 
         if (cantidadCompraSeleccionada == MODO_COMPRA_MAX)
-            return listaHeroes[indiceHeroe].ObtenerMaxNivelesComprables(oroActual);
+    return listaHeroes[indiceHeroe].ObtenerMaxNivelesComprables(oroActual / ObtenerFactorCosteHeroes());
 
         return cantidadCompraSeleccionada;
     }
@@ -1432,7 +1495,7 @@ public class GameManager : MonoBehaviour
     public double ObtenerCosteCompra(int indiceHeroe, int cantidad)
     {
         if (indiceHeroe < 0 || indiceHeroe >= listaHeroes.Count) return 0;
-        return listaHeroes[indiceHeroe].ObtenerCosteParaNiveles(cantidad);
+        return listaHeroes[indiceHeroe].ObtenerCosteParaNiveles(cantidad) * ObtenerFactorCosteHeroes();
     }
 
     public bool PuedeComprarHeroe(int indiceHeroe)
@@ -1469,6 +1532,9 @@ public class GameManager : MonoBehaviour
     }
     private void ActualizarInterfaz()
     {
+         // Aseguramos que el fondo coincide siempre con la zona actual.
+        if (ThemeManager.Instance != null)
+            ThemeManager.Instance.ApplyThemeForZone(nivelActual);
         // 1. Formateamos el oro actual
         if (textoOroComponente != null) 
             textoOroComponente.text = FormatearNumero(oroActual) + " ₵"; // O " Créditos"
