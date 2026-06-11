@@ -18,7 +18,10 @@ public class GestorNube : MonoBehaviour
     public bool EstaListo { get; private set; }
     public string IdJugador { get; private set; }
 
-    // True si el jugador ha vinculado una cuenta de Unity Player Accounts.
+    // True si la ÚLTIMA descarga falló por error/conexión (no por estar vacía).
+    // Permite distinguir "la cuenta no tiene partida" de "no pude leer la nube".
+    public bool UltimaDescargaFallo { get; private set; }
+
     public bool TieneCuentaVinculada => AuthenticationService.Instance.IsSignedIn
         && !string.IsNullOrEmpty(PlayerAccountService.Instance.AccessToken);
 
@@ -27,6 +30,9 @@ public class GestorNube : MonoBehaviour
     public event Action<string> AlOcurrirError;
 
     private const string CLAVE_GUARDADO = "savegame";
+
+    // Mientras es true, se BLOQUEAN las subidas a la nube (cambio de cuenta en curso).
+    private bool _cambiandoCuenta = false;
 
     private void Awake()
     {
@@ -49,7 +55,6 @@ public class GestorNube : MonoBehaviour
             if (UnityServices.State == ServicesInitializationState.Uninitialized)
                 await UnityServices.InitializeAsync();
 
-            // Suscribirse al evento de Unity Player Accounts ANTES de intentar login.
             PlayerAccountService.Instance.SignedIn += AlFirmarConUnityAccounts;
 
             if (!AuthenticationService.Instance.IsSignedIn)
@@ -71,11 +76,6 @@ public class GestorNube : MonoBehaviour
 
     // ── Unity Player Accounts ───────────────────────────────────────────
 
-    /// <summary>
-    /// Abre el navegador para que el jugador se registre o haga login con
-    /// Unity Player Accounts. Una vez completado, vincula la cuenta al ID
-    /// anónimo existente (no se pierde el progreso).
-    /// </summary>
     public async Task IniciarVinculacionCuenta()
     {
         if (!EstaListo)
@@ -84,32 +84,34 @@ public class GestorNube : MonoBehaviour
             return;
         }
 
+        // Bloqueamos subidas durante TODO el flujo de cambio de cuenta.
+        _cambiandoCuenta = true;
+
         try
         {
-            // Si ya está firmado en Unity Player Accounts, vinculamos directamente.
             if (PlayerAccountService.Instance.IsSignedIn)
             {
                 await VincularConUnityAuth();
                 return;
             }
 
-            // Abre el navegador del sistema (vuelve al juego cuando termine).
             await PlayerAccountService.Instance.StartSignInAsync();
-            // El resto lo maneja AlFirmarConUnityAccounts vía el evento SignedIn.
+            // Continúa en AlFirmarConUnityAccounts (evento SignedIn).
         }
         catch (PlayerAccountsException e)
         {
+            _cambiandoCuenta = false;
             Debug.LogError($"[GestorNube] Error Unity Player Accounts: {e.Message}");
             AlOcurrirError?.Invoke("Error al abrir el navegador de login.");
         }
         catch (Exception e)
         {
+            _cambiandoCuenta = false;
             Debug.LogError($"[GestorNube] Error inesperado: {e.Message}");
             AlOcurrirError?.Invoke("Error inesperado al vincular cuenta.");
         }
     }
 
-    // Se dispara cuando el jugador termina el flujo en el navegador.
     private async void AlFirmarConUnityAccounts()
     {
         await VincularConUnityAuth();
@@ -123,14 +125,11 @@ public class GestorNube : MonoBehaviour
 
             if (!AuthenticationService.Instance.IsSignedIn)
             {
-                // No hay sesión activa: login directo con la cuenta.
                 await AuthenticationService.Instance.SignInWithUnityAsync(accessToken);
                 Debug.Log("[GestorNube] Login con cuenta de Unity correcto.");
             }
             else
             {
-                // Hay sesión activa: intentamos vincular.
-                // Si ya estaba vinculada, simplemente lo ignoramos.
                 try
                 {
                     await AuthenticationService.Instance.LinkWithUnityAsync(accessToken);
@@ -140,7 +139,7 @@ public class GestorNube : MonoBehaviour
                     when (ex.ErrorCode == AuthenticationErrorCodes.AccountAlreadyLinked)
                 {
                     // La cuenta de Unity ya pertenece a otro Player ID (el original).
-                    // Cerramos la sesión anónima actual y logueamos con la cuenta real.
+                    // Cerramos la sesión anónima actual y entramos con la cuenta real.
                     AuthenticationService.Instance.SignOut();
                     await AuthenticationService.Instance.SignInWithUnityAsync(accessToken);
                     Debug.Log("[GestorNube] Sesión restaurada con la cuenta original.");
@@ -155,6 +154,12 @@ public class GestorNube : MonoBehaviour
             Debug.LogError($"[GestorNube] Error vinculando con UGS Auth: {e.Message}");
             AlOcurrirError?.Invoke("No se pudo vincular la cuenta.");
         }
+        finally
+        {
+            // Reactivamos las subidas. A partir de aquí el guardado lo controla
+            // el GameManager con su propio gate (puedeGuardar).
+            _cambiandoCuenta = false;
+        }
     }
 
     // ── Cloud Save ──────────────────────────────────────────────────────
@@ -162,6 +167,14 @@ public class GestorNube : MonoBehaviour
     public async Task SubirANube(SaveData data)
     {
         if (!EstaListo) return;
+
+        // No subir mientras se cambia de cuenta: evita escribir el estado
+        // de una identidad sobre la otra durante el cambio.
+        if (_cambiandoCuenta)
+        {
+            Debug.Log("[GestorNube] Subida omitida: cambio de cuenta en curso.");
+            return;
+        }
 
         try
         {
@@ -176,9 +189,19 @@ public class GestorNube : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Descarga la partida. Devuelve null si no hay nada O si falla.
+    /// Usa UltimaDescargaFallo para distinguir ambos casos.
+    /// </summary>
     public async Task<SaveData> DescargarDeNube()
     {
-        if (!EstaListo) return null;
+        UltimaDescargaFallo = false;
+
+        if (!EstaListo)
+        {
+            UltimaDescargaFallo = true;
+            return null;
+        }
 
         try
         {
@@ -192,28 +215,19 @@ public class GestorNube : MonoBehaviour
                 return JsonUtility.FromJson<SaveData>(json);
             }
 
+            // Nube accesible pero sin partida: NO es un fallo.
             Debug.Log("[GestorNube] No hay partida en la nube todavía.");
             return null;
         }
         catch (Exception e)
         {
+            UltimaDescargaFallo = true;
             Debug.LogError($"[GestorNube] Error al descargar: {e.Message}");
             return null;
         }
     }
 
     // ── Utilidades ──────────────────────────────────────────────────────
-
-    public async Task<SaveData> IntentarDescargarDeNube()
-    {
-        float esperado = 0f;
-        while (!EstaListo && esperado < 5f)
-        {
-            await Task.Delay(100);
-            esperado += 0.1f;
-        }
-        return EstaListo ? await DescargarDeNube() : null;
-    }
 
     public void SubirGuardadoANubeFireAndForget(SaveData data)
     {

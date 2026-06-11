@@ -223,26 +223,41 @@ public class GameManager : MonoBehaviour
     }
     private async void OnCuentaRecuperada()
     {
-        // El ID puede haber cambiado. Bloqueamos el guardado mientras verificamos,
-        // para no subir el estado actual a la cuenta recién recuperada.
         puedeGuardar = false;
 
-        SaveData nube = await GestorNube.Instancia.DescargarDeNube();
-        SaveData local = SaveManager.Cargar();
-        SaveData elegido = ElegirMasReciente(local, nube);
-
-        if (elegido != null)
+        SaveData nube = null;
+        for (int intento = 0; intento < 6; intento++)
         {
-            AplicarSaveData(elegido);
-            SaveManager.Guardar(elegido);
+            await Task.Delay(intento == 0 ? 500 : 800);
+            nube = await GestorNube.Instancia.DescargarDeNube();
+            if (nube != null) break;
+        }
+
+        if (nube != null)
+        {
+            // En una recuperación, la partida de la CUENTA (nube) MANDA. El estado
+            // local pertenece a la sesión anónima anterior (otra identidad) y suele
+            // tener una fecha más reciente, así que NO lo comparamos: aplicamos la nube.
+            AplicarSaveData(nube);
+            SaveManager.Guardar(nube);
             ActualizarTodasLasFilasHeroes();
             ActualizarInterfaz();
             GenerarEnemigo();
             CalcularDañoBanda();
-            Debug.Log("[GameManager] Partida de la cuenta recuperada y aplicada.");
-        }
 
-        puedeGuardar = true;
+            puedeGuardar = true;
+            Debug.Log("[GameManager] Cuenta recuperada. Partida restaurada. Guardado ACTIVADO.");
+        }
+        else if (!GestorNube.Instancia.UltimaDescargaFallo)
+        {
+            puedeGuardar = true;
+            Debug.Log("[GameManager] Cuenta sin partida previa. Guardado ACTIVADO con estado actual.");
+        }
+        else
+        {
+            puedeGuardar = false;
+            Debug.LogWarning("[GameManager] Recuperación fallida por conexión. Guardado DESACTIVADO.");
+        }
     }
 
     private async void OnCuentaVinculadaORecuperada()
@@ -1947,13 +1962,23 @@ public class GameManager : MonoBehaviour
             ActualizarInterfaz();
             GenerarEnemigo();
             CalcularDañoBanda();
+            puedeGuardar = true;
+            Debug.Log("[GameManager] Reverificación: partida restaurada. Guardado ACTIVADO.");
         }
-
-        if (string.IsNullOrEmpty(playerId))
-            playerId = Guid.NewGuid().ToString();
-
-        puedeGuardar = true;
-        Debug.Log("[GameManager] Reverificación completada. Guardado ACTIVADO.");
+        else if (!GestorNube.Instancia.UltimaDescargaFallo)
+        {
+            // Nube accesible y vacía: jugador nuevo confirmado.
+            if (string.IsNullOrEmpty(playerId))
+                playerId = Guid.NewGuid().ToString();
+            puedeGuardar = true;
+            Debug.Log("[GameManager] Reverificación: jugador nuevo. Guardado ACTIVADO.");
+        }
+        else
+        {
+            // Siguió fallando: no activamos el guardado.
+            puedeGuardar = false;
+            Debug.LogWarning("[GameManager] Reverificación fallida. Guardado sigue DESACTIVADO.");
+        }
     }
     private void AplicarGananciasOffline(SaveData data)
     {
