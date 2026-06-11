@@ -95,7 +95,10 @@ public class GameManager : MonoBehaviour
     [Header("Sistema de Guardado")]
     [SerializeField] private float intervaloAutoguardado = 10f;
     private float tiempoDesdeUltimoGuardado = 0f;
+    private float tiempoDesdeUltimaSubidaNube = 0f;
+    [SerializeField] private float intervaloSubidaNube = 120f; // cada 2 minutos
     private bool guardadoPendiente = false;
+    private bool puedeGuardar = false;
     private string playerId = "";
 
     [Header("Prestigio / Purga Sagrada")]
@@ -146,10 +149,8 @@ public class GameManager : MonoBehaviour
 
         PrepararEstadoInicialHeroes();
         await CargarPartida();      // antes: CargarPartidaSiExiste();
-        // Cuando el jugador vincula/recupera su cuenta, intentamos cargar su partida de la nube.
         if (GestorNube.Instancia != null)
-            GestorNube.Instancia.AlVincularCuenta += OnCuentaVinculadaORecuperada;
-        GuardarPartida();
+            GestorNube.Instancia.AlVincularCuenta += OnCuentaRecuperada;
 
     // Creación física de los prefabs
     for (int i = 0; i < listaHeroes.Count; i++)
@@ -178,6 +179,12 @@ public class GameManager : MonoBehaviour
 
     private void Update()
     {
+        tiempoDesdeUltimaSubidaNube += Time.deltaTime;
+        if (tiempoDesdeUltimaSubidaNube >= intervaloSubidaNube)
+        {
+            tiempoDesdeUltimaSubidaNube = 0f;
+            SubirGuardadoANube();   // ya está protegido por puedeGuardar y EstaListo
+        }
         // 1. DAÑO PROGRESIVO CONTINUO DE HÉROES
         if (enemigoVidaActual > 0)
         {
@@ -213,6 +220,29 @@ public class GameManager : MonoBehaviour
         }
 
         GestionarAutoguardado();
+    }
+    private async void OnCuentaRecuperada()
+    {
+        // El ID puede haber cambiado. Bloqueamos el guardado mientras verificamos,
+        // para no subir el estado actual a la cuenta recién recuperada.
+        puedeGuardar = false;
+
+        SaveData nube = await GestorNube.Instancia.DescargarDeNube();
+        SaveData local = SaveManager.Cargar();
+        SaveData elegido = ElegirMasReciente(local, nube);
+
+        if (elegido != null)
+        {
+            AplicarSaveData(elegido);
+            SaveManager.Guardar(elegido);
+            ActualizarTodasLasFilasHeroes();
+            ActualizarInterfaz();
+            GenerarEnemigo();
+            CalcularDañoBanda();
+            Debug.Log("[GameManager] Partida de la cuenta recuperada y aplicada.");
+        }
+
+        puedeGuardar = true;
     }
 
     private async void OnCuentaVinculadaORecuperada()
@@ -1830,48 +1860,100 @@ public class GameManager : MonoBehaviour
         Debug.Log("Partida aplicada correctamente.");
     }
 
-    private async Task CargarPartida()
+   private async Task CargarPartida()
     {
+        puedeGuardar = false;
+
         SaveData local = SaveManager.Cargar();
 
-        if (local != null)
+        // Esperamos a la nube con margen amplio (arranque en frío, wifi reconectando).
+        bool nubeDisponible = await EsperarNube(15f);
+
+        SaveData nube = null;
+        if (nubeDisponible)
+            nube = await GestorNube.Instancia.DescargarDeNube();
+
+        // Elegimos la fuente con el guardado MÁS RECIENTE.
+        SaveData elegido = ElegirMasReciente(local, nube);
+
+        if (elegido != null)
         {
-            // Hay partida local: arrancamos con ella al instante.
-            AplicarSaveData(local);
+            AplicarSaveData(elegido);
+            SaveManager.Guardar(elegido); // sincroniza la copia local
+            puedeGuardar = true;
+            Debug.Log("[GameManager] Partida verificada. Guardado ACTIVADO.");
             return;
         }
 
-        // No hay local (¿instalación nueva?). Intentamos traerla de la nube.
-        SaveData nube = await IntentarDescargarDeNube();
-
-        if (nube != null)
+        // No hay datos en ninguna fuente.
+        if (nubeDisponible)
         {
-            Debug.Log("Sin guardado local: restaurada partida desde la nube.");
-            AplicarSaveData(nube);
-            SaveManager.Guardar(nube); // copia local para próximas cargas instantáneas
-            return;
+            // La nube respondió y está vacía => jugador nuevo de verdad.
+            playerId = Guid.NewGuid().ToString();
+            puedeGuardar = true;
+            Debug.Log("[GameManager] Jugador nuevo confirmado. Guardado ACTIVADO.");
         }
+        else
+        {
+            // INCIERTO: ni local ni pudimos verificar la nube.
+            // NO guardamos, para no machacar una posible partida en la nube.
+            puedeGuardar = false;
+            Debug.LogWarning("[GameManager] Nube no verificable. Guardado DESACTIVADO " +
+                            "hasta que la nube conecte.");
 
-        // Ni local ni nube: partida nueva.
-        playerId = Guid.NewGuid().ToString();
-        Debug.Log("Nueva partida. PlayerId generado: " + playerId);
+            // Reintentamos en cuanto la nube esté lista.
+            if (GestorNube.Instancia != null)
+                GestorNube.Instancia.AlConectar += OnNubeConectada;
+        }
     }
 
-// Espera (con tope de 5 s) a que la nube conecte y descarga la partida.
-    private async Task<SaveData> IntentarDescargarDeNube()
+    private async Task<bool> EsperarNube(float segundos)
     {
-        if (GestorNube.Instancia == null) return null;
+        if (GestorNube.Instancia == null) return false;
 
-        float esperado = 0f;
-        while (!GestorNube.Instancia.EstaListo && esperado < 5f)
+        float t = 0f;
+        while (!GestorNube.Instancia.EstaListo && t < segundos)
         {
             await Task.Delay(100);
-            esperado += 0.1f;
+            t += 0.1f;
+        }
+        return GestorNube.Instancia.EstaListo;
+    }
+
+    private SaveData ElegirMasReciente(SaveData a, SaveData b)
+    {
+        if (a == null) return b;
+        if (b == null) return a;
+        return a.ultimaFechaGuardadoUtcTicks >= b.ultimaFechaGuardadoUtcTicks ? a : b;
+    }
+
+    // Se ejecuta si la nube conecta DESPUÉS del arranque (caso incierto).
+    private async void OnNubeConectada()
+    {
+        GestorNube.Instancia.AlConectar -= OnNubeConectada; // solo una vez
+        if (puedeGuardar) return;
+
+        Debug.Log("[GameManager] Nube conectada tarde. Reverificando...");
+
+        SaveData nube = await GestorNube.Instancia.DescargarDeNube();
+        SaveData local = SaveManager.Cargar();
+        SaveData elegido = ElegirMasReciente(local, nube);
+
+        if (elegido != null)
+        {
+            AplicarSaveData(elegido);
+            SaveManager.Guardar(elegido);
+            ActualizarTodasLasFilasHeroes();
+            ActualizarInterfaz();
+            GenerarEnemigo();
+            CalcularDañoBanda();
         }
 
-        if (!GestorNube.Instancia.EstaListo) return null;
+        if (string.IsNullOrEmpty(playerId))
+            playerId = Guid.NewGuid().ToString();
 
-        return await GestorNube.Instancia.DescargarDeNube();
+        puedeGuardar = true;
+        Debug.Log("[GameManager] Reverificación completada. Guardado ACTIVADO.");
     }
     private void AplicarGananciasOffline(SaveData data)
     {
@@ -1966,6 +2048,7 @@ public class GameManager : MonoBehaviour
     public void GuardarPartida()
     {
         if (listaHeroes == null) return;
+        if (!puedeGuardar) return;   // ← NUEVO: no machacar datos sin verificar
 
         SaveData data = ConstruirSaveData();
         SaveManager.Guardar(data);
@@ -2055,6 +2138,7 @@ public class GameManager : MonoBehaviour
     private void SubirGuardadoANube()
     {
         if (listaHeroes == null) return;
+        if (!puedeGuardar) return;   // ← NUEVO
         if (GestorNube.Instancia == null || !GestorNube.Instancia.EstaListo) return;
 
         _ = GestorNube.Instancia.SubirANube(ConstruirSaveData());

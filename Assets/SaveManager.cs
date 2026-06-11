@@ -7,10 +7,7 @@ public static class SaveManager
 
     private static string RutaGuardado
     {
-        get
-        {
-            return Path.Combine(Application.persistentDataPath, NOMBRE_ARCHIVO);
-        }
+        get { return Path.Combine(Application.persistentDataPath, NOMBRE_ARCHIVO); }
     }
 
     public static void Guardar(SaveData data)
@@ -18,17 +15,21 @@ public static class SaveManager
         try
         {
             string json = JsonUtility.ToJson(data, true);
-
             string rutaTemporal = RutaGuardado + ".tmp";
 
+            // 1. Escribimos primero en un temporal.
             File.WriteAllText(rutaTemporal, json);
 
+            // 2. Reemplazo ATÓMICO: o queda el archivo viejo intacto, o el nuevo
+            //    completo. Nunca un estado intermedio sin archivo (que era el bug).
             if (File.Exists(RutaGuardado))
             {
-                File.Delete(RutaGuardado);
+                File.Replace(rutaTemporal, RutaGuardado, null);
             }
-
-            File.Move(rutaTemporal, RutaGuardado);
+            else
+            {
+                File.Move(rutaTemporal, RutaGuardado);
+            }
 
             Debug.Log("Partida guardada en: " + RutaGuardado);
         }
@@ -49,8 +50,16 @@ public static class SaveManager
             }
 
             string json = File.ReadAllText(RutaGuardado);
-            SaveData data = JsonUtility.FromJson<SaveData>(json);
 
+            // Protección extra: si el archivo está vacío o corrupto, no devolvemos
+            // un SaveData a medias. Mejor null (se intentará la nube).
+            if (string.IsNullOrWhiteSpace(json))
+            {
+                Debug.LogWarning("El archivo de guardado está vacío.");
+                return null;
+            }
+
+            SaveData data = JsonUtility.FromJson<SaveData>(json);
             Debug.Log("Partida cargada desde: " + RutaGuardado);
             return data;
         }

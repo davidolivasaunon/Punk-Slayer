@@ -12367,7 +12367,7 @@ MonoBehaviour:
     - nombre: "Operaci\xF3n Limpieza"
       coste: 3e+34
       tipoMejora: 0
-      valorEfecto: 100000000000
+      valorEfecto: 25000000000
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 1000
@@ -12380,7 +12380,7 @@ MonoBehaviour:
     - nombre: Sentencia de Plomo Final
       coste: 8e+65
       tipoMejora: 0
-      valorEfecto: 150000
+      valorEfecto: 50000
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 2000
@@ -12667,7 +12667,7 @@ MonoBehaviour:
     - nombre: "Danza del Hilo Carmes\xED"
       coste: 4e+38
       tipoMejora: 0
-      valorEfecto: 2000000000000
+      valorEfecto: 500000000000
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 1000
@@ -12681,7 +12681,7 @@ MonoBehaviour:
     - nombre: Veredicto de la Punta Roja
       coste: 1e+70
       tipoMejora: 0
-      valorEfecto: 120000
+      valorEfecto: 40000
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 2000
@@ -12926,7 +12926,7 @@ MonoBehaviour:
     - nombre: "\xD3rbita del Remate Eterno"
       coste: 5e+41
       tipoMejora: 0
-      valorEfecto: 30000000000000
+      valorEfecto: 5000000000000
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 1000
@@ -12939,7 +12939,7 @@ MonoBehaviour:
     - nombre: Juicio de la Cancha Negra
       coste: 1e+70
       tipoMejora: 0
-      valorEfecto: 150000
+      valorEfecto: 50000
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 2000
@@ -13248,7 +13248,7 @@ MonoBehaviour:
     - nombre: Noche de la Manada Silente
       coste: 6e+45
       tipoMejora: 0
-      valorEfecto: 400000000000000
+      valorEfecto: 50000000000000
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 1000
@@ -13261,7 +13261,7 @@ MonoBehaviour:
     - nombre: Sentencia del Colmillo Lunar
       coste: 1.5e+77
       tipoMejora: 0
-      valorEfecto: 150000
+      valorEfecto: 50000
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 2000
@@ -13502,7 +13502,7 @@ MonoBehaviour:
     - nombre: "Distorsi\xF3n Salvaje"
       coste: 7e+48
       tipoMejora: 0
-      valorEfecto: 5000000000000000
+      valorEfecto: 750000000000000
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 1000
@@ -13514,7 +13514,7 @@ MonoBehaviour:
     - nombre: Concierto del Caos Final
       coste: 2e+80
       tipoMejora: 0
-      valorEfecto: 150000
+      valorEfecto: 50000
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 2000
@@ -13912,7 +13912,7 @@ MonoBehaviour:
     - nombre: Liturgia de la Luna Marchita
       coste: 8e+54
       tipoMejora: 0
-      valorEfecto: 66600000000000000
+      valorEfecto: 11100000000000000
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 1000
@@ -13925,7 +13925,7 @@ MonoBehaviour:
     - nombre: "Eclipse de la \xDAltima Vigilia"
       coste: 2e+86
       tipoMejora: 0
-      valorEfecto: 666666
+      valorEfecto: 111111
       habilidadActivaADesbloquear: 0
       comprada: 0
       nivelNecesario: 2000
@@ -14444,7 +14444,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 8352508350853602866, guid: 586c5fdfe08426149829a36922001506, type: 3}
+  m_Sprite: {fileID: -3116956343491401170, guid: ce76bdeb2ac40b941bb33ca3b3528ab9, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
