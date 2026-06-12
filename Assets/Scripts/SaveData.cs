@@ -37,6 +37,10 @@ public class SaveData
     // Preparado para el futuro sistema de Amuletos.
     // De momento solo guarda id + nivel.
     public List<AmuletoPrestigioSaveData> amuletosPrestigio = new List<AmuletoPrestigioSaveData>();
+    // Equipamiento del héroe-dios (permanente, sobrevive a la purga)
+    public List<ItemEquipo> inventarioEquipo = new List<ItemEquipo>();
+    public List<ItemEquipo> loadoutEquipoPisos = new List<ItemEquipo>();
+    public List<ItemEquipo> loadoutEquipoDios = new List<ItemEquipo>();
 }
 
 [Serializable]

@@ -1917,6 +1917,14 @@ public class GameManager : MonoBehaviour
                 });
             }
         }
+        // Equipamiento del héroe-dios
+        if (GestorEquipoDios.Instance != null)
+        {
+            GestorEquipoDios.Instance.ImportarEstado(
+                data.inventarioEquipo,
+                data.loadoutEquipoPisos,
+                data.loadoutEquipoDios);
+        }
 
         oroActual = data.oroActual;
         nivelActual = Mathf.Max(1, data.nivelActual);
@@ -2219,6 +2227,13 @@ public class GameManager : MonoBehaviour
                 idAmuleto = amuleto.idAmuleto,
                 nivel = Mathf.Max(0, amuleto.nivel)
             });
+        }
+        // Equipamiento del héroe-dios
+        if (GestorEquipoDios.Instance != null)
+        {
+            data.inventarioEquipo = new List<ItemEquipo>(GestorEquipoDios.Instance.inventario);
+            data.loadoutEquipoPisos = GestorEquipoDios.Instance.ExportarLoadout(TipoLoadout.Pisos);
+            data.loadoutEquipoDios = GestorEquipoDios.Instance.ExportarLoadout(TipoLoadout.Dios);
         }
 
         data.oroActual = oroActual;
