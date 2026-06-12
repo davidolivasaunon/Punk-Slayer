@@ -1530,6 +1530,45 @@ public class GameManager : MonoBehaviour
 
         GuardarPartida();
     }
+    // Compra de un toque todas las mejoras disponibles de todos los héroes
+    // (respeta cadena, nivel requerido y oro). Recalcula y guarda una sola vez.
+    public void ComprarTodasLasMejorasDisponibles()
+    {
+        if (listaHeroes == null) return;
+
+        bool algunaComprada = false;
+
+        for (int h = 0; h < listaHeroes.Count; h++)
+        {
+            Heroe heroe = listaHeroes[h];
+            if (heroe == null) continue;
+
+            // Compra la cadena de mejoras pendientes de este héroe mientras pueda.
+            while (true)
+            {
+                int siguiente = heroe.ObtenerMejorasCompradas(); // índice de la próxima pendiente
+
+                if (!PuedeComprarMejora(h, siguiente))
+                    break;
+
+                Mejora mejora = heroe.listaMejoras[siguiente];
+                oroActual -= mejora.coste;
+                mejora.comprada = true;
+                algunaComprada = true;
+            }
+        }
+
+        if (algunaComprada)
+        {
+            RecalcularTodo();
+            ActualizarTodasLasFilasHeroes();
+            BuscarActiveSkillManagerSiHaceFalta();
+            if (activeSkillManager != null)
+                activeSkillManager.RefrescarUI();
+            ActualizarInterfaz();
+            GuardarPartida();
+        }
+    }
     private void ActualizarInterfaz()
     {
          // Aseguramos que el fondo coincide siempre con la zona actual.

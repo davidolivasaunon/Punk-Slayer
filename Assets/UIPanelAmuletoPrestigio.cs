@@ -13,6 +13,7 @@ public class UIPanelAmuletosPrestigio : MonoBehaviour
 
     [Header("Textos")]
     [SerializeField] private TextMeshProUGUI textoEsquirlas;
+    [SerializeField] private TextMeshProUGUI textoEsquirlasPorPurga;
     [SerializeField] private TextMeshProUGUI textoBloqueado;
 
     [Header("Lista")]
@@ -85,6 +86,9 @@ public class UIPanelAmuletosPrestigio : MonoBehaviour
 
         if (textoEsquirlas != null)
             textoEsquirlas.text = $"Esquirlas Sagradas: {gameManager.ObtenerEsquirlasSagradas()}";
+
+        if (textoEsquirlasPorPurga != null)
+            textoEsquirlasPorPurga.text = $"Al purgar ganarías: {gameManager.CalcularEsquirlasGanadasPorPurga()}";
 
         for (int i = 0; i < tarjetasCreadas.Count; i++)
         {

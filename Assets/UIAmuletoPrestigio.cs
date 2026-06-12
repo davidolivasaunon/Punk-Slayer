@@ -57,20 +57,34 @@ public class UIAmuletoPrestigio : MonoBehaviour
 
         if (textoNivel != null)
         {
-            double bonusPorNivel = amuleto.valorPorNivel * 100.0;
-            double bonusTotal = nivelActual * bonusPorNivel;
+            // Etiqueta de nivel: sin "/0" para los amuletos sin tope.
+            string etiquetaNivel = amuleto.sinTope
+                ? $"Nivel {nivelActual}"
+                : $"Nivel {nivelActual}/{amuleto.nivelMaximo}";
 
-            // Los amuletos reductores (CD, coste héroes, vida jefe) se muestran con signo "−".
-            bool esReductor =
-                amuleto.tipoEfecto == TipoEfectoAmuletoPrestigio.ReduccionCooldownHabilidades ||
-                amuleto.tipoEfecto == TipoEfectoAmuletoPrestigio.ReduccionCosteHeroes ||
-                amuleto.tipoEfecto == TipoEfectoAmuletoPrestigio.ReduccionVidaMaximaJefe;
+            string efecto;
 
-            string signo = esReductor ? "−" : "+";
+            if (amuleto.modoEfecto == ModoEfectoAmuleto.Multiplicativo)
+            {
+                // Efecto REAL multiplicativo: valor^nivel (no nivel*valor).
+                double factor = System.Math.Pow(amuleto.valorPorNivel, nivelActual);
+                efecto = $"×{gameManager.FormatearNumero(factor)} (×{amuleto.valorPorNivel:0.##}/nivel)";
+            }
+            else
+            {
+                // Aditivo: bonus (+) o reductor (−).
+                bool esReductor =
+                    amuleto.tipoEfecto == TipoEfectoAmuletoPrestigio.ReduccionCooldownHabilidades ||
+                    amuleto.tipoEfecto == TipoEfectoAmuletoPrestigio.ReduccionCosteHeroes ||
+                    amuleto.tipoEfecto == TipoEfectoAmuletoPrestigio.ReduccionVidaMaximaJefe;
 
-            textoNivel.text =
-                $"Nivel {nivelActual}/{amuleto.nivelMaximo}   " +
-                $"<color=#C8963E>{signo}{bonusTotal:0.#}%</color> ({signo}{bonusPorNivel:0.#}%/nivel)";
+                string signo = esReductor ? "−" : "+";
+                double bonusPorNivel = amuleto.valorPorNivel * 100.0;
+                double bonusTotal = nivelActual * bonusPorNivel;
+                efecto = $"{signo}{bonusTotal:0.#}% ({signo}{bonusPorNivel:0.#}%/nivel)";
+            }
+
+            textoNivel.text = $"{etiquetaNivel}   <color=#C8963E>{efecto}</color>";
         }
 
         if (textoCoste != null)
