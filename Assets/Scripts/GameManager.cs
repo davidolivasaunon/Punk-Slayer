@@ -47,6 +47,13 @@ public class GameManager : MonoBehaviour
     private double acumuladorAutoClicks = 0;
     private float tiempoDesdeUltimoRefrescoMejoras = 0f;
     private const float intervaloRefrescoMejoras = 0.5f;
+
+    // Rendimiento UI: refresco completo de interfaz limitado durante el combate.
+    private float tiempoDesdeUltimoRefrescoInterfaz = 0f;
+    private const float intervaloRefrescoInterfaz = 0.1f; // 10 refrescos/seg
+    private bool interfazPendiente = false;
+    private int ultimoNivelTemaAplicado = -1;             // evita reaplicar el tema cada frame
+    private Coroutine corrutinaTembleque;                 // referencia cacheada del tembleque
     private double porcentajeDpsGlobalAlClick = 0;
 
     // Lógica del sistema de oleadas / Punk Slayer
@@ -226,6 +233,18 @@ public class GameManager : MonoBehaviour
             RefrescarColoresMejoras();
         }
 
+        // Refresco completo de interfaz, limitado a intervaloRefrescoInterfaz.
+        if (interfazPendiente)
+        {
+            tiempoDesdeUltimoRefrescoInterfaz += Time.deltaTime;
+            if (tiempoDesdeUltimoRefrescoInterfaz >= intervaloRefrescoInterfaz)
+            {
+                tiempoDesdeUltimoRefrescoInterfaz = 0f;
+                interfazPendiente = false;
+                ActualizarInterfaz();
+            }
+        }
+
         GestionarAutoguardado();
     }
     private async void OnCuentaRecuperada()
@@ -302,11 +321,11 @@ public class GameManager : MonoBehaviour
         if (enemigoVidaActual <= 0)
             return;
 
-        // Detiene el tembleque anterior por si el jugador clica a velocidad sobrehumana
-        StopCoroutine("CorrutinaTembleque");
+        // Detiene el tembleque anterior (por referencia, sin reflexión por string).
+        if (corrutinaTembleque != null) StopCoroutine(corrutinaTembleque);
 
         // Inicia el efecto de sacudida
-        StartCoroutine("CorrutinaTembleque");
+        corrutinaTembleque = StartCoroutine(CorrutinaTembleque());
 
         double dañoClickBase = CalcularDañoClickManual(out bool esCritico);
 
@@ -393,7 +412,10 @@ public class GameManager : MonoBehaviour
             EnemigoMuere();
         }
 
-        ActualizarInterfaz();
+        // Solo la barra de vida va fluida cada frame; el resto se refresca
+        // throttled en Update (oro/piso/estado no cambian entre muertes).
+        ActualizarBarraVida();
+        interfazPendiente = true;
 
         return dañoFinal;
     }
@@ -1658,24 +1680,18 @@ public class GameManager : MonoBehaviour
     }
     private void ActualizarInterfaz()
     {
-         // Aseguramos que el fondo coincide siempre con la zona actual.
-        if (ThemeManager.Instance != null)
+        // El fondo solo se reaplica cuando cambia el piso (no cada frame).
+        if (ThemeManager.Instance != null && nivelActual != ultimoNivelTemaAplicado)
+        {
             ThemeManager.Instance.ApplyThemeForZone(nivelActual);
+            ultimoNivelTemaAplicado = nivelActual;
+        }
         // 1. Formateamos el oro actual
         if (textoOroComponente != null) 
             textoOroComponente.text = FormatearNumero(oroActual) + " ₵"; // O " Créditos"
 
-        // 2. Formateamos la vida actual y máxima del punk
-        if (textoVidaEnemigo != null)
-        {
-            string vidaActualStr = FormatearNumero(enemigoVidaActual);
-            string vidaMaxStr = FormatearNumero(enemigoVidaMaxima);
-            textoVidaEnemigo.text = $"{vidaActualStr} / {vidaMaxStr}";
-        }
-        if (sliderVidaEnemigo != null)
-        {
-        sliderVidaEnemigo.value = (float)enemigoVidaActual;
-        }
+        // 2. Vida del punk (delegado en el método ligero, fuente única).
+        ActualizarBarraVida();
 
         // Texto del PISO (izquierda) - siempre el mismo formato
         if (textoNivelProgreso != null)
@@ -1723,6 +1739,16 @@ public class GameManager : MonoBehaviour
             panelTemporizador.SetActive(esNivelDeJefe);
         }
         ActualizarUIControlPisos();
+    }
+
+    // Refresco ligero: solo barra + texto de vida. Se llama cada frame en combate.
+    private void ActualizarBarraVida()
+    {
+        if (textoVidaEnemigo != null)
+            textoVidaEnemigo.text = $"{FormatearNumero(enemigoVidaActual)} / {FormatearNumero(enemigoVidaMaxima)}";
+
+        if (sliderVidaEnemigo != null)
+            sliderVidaEnemigo.value = (float)enemigoVidaActual;
     }
 
     private void RefrescarColoresMejoras()
