@@ -95,6 +95,7 @@ public class UIEquipoDios : MonoBehaviour
 
         ItemEquipo item = GeneradorEquipo.GenerarItem(slot, tier, Mathf.Max(1, pisoDebug));
         GestorEquipoDios.Instance.AnadirAlInventario(item);
+        GestorEquipoDios.Instance.NotificarDrop(item);
 
         if (gameManager != null) gameManager.GuardarPartida();
     }
@@ -163,6 +164,24 @@ public static class EquipoTextos
         }
 
         return $"{tier} {item.slot} (p.{item.nivelItem}) · {baseTxt}{bonusTxt}";
+    }
+
+    // Ficha multilínea para el panel de stats de un item (tier+slot, stat base y bonus).
+    public static string DescribirDetallado(ItemEquipo item)
+    {
+        if (item == null) return "<color=#777777>Selecciona una pieza</color>";
+
+        string cab = $"<color={ColorTier(item.tier)}><b>{EtiquetaTier(item.tier)} · {item.slot}</b></color>  <size=80%>(piso {item.nivelItem})</size>";
+        string baseTxt = $"\n{EtiquetaStat(item.statBaseTipo)}: <b>{Valor(item.statBaseValor, EsPorcentaje(item.statBaseTipo))}</b>";
+
+        string bonusTxt = "";
+        if (item.bonus != null && item.bonus.Count > 0)
+        {
+            foreach (BonusEquipo b in item.bonus)
+                bonusTxt += $"\n+{Valor(b.valor, EsPorcentaje(b.tipo))} {EtiquetaBonus(b.tipo)}";
+        }
+
+        return cab + baseTxt + bonusTxt;
     }
 
     // Resumen breve para mostrar dentro de un slot (tier + stat base).

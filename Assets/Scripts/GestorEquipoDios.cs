@@ -17,8 +17,15 @@ public class GestorEquipoDios : MonoBehaviour
 
     public event Action OnEquipoCambiado;
     public event Action<ItemEquipo> OnItemDropeado;
+    public event Action OnDropsNuevosCambiado; // para el botón/badge de "botín nuevo"
 
     public List<ItemEquipo> inventario = new List<ItemEquipo>();
+
+    // Items caídos que el jugador aún no ha visto (notificación; no se persiste).
+    private readonly List<ItemEquipo> dropsNuevos = new List<ItemEquipo>();
+    public IReadOnlyList<ItemEquipo> DropsNuevos => dropsNuevos;
+    public int NumDropsNuevos => dropsNuevos.Count;
+    public bool HayDropsNuevos => dropsNuevos.Count > 0;
 
     private ItemEquipo[] equipado;
 
@@ -41,7 +48,24 @@ public class GestorEquipoDios : MonoBehaviour
     public void NotificarDrop(ItemEquipo item)
     {
         if (item == null) return;
+        if (!dropsNuevos.Contains(item)) dropsNuevos.Add(item);
         OnItemDropeado?.Invoke(item);
+        OnDropsNuevosCambiado?.Invoke();
+    }
+
+    // Saca un item de la lista de "nuevos" (al equiparlo o gestionarlo).
+    public void QuitarDropNuevo(ItemEquipo item)
+    {
+        if (item == null) return;
+        if (dropsNuevos.Remove(item)) OnDropsNuevosCambiado?.Invoke();
+    }
+
+    // Marca todos como vistos (apaga el badge).
+    public void LimpiarDropsNuevos()
+    {
+        if (dropsNuevos.Count == 0) return;
+        dropsNuevos.Clear();
+        OnDropsNuevosCambiado?.Invoke();
     }
 
     // Borra un item de la colección y lo desequipa si estaba puesto (vender/fundir).
@@ -51,6 +75,7 @@ public class GestorEquipoDios : MonoBehaviour
         for (int i = 0; i < equipado.Length; i++)
             if (equipado[i] == item) equipado[i] = null;
         inventario.Remove(item);
+        if (dropsNuevos.Remove(item)) OnDropsNuevosCambiado?.Invoke();
         OnEquipoCambiado?.Invoke();
     }
 
