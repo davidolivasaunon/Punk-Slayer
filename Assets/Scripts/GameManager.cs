@@ -141,6 +141,12 @@ public class GameManager : MonoBehaviour
     [Header("Habilidades Activas")]
     [SerializeField] private ActiveSkillManager activeSkillManager;
 
+    [Header("Drops de equipo del héroe-dios")]
+    [SerializeField] private bool dropsEquipoActivados = true;
+    [SerializeField] private double probDropJefe = 0.25;          // 25% en jefes normales
+    [SerializeField] private double bonusRollPorPurga = 0.02;      // +2% a los rolls por purga hecha
+    [SerializeField] private double bonusRollPorNivelAmuleto = 0.002; // +0.2% por nivel total de amuletos
+
  
     private async void Start()
     {
@@ -175,6 +181,7 @@ public class GameManager : MonoBehaviour
     ActualizarInterfaz();
 
     Debug.Log("Ruta de guardado: " + SaveManager.ObtenerRutaGuardado());
+    if (GestorEquipoDios.Instance != null) GestorEquipoDios.Instance.OnEquipoCambiado += OnEquipoDiosCambiado;
 }
 
     private void Update()
@@ -375,6 +382,8 @@ public class GameManager : MonoBehaviour
         {
             dañoFinal *= activeSkillManager.ObtenerMultiplicadorDañoRecibidoEnemigo();
         }
+        
+        if (esNivelDeJefe) dañoFinal *= ObtenerFactorEquipoGlobal(TipoBonusEquipo.GlobalDanoJefes);
 
         enemigoVidaActual -= dañoFinal;
 
@@ -457,6 +466,7 @@ public class GameManager : MonoBehaviour
         // Si era jefe
         if (esNivelDeJefe)
         {
+            ProcesarDropJefe(nivelActual);
             int siguienteNivel = nivelActual + 1;
 
             DesbloquearNivel(siguienteNivel);
@@ -648,6 +658,8 @@ public class GameManager : MonoBehaviour
         oroGanado *= multiplicadorOroGlobal;
         // Bonus permanente de Amuletos de Prestigio.
         oroGanado *= ObtenerMultiplicadorOroAmuletosPrestigio();
+
+        oroGanado *= ObtenerFactorEquipoGlobal(TipoBonusEquipo.GlobalOro);
 
         // Marca de Recompensa.
         // En muerte real sí se aplica.
@@ -850,7 +862,7 @@ public class GameManager : MonoBehaviour
         }
 
         double multiplicadorPrestigio = ObtenerMultiplicadorDpsAmuletosPrestigio();
-        return dañoBase * multiplicadorDpsGlobal * multiplicadorPrestigio;
+        return dañoBase * multiplicadorDpsGlobal * multiplicadorPrestigio * ObtenerFactorEquipoGlobal(TipoBonusEquipo.GlobalDPS);
     }
     
     public long ObtenerEsquirlasSagradas()
@@ -877,6 +889,8 @@ public class GameManager : MonoBehaviour
 
         double esquirlasCalculadas = esquirlasBasePurga *
                                     Math.Pow(proporcion, exponenteEsquirlasPurga);
+        
+        esquirlasCalculadas *= ObtenerFactorEquipoGlobal(TipoBonusEquipo.GlobalEsquirlas);
 
         if (double.IsNaN(esquirlasCalculadas) || esquirlasCalculadas <= 0)
             return 0;
@@ -1119,6 +1133,74 @@ public class GameManager : MonoBehaviour
         }
 
         return Math.Max(1.0, (1.0 + bonusAditivo) * factorMultiplicativo);
+    }
+
+        // Factor multiplicador (≥1) de un bonus global del EQUIPO (loadout de Pisos).
+    public double ObtenerFactorEquipoGlobal(TipoBonusEquipo tipo)
+    {
+        if (GestorEquipoDios.Instance == null) return 1.0;
+        return 1.0 + GestorEquipoDios.Instance.ObtenerBonusGlobal(tipo);
+    }
+
+    // Multiplicador de progreso global: escala los rolls de los drops.
+    // Crece con purgas y con los niveles totales de amuletos. Tuneable arriba.
+    public double ObtenerMultiplicadorProgresoGlobal()
+    {
+        double bonus = totalPurgasRealizadas * bonusRollPorPurga;
+
+        if (amuletosPrestigioDisponibles != null)
+            for (int i = 0; i < amuletosPrestigioDisponibles.Count; i++)
+                if (amuletosPrestigioDisponibles[i] != null)
+                    bonus += ObtenerNivelAmuletoPrestigio(amuletosPrestigioDisponibles[i].id) * bonusRollPorNivelAmuleto;
+
+        return 1.0 + bonus;
+    }
+
+    // Drop de equipo al derrotar un jefe (cada 10) o superjefe (cada 100).
+    private void ProcesarDropJefe(int piso)
+    {
+        if (!dropsEquipoActivados || GestorEquipoDios.Instance == null) return;
+
+        bool esSuperjefe = piso % 100 == 0;
+
+        if (!esSuperjefe && UnityEngine.Random.value > probDropJefe) return;
+
+        TierEquipo tier = TablaDropsEquipo.RodarTier(piso, esSuperjefe);
+        int numSlots = System.Enum.GetValues(typeof(SlotEquipo)).Length;
+        SlotEquipo slot = (SlotEquipo)UnityEngine.Random.Range(0, numSlots);
+
+        ItemEquipo item = GeneradorEquipo.GenerarItem(slot, tier, piso, ObtenerMultiplicadorProgresoGlobal());
+        GestorEquipoDios.Instance.AnadirAlInventario(item);
+        GestorEquipoDios.Instance.NotificarDrop(item);
+
+        Debug.Log($"DROP de equipo: {item.tier} {item.slot} (p.{item.nivelItem})");
+    }
+
+    // Suma esquirlas con saturación (lo usa la venta de equipo).
+    public void AnadirEsquirlasSagradas(long cantidad)
+    {
+        if (cantidad <= 0) return;
+        if (long.MaxValue - esquirlasSagradas < cantidad) esquirlasSagradas = long.MaxValue;
+        else esquirlasSagradas += cantidad;
+    }
+
+    // Vende un item del equipo por esquirlas.
+    public long VenderItemEquipo(ItemEquipo item)
+    {
+        if (item == null || GestorEquipoDios.Instance == null) return 0;
+
+        long precio = TablaDropsEquipo.PrecioVenta(item);
+        GestorEquipoDios.Instance.EliminarDeColeccion(item);
+        AnadirEsquirlasSagradas(precio);
+        GuardarPartida();
+        return precio;
+    }
+
+    // El equipo cambió: recalcular para que los bonus globales apliquen al momento.
+    private void OnEquipoDiosCambiado()
+    {
+        RecalcularTodo();
+        ActualizarInterfaz();
     }
 
     // Factor de cooldown (0.5..1.0) para una habilidad concreta, según sus amuletos
@@ -1406,7 +1488,11 @@ public class GameManager : MonoBehaviour
                 }
             }
         }
-
+        if (GestorEquipoDios.Instance != null)
+        {
+            probabilidadCriticoClickActual += GestorEquipoDios.Instance.ObtenerBonusGlobal(TipoBonusEquipo.GlobalProbCritico);
+            multiplicadorCriticoClickActual += GestorEquipoDios.Instance.ObtenerBonusGlobal(TipoBonusEquipo.GlobalDanoCritico);
+        }
         probabilidadCriticoClickActual = Mathf.Clamp01((float)probabilidadCriticoClickActual);
         multiplicadorCriticoClickActual = System.Math.Max(1.0, multiplicadorCriticoClickActual);
         autoClicksPorSegundo = System.Math.Max(0.0, autoClicksPorSegundo);
@@ -1437,7 +1523,7 @@ public class GameManager : MonoBehaviour
 
         double multiplicadorDpsPrestigio = ObtenerMultiplicadorDpsAmuletosPrestigio();
 
-        dpsPasivoHeroes = dañoPasivoSuma * multiplicadorDpsGlobal * multiplicadorDpsPrestigio;
+        dpsPasivoHeroes = dañoPasivoSuma * multiplicadorDpsGlobal * multiplicadorDpsPrestigio * ObtenerFactorEquipoGlobal(TipoBonusEquipo.GlobalDPS);
 
         // El clic gana una parte del DPS pasivo.
         // Importante: usamos dpsPasivoHeroes, no dañoPorSegundoTotal, para evitar bucles con autoclick.
@@ -1448,7 +1534,8 @@ public class GameManager : MonoBehaviour
 
         dañoPorClick = (1 + dañoHeroeClick + bonusClickPorDps) *
                     multiplicadorClickGlobal *
-                    multiplicadorDpcPrestigio;
+                    multiplicadorDpcPrestigio * 
+                    ObtenerFactorEquipoGlobal(TipoBonusEquipo.GlobalDPC);
 
         // El autoclick ya no se convierte en DPS.
         // Ahora ejecuta clicks reales desde ActualizarAutoclicker().
@@ -1920,10 +2007,7 @@ public class GameManager : MonoBehaviour
         // Equipamiento del héroe-dios
         if (GestorEquipoDios.Instance != null)
         {
-            GestorEquipoDios.Instance.ImportarEstado(
-                data.inventarioEquipo,
-                data.loadoutEquipoPisos,
-                data.loadoutEquipoDios);
+            GestorEquipoDios.Instance.ImportarEstado(data.inventarioEquipo, data.loadoutEquipoPisos, data.posicionesEquipoPisos, data.loadoutEquipoDios, data.posicionesEquipoDios);
         }
 
         oroActual = data.oroActual;
@@ -2244,6 +2328,8 @@ public class GameManager : MonoBehaviour
         data.esNivelDeJefe = esNivelDeJefe;
         data.tiempoJefeRestante = tiempoJefeRestante;
         data.ultimaFechaGuardadoUtcTicks = DateTime.UtcNow.Ticks;
+        data.posicionesEquipoPisos = GestorEquipoDios.Instance.ExportarPosicionesLoadout(TipoLoadout.Pisos);
+        data.posicionesEquipoDios = GestorEquipoDios.Instance.ExportarPosicionesLoadout(TipoLoadout.Dios);
 
         data.heroes.Clear();
 

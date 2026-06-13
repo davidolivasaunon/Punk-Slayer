@@ -27,6 +27,12 @@ public class UIEquipoDios : MonoBehaviour
     [SerializeField] private UIPopupInventarioSlot popupInventario;
     [SerializeField] private UIPanelStatsDios panelStats;
 
+    [Header("Feedback botones de loadout (opcional)")]
+    [SerializeField] private Image imagenBotonPisos;
+    [SerializeField] private Image imagenBotonDios;
+    [SerializeField] private Color colorLoadoutActivo = new Color(0.78f, 0.59f, 0.24f, 1f);   // dorado
+    [SerializeField] private Color colorLoadoutInactivo = new Color(0.25f, 0.25f, 0.25f, 1f); // gris
+
     [Header("Debug")]
     [SerializeField] private int pisoDebug = 100;
 
@@ -35,6 +41,15 @@ public class UIEquipoDios : MonoBehaviour
 
     private void OnEnable()
     {
+        // Guardarraíl: si hay más de un UIEquipoDios en la escena, los loadouts se
+        // pisan entre sí (cada instancia tiene su propio loadoutActivo). Avisamos.
+        UIEquipoDios[] instancias = FindObjectsByType<UIEquipoDios>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        if (instancias.Length > 1)
+        {
+            Debug.LogWarning($"[Equipo] Hay {instancias.Length} componentes UIEquipoDios en la escena. " +
+                             "Debe haber SOLO UNO: elimina los sobrantes o el cambio de loadout fallará.", this);
+        }
+
         if (GestorEquipoDios.Instance != null)
             GestorEquipoDios.Instance.OnEquipoCambiado += Refrescar;
 
@@ -52,9 +67,18 @@ public class UIEquipoDios : MonoBehaviour
     {
         if (slotsInicializados || slots == null) return;
 
+        var posicionesVistas = new HashSet<PosicionEquipo>();
+
         foreach (UISlotEquipo slot in slots)
         {
             if (slot == null) continue;
+
+            if (!posicionesVistas.Add(slot.posicion))
+            {
+                Debug.LogWarning($"[Equipo] Posición duplicada en la rejilla: {slot.posicion} " +
+                                 $"(GameObject '{slot.gameObject.name}'). Revisa el campo 'posicion' de cada UISlotEquipo.", slot);
+            }
+
             UISlotEquipo s = slot;
             s.Inicializar(() => SlotPulsado(s.posicion));
         }
@@ -109,6 +133,11 @@ public class UIEquipoDios : MonoBehaviour
             textoLoadoutActivo.text = loadoutActivo == TipoLoadout.Pisos
                 ? "Loadout: PISOS (bonus globales)"
                 : "Loadout: DIOS (combate)";
+
+        // Feedback visual de qué loadout está activo (si las imágenes están asignadas).
+        bool enPisos = loadoutActivo == TipoLoadout.Pisos;
+        if (imagenBotonPisos != null) imagenBotonPisos.color = enPisos ? colorLoadoutActivo : colorLoadoutInactivo;
+        if (imagenBotonDios != null) imagenBotonDios.color = enPisos ? colorLoadoutInactivo : colorLoadoutActivo;
 
         // Slots de la rejilla
         if (slots != null)

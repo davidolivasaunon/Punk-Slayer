@@ -1,13 +1,15 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // POPUP DE INVENTARIO POR TIPO
-// Se abre para un slot concreto (la posición tocada del loadout activo). Muestra
-// la pieza equipada, la seleccionada (para comparar), la rejilla del inventario
-// filtrada por ese tipo, y permite equipar / quitar.
-// Botones Equipar / Quitar / Cerrar se cablean en el inspector a sus métodos.
+// Se abre para un slot concreto del loadout activo. Muestra la pieza equipada,
+// la seleccionada (para comparar), la rejilla filtrada por tipo (ordenada por
+// tier y profundidad), marca las piezas ya equipadas, y permite equipar /
+// quitar / vender (vender pide doble toque de confirmación).
+// Botones Equipar / Quitar / Vender / Cerrar se cablean en el inspector.
 // ─────────────────────────────────────────────────────────────────────────────
 public class UIPopupInventarioSlot : MonoBehaviour
 {
@@ -27,6 +29,10 @@ public class UIPopupInventarioSlot : MonoBehaviour
     [SerializeField] private TextMeshProUGUI textoSel;
     [SerializeField] private Button botonEquipar;
 
+    [Header("Vender")]
+    [SerializeField] private Button botonVender;
+    [SerializeField] private TextMeshProUGUI textoBotonVender;
+
     [Header("Rejilla")]
     [SerializeField] private Transform contenedorGrid;
     [SerializeField] private GameObject prefabBox; // con UIItemInventarioBox
@@ -40,14 +46,17 @@ public class UIPopupInventarioSlot : MonoBehaviour
     private PosicionEquipo posicionActual;
     private TipoLoadout loadoutActual;
     private ItemEquipo seleccionado;
+    private bool ventaArmada; // doble toque para confirmar la venta
 
-    // Lo llama UIEquipoDios al tocar un slot.
+    private readonly List<ItemEquipo> filtrados = new List<ItemEquipo>();
+
     public void Abrir(SlotEquipo slot, PosicionEquipo pos, TipoLoadout loadout)
     {
         slotActual = slot;
         posicionActual = pos;
         loadoutActual = loadout;
         seleccionado = null;
+        ventaArmada = false;
 
         gameObject.SetActive(true);
         Refrescar();
@@ -65,6 +74,7 @@ public class UIPopupInventarioSlot : MonoBehaviour
 
         GestorEquipoDios.Instance.Equipar(seleccionado, loadoutActual, posicionActual);
         seleccionado = null;
+        ventaArmada = false;
 
         if (gameManager != null) gameManager.GuardarPartida();
         Refrescar();
@@ -76,14 +86,34 @@ public class UIPopupInventarioSlot : MonoBehaviour
         if (GestorEquipoDios.Instance == null) return;
 
         GestorEquipoDios.Instance.Desequipar(loadoutActual, posicionActual);
+        ventaArmada = false;
 
         if (gameManager != null) gameManager.GuardarPartida();
+        Refrescar();
+    }
+
+    // Botón "Vender": primer toque arma la confirmación, el segundo vende.
+    public void Vender()
+    {
+        if (seleccionado == null || gameManager == null) return;
+
+        if (!ventaArmada)
+        {
+            ventaArmada = true;
+            ActualizarBotonVender();
+            return;
+        }
+
+        gameManager.VenderItemEquipo(seleccionado);
+        seleccionado = null;
+        ventaArmada = false;
         Refrescar();
     }
 
     private void Seleccionar(ItemEquipo item)
     {
         seleccionado = item;
+        ventaArmada = false;
         Refrescar();
     }
 
@@ -104,24 +134,58 @@ public class UIPopupInventarioSlot : MonoBehaviour
             seleccionado = null;
         PintarFicha(seleccionado, iconoSel, marcoSel, textoSel);
         if (botonEquipar != null) botonEquipar.interactable = seleccionado != null;
+        ActualizarBotonVender();
 
-        // Rejilla filtrada por tipo
+        // Rejilla filtrada por tipo, ordenada por tier y profundidad (mejores primero)
+        filtrados.Clear();
+        foreach (ItemEquipo item in GestorEquipoDios.Instance.inventario)
+        {
+            if (item != null && item.slot == slotActual)
+                filtrados.Add(item);
+        }
+        filtrados.Sort(CompararItems);
+
         LimpiarHijos(contenedorGrid);
-        int cuenta = 0;
         if (contenedorGrid != null && prefabBox != null)
         {
-            foreach (ItemEquipo item in GestorEquipoDios.Instance.inventario)
+            foreach (ItemEquipo item in filtrados)
             {
-                if (item == null || item.slot != slotActual) continue;
-                cuenta++;
-
                 UIItemInventarioBox box = Instantiate(prefabBox, contenedorGrid).GetComponent<UIItemInventarioBox>();
                 ItemEquipo cap = item;
-                box.Configurar(item, item == seleccionado, () => Seleccionar(cap));
+                bool equipadoAqui = GestorEquipoDios.Instance.EstaEquipadoEnLoadout(item, loadoutActual);
+                box.Configurar(item, item == seleccionado, equipadoAqui, () => Seleccionar(cap));
             }
         }
 
-        if (textoVacio != null) textoVacio.SetActive(cuenta == 0);
+        if (textoVacio != null) textoVacio.SetActive(filtrados.Count == 0);
+    }
+
+    // Mejor tier primero; a igual tier, caído más profundo primero.
+    private static int CompararItems(ItemEquipo a, ItemEquipo b)
+    {
+        int porTier = ((int)b.tier).CompareTo((int)a.tier);
+        if (porTier != 0) return porTier;
+        return b.nivelItem.CompareTo(a.nivelItem);
+    }
+
+    private void ActualizarBotonVender()
+    {
+        if (botonVender != null)
+            botonVender.interactable = seleccionado != null;
+
+        if (textoBotonVender == null) return;
+
+        if (seleccionado == null)
+        {
+            textoBotonVender.text = "Vender";
+        }
+        else
+        {
+            long precio = TablaDropsEquipo.PrecioVenta(seleccionado);
+            textoBotonVender.text = ventaArmada
+                ? $"¿Seguro? +{precio} Esq"
+                : $"Vender (+{precio} Esq)";
+        }
     }
 
     private void PintarFicha(ItemEquipo item, Image icono, Image marco, TextMeshProUGUI texto)

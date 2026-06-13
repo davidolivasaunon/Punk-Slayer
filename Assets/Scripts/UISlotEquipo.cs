@@ -4,6 +4,8 @@ using UnityEngine.UI;
 
 // Un slot de la rejilla de equipo. Muestra la imagen del item equipado y un marco
 // cuyo color indica la rareza. Avisa al pulsarlo (para abrir el popup de inventario).
+// DisallowMultipleComponent: evita el bug de tener dos UISlotEquipo en el mismo botón.
+[DisallowMultipleComponent]
 public class UISlotEquipo : MonoBehaviour
 {
     [Header("Qué hueco es este (ponlo en el inspector)")]
@@ -34,7 +36,6 @@ public class UISlotEquipo : MonoBehaviour
     {
         bool ocupado = item != null;
 
-        // Icono: el sprite del item resuelto desde el catálogo (null si aún no hay arte).
         if (icono != null)
         {
             Sprite sp = (ocupado && CatalogoArteEquipo.Instance != null)
@@ -46,7 +47,6 @@ public class UISlotEquipo : MonoBehaviour
             icono.color = Color.white;
         }
 
-        // Marco: color del tier si hay pieza, gris neutro si está vacío.
         if (marco != null)
             marco.color = ocupado ? EquipoTextos.ColorDeTier(item.tier) : colorMarcoVacio;
     }

@@ -41,6 +41,12 @@ public class SaveData
     public List<ItemEquipo> inventarioEquipo = new List<ItemEquipo>();
     public List<ItemEquipo> loadoutEquipoPisos = new List<ItemEquipo>();
     public List<ItemEquipo> loadoutEquipoDios = new List<ItemEquipo>();
+
+    // Posiciones exactas de cada pieza equipada (paralelas a las listas de arriba).
+    // Permite restaurar p. ej. un anillo en Anillo2. Campos nuevos AL FINAL para
+    // retrocompatibilidad: los saves viejos los traen vacíos y se coloca automático.
+    public List<int> posicionesEquipoPisos = new List<int>();
+    public List<int> posicionesEquipoDios = new List<int>();
 }
 
 [Serializable]

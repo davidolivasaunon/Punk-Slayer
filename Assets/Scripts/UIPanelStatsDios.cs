@@ -3,17 +3,18 @@ using TMPro;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // PANEL DE STATS DEL HÉROE-DIOS
-// Muestra los stats de UN loadout a la vez, con selector para cambiar entre
-// Pisos (PVE) y Dios (PVP). Pisos enseña los bonos globales; Dios, los de combate.
-// Botones de loadout y Cerrar se cablean en el inspector.
+// Muestra LOS DOS loadouts a la vez (Pisos/PVE y Dios/PVP), y para cada uno
+// AMBAS familias de stats (bonus globales + stats de combate), porque el jugador
+// puede montar builds intermedias y necesita comparar de un vistazo.
+// El botón Cerrar se cablea en el inspector a Cerrar(). Ya no hay pestañas.
 // ─────────────────────────────────────────────────────────────────────────────
 public class UIPanelStatsDios : MonoBehaviour
 {
-    [Header("Textos")]
-    [SerializeField] private TextMeshProUGUI textoTitulo;
-    [SerializeField] private TextMeshProUGUI textoStats;
+    [Header("Bloque PISOS (PVE)")]
+    [SerializeField] private TextMeshProUGUI textoStatsPisos;
 
-    private TipoLoadout loadoutSel = TipoLoadout.Pisos;
+    [Header("Bloque DIOS (PVP)")]
+    [SerializeField] private TextMeshProUGUI textoStatsDios;
 
     private void OnEnable()
     {
@@ -29,12 +30,17 @@ public class UIPanelStatsDios : MonoBehaviour
             GestorEquipoDios.Instance.OnEquipoCambiado -= Refrescar;
     }
 
-    // Abre el panel mostrando un loadout concreto (lo llama UIEquipoDios con el activo).
-    public void Abrir(TipoLoadout loadout)
+    public void Abrir()
     {
-        loadoutSel = loadout;
         gameObject.SetActive(true);
         Refrescar();
+    }
+
+    // Compatibilidad con el botón/llamada antigua (el parámetro ya no se usa:
+    // ahora se ven los dos loadouts a la vez).
+    public void Abrir(TipoLoadout loadout)
+    {
+        Abrir();
     }
 
     public void Cerrar()
@@ -42,24 +48,25 @@ public class UIPanelStatsDios : MonoBehaviour
         gameObject.SetActive(false);
     }
 
-    // Botones de pestaña dentro del panel: 0 = Pisos (PVE), 1 = Dios (PVP).
-    public void CambiarLoadout(int tipo)
-    {
-        loadoutSel = tipo == 1 ? TipoLoadout.Dios : TipoLoadout.Pisos;
-        Refrescar();
-    }
-
     private void Refrescar()
     {
         GestorEquipoDios g = GestorEquipoDios.Instance;
         if (g == null) return;
 
-        if (textoTitulo != null)
-            textoTitulo.text = loadoutSel == TipoLoadout.Pisos
-                ? "Stats · Pisos (PVE)"
-                : "Stats · Dios (PVP)";
+        if (textoStatsPisos != null)
+            textoStatsPisos.text = BloqueLoadout(g, TipoLoadout.Pisos, "PISOS (PVE)");
 
-        if (textoStats != null)
-            textoStats.text = EquipoTextos.ResumenStatsLoadout(g, loadoutSel);
+        if (textoStatsDios != null)
+            textoStatsDios.text = BloqueLoadout(g, TipoLoadout.Dios, "DIOS (PVP)");
+    }
+
+    // Para cada loadout: sus bonus globales Y sus stats de combate.
+    private static string BloqueLoadout(GestorEquipoDios g, TipoLoadout loadout, string titulo)
+    {
+        return $"<b>{titulo}</b>\n" +
+               "<b>Bonus globales</b>\n" +
+               EquipoTextos.ResumenGlobales(g, loadout) + "\n\n" +
+               "<b>Combate</b>\n" +
+               EquipoTextos.ResumenCombate(g, loadout);
     }
 }

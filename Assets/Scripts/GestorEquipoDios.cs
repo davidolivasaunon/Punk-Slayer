@@ -9,12 +9,17 @@ using UnityEngine;
 //   → los dos loadouts son independientes y el MISMO item puede ir en ambos.
 // Del loadout de PISOS se aplican los bonus globales (idle); del de DIOS, los
 // stats de combate (arena/mazmorras).
+// IMPORTANTE: este archivo debe llamarse GestorEquipoDios.cs (igual que la clase).
 // ─────────────────────────────────────────────────────────────────────────────
+[DisallowMultipleComponent]
 public class GestorEquipoDios : MonoBehaviour
 {
     public static GestorEquipoDios Instance { get; private set; }
 
     public event Action OnEquipoCambiado;
+
+    // Aviso de drop (para que la UI muestre un toast/badge en el futuro).
+    public event Action<ItemEquipo> OnItemDropeado;
 
     public List<ItemEquipo> inventario = new List<ItemEquipo>();
 
@@ -44,8 +49,14 @@ public class GestorEquipoDios : MonoBehaviour
         OnEquipoCambiado?.Invoke();
     }
 
+    public void NotificarDrop(ItemEquipo item)
+    {
+        if (item == null) return;
+        OnItemDropeado?.Invoke(item);
+    }
+
     // Borra un item de la colección y de cualquier loadout que lo referencie
-    // (para vender/fundir en el futuro).
+    // (lo usa vender/fundir).
     public void EliminarDeColeccion(ItemEquipo item)
     {
         if (item == null) return;
@@ -74,7 +85,6 @@ public class GestorEquipoDios : MonoBehaviour
         return true;
     }
 
-    // Equipa eligiendo posición automáticamente (primer hueco válido libre; si no, el primero).
     public bool Equipar(ItemEquipo item, TipoLoadout loadout)
     {
         if (item == null) return false;
@@ -104,10 +114,19 @@ public class GestorEquipoDios : MonoBehaviour
         return Loadout(loadout)[(int)pos];
     }
 
-    // True si el item está equipado en esa posición concreta.
     public bool EstaEquipadoEn(ItemEquipo item, TipoLoadout loadout, PosicionEquipo pos)
     {
         return item != null && Loadout(loadout)[(int)pos] == item;
+    }
+
+    // True si el item está equipado en CUALQUIER posición de ese loadout.
+    public bool EstaEquipadoEnLoadout(ItemEquipo item, TipoLoadout loadout)
+    {
+        if (item == null) return false;
+        ItemEquipo[] set = Loadout(loadout);
+        for (int i = 0; i < set.Length; i++)
+            if (set[i] == item) return true;
+        return false;
     }
 
     // ─── Sumas base (genéricas por loadout) ──────────────────────────────────
@@ -182,14 +201,15 @@ public class GestorEquipoDios : MonoBehaviour
     }
 
     // Los que aplican al juego: el loadout del Dios.
-    public double ObtenerAtaqueDios()      { return ObtenerAtaqueDe(TipoLoadout.Dios); }
-    public double ObtenerVidaDios()        { return ObtenerVidaDe(TipoLoadout.Dios); }
-    public double ObtenerDefensaDios()     { return ObtenerDefensaDe(TipoLoadout.Dios); }
-    public double ObtenerProbCriticoDios() { return ObtenerProbCriticoDe(TipoLoadout.Dios); }
-    public double ObtenerDanoCriticoDios() { return ObtenerDanoCriticoDe(TipoLoadout.Dios); }
+    public double ObtenerAtaqueDios()          { return ObtenerAtaqueDe(TipoLoadout.Dios); }
+    public double ObtenerVidaDios()            { return ObtenerVidaDe(TipoLoadout.Dios); }
+    public double ObtenerDefensaDios()         { return ObtenerDefensaDe(TipoLoadout.Dios); }
+    public double ObtenerProbCriticoDios()     { return ObtenerProbCriticoDe(TipoLoadout.Dios); }
+    public double ObtenerDanoCriticoDios()     { return ObtenerDanoCriticoDe(TipoLoadout.Dios); }
     public double ObtenerVelocidadAtaqueDios() { return ObtenerVelocidadAtaqueDe(TipoLoadout.Dios); }
 
-    // ─── Persistencia (paso 4) ───────────────────────────────────────────────
+    // ─── Persistencia ────────────────────────────────────────────────────────
+    // Exporta los items equipados Y sus posiciones exactas (para restaurar 1:1).
     public List<ItemEquipo> ExportarLoadout(TipoLoadout loadout)
     {
         List<ItemEquipo> lista = new List<ItemEquipo>();
@@ -199,30 +219,64 @@ public class GestorEquipoDios : MonoBehaviour
         return lista;
     }
 
-    public void ImportarEstado(List<ItemEquipo> inv, List<ItemEquipo> piezasPisos, List<ItemEquipo> piezasDios)
+    public List<int> ExportarPosicionesLoadout(TipoLoadout loadout)
+    {
+        List<int> posiciones = new List<int>();
+        ItemEquipo[] set = Loadout(loadout);
+        for (int i = 0; i < set.Length; i++)
+            if (set[i] != null) posiciones.Add(i);
+        return posiciones;
+    }
+
+    public void ImportarEstado(
+        List<ItemEquipo> inv,
+        List<ItemEquipo> piezasPisos, List<int> posPisos,
+        List<ItemEquipo> piezasDios, List<int> posDios)
     {
         int n = EquipoUtils.NumPosiciones();
         loadoutPisos = new ItemEquipo[n];
         loadoutDios = new ItemEquipo[n];
         inventario = inv != null ? new List<ItemEquipo>(inv) : new List<ItemEquipo>();
 
-        ColocarReferencias(loadoutPisos, piezasPisos);
-        ColocarReferencias(loadoutDios, piezasDios);
+        ColocarReferencias(loadoutPisos, piezasPisos, posPisos);
+        ColocarReferencias(loadoutDios, piezasDios, posDios);
 
         OnEquipoCambiado?.Invoke();
     }
 
-    // Coloca cada pieza equipada apuntando al MISMO objeto del inventario (por id).
-    private void ColocarReferencias(ItemEquipo[] set, List<ItemEquipo> piezas)
+    // Compatibilidad con la firma antigua (sin posiciones).
+    public void ImportarEstado(List<ItemEquipo> inv, List<ItemEquipo> piezasPisos, List<ItemEquipo> piezasDios)
+    {
+        ImportarEstado(inv, piezasPisos, null, piezasDios, null);
+    }
+
+    // Coloca cada pieza apuntando al MISMO objeto del inventario (por id).
+    // Si hay posiciones guardadas las respeta; si no, primer hueco válido libre.
+    private void ColocarReferencias(ItemEquipo[] set, List<ItemEquipo> piezas, List<int> posiciones)
     {
         if (piezas == null) return;
-        foreach (ItemEquipo guardada in piezas)
+
+        bool hayPosiciones = posiciones != null && posiciones.Count == piezas.Count;
+
+        for (int idx = 0; idx < piezas.Count; idx++)
         {
+            ItemEquipo guardada = piezas[idx];
             if (guardada == null) continue;
 
             ItemEquipo real = inventario.Find(it => it != null && it.id == guardada.id);
             if (real == null) { inventario.Add(guardada); real = guardada; }
 
+            if (hayPosiciones)
+            {
+                int p = posiciones[idx];
+                if (p >= 0 && p < set.Length && EquipoUtils.SlotDePosicion((PosicionEquipo)p) == real.slot)
+                {
+                    set[p] = real;
+                    continue;
+                }
+            }
+
+            // Sin posición guardada (saves antiguos) o posición inválida: primer hueco válido.
             PosicionEquipo[] validas = EquipoUtils.PosicionesValidas(real.slot);
             PosicionEquipo destino = validas.Length > 0 ? validas[0] : PosicionEquipo.Arma;
             foreach (PosicionEquipo p in validas)
