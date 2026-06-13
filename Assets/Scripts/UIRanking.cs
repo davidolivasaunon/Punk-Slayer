@@ -30,6 +30,7 @@ public class UIRanking : MonoBehaviour
     [SerializeField] private GameManager gameManager;
 
     private Tabla tablaActual = Tabla.Poder;
+    private int refrescoToken = 0; // evita duplicados por refrescos solapados
 
     private void OnEnable()
     {
@@ -85,13 +86,20 @@ public class UIRanking : MonoBehaviour
     {
         if (GestorRanking.Instance == null) return;
 
+        int miToken = ++refrescoToken;
+
         if (textoCargando != null) textoCargando.SetActive(true);
         if (textoVacio != null) textoVacio.SetActive(false);
-        LimpiarFilas();
 
         string id = IdActual();
         List<GestorRanking.EntradaRanking> top = await GestorRanking.Instance.ObtenerTop(id, cuantos);
+        var mio = await GestorRanking.Instance.ObtenerMiPuesto(id);
 
+        // Si entró otra petición mientras esperábamos, abortamos: que pinte solo la última.
+        if (miToken != refrescoToken) return;
+
+        // Limpiamos JUSTO antes de pintar (no antes del await), para no dejar filas duplicadas.
+        LimpiarFilas();
         if (textoCargando != null) textoCargando.SetActive(false);
 
         if (contenedorFilas != null && prefabFila != null)
@@ -110,7 +118,6 @@ public class UIRanking : MonoBehaviour
         // Tu puesto
         if (textoMiPuesto != null)
         {
-            var mio = await GestorRanking.Instance.ObtenerMiPuesto(id);
             string miNick2 = gameManager != null ? gameManager.ObtenerNick() : "";
             string etiqueta = string.IsNullOrEmpty(miNick2) ? "Tu puesto" : miNick2;
             textoMiPuesto.text = mio.HasValue
