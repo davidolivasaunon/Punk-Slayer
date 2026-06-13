@@ -5,8 +5,8 @@ using TMPro;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // UI DEL EQUIPO DEL HÉROE-DIOS — rejilla de 9 slots (un solo loadout).
-// Pinta los slots, abre el popup de inventario por slot y el panel de stats.
-// Inventario temporal + botón debug opcionales para testear.
+// Pinta los slots, abre el popup de inventario por slot y el panel de stats,
+// y muestra el poder del equipo. Inventario temporal + botón debug opcionales.
 // ─────────────────────────────────────────────────────────────────────────────
 public class UIEquipoDios : MonoBehaviour
 {
@@ -14,7 +14,7 @@ public class UIEquipoDios : MonoBehaviour
     [SerializeField] private UISlotEquipo[] slots;
 
     [Header("Textos")]
-    [SerializeField] private TextMeshProUGUI textoAgregados;
+    [SerializeField] private TextMeshProUGUI textoPoder; // número de poder del equipo
 
     [Header("Inventario temporal (opcional, para testear)")]
     [SerializeField] private Transform contenedorInventario;
@@ -32,11 +32,6 @@ public class UIEquipoDios : MonoBehaviour
 
     private void OnEnable()
     {
-        // Guardarraíl: debe haber SOLO un UIEquipoDios en la escena.
-        UIEquipoDios[] instancias = FindObjectsByType<UIEquipoDios>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-        if (instancias.Length > 1)
-            Debug.LogWarning($"[Equipo] Hay {instancias.Length} componentes UIEquipoDios en la escena. Debe haber SOLO UNO.", this);
-
         if (GestorEquipoDios.Instance != null)
             GestorEquipoDios.Instance.OnEquipoCambiado += Refrescar;
 
@@ -129,8 +124,8 @@ public class UIEquipoDios : MonoBehaviour
             }
         }
 
-        if (textoAgregados != null)
-            textoAgregados.text = EquipoTextos.ResumenAgregados(GestorEquipoDios.Instance);
+        if (textoPoder != null)
+            textoPoder.text = $"Poder: {GestorEquipoDios.Instance.CalcularPoderEquipo()}";
     }
 
     private void LimpiarHijos(Transform t)
@@ -166,7 +161,7 @@ public static class EquipoTextos
         return $"{tier} {item.slot} (p.{item.nivelItem}) · {baseTxt}{bonusTxt}";
     }
 
-    // Ficha multilínea para el panel de stats de un item (tier+slot, stat base y bonus).
+    // Ficha multilínea para el panel de stats de un item (tier+slot, stat base, bonus y poder).
     public static string DescribirDetallado(ItemEquipo item)
     {
         if (item == null) return "<color=#777777>Selecciona una pieza</color>";
@@ -181,7 +176,9 @@ public static class EquipoTextos
                 bonusTxt += $"\n+{Valor(b.valor, EsPorcentaje(b.tipo))} {EtiquetaBonus(b.tipo)}";
         }
 
-        return cab + baseTxt + bonusTxt;
+        string poderTxt = $"\n<size=85%>Poder: <b>{EquipoPoder.PoderItem(item)}</b></size>";
+
+        return cab + baseTxt + bonusTxt + poderTxt;
     }
 
     // Resumen breve para mostrar dentro de un slot (tier + stat base).
@@ -192,14 +189,6 @@ public static class EquipoTextos
         string tier = $"<color={ColorTier(item.tier)}>{EtiquetaTier(item.tier)}</color>";
         string baseTxt = $"{EtiquetaStat(item.statBaseTipo)} {Valor(item.statBaseValor, EsPorcentaje(item.statBaseTipo))}";
         return $"{tier}\n{baseTxt}";
-    }
-
-    // Combate (Dios) + globales (Esquirlas), uno debajo del otro.
-    public static string ResumenAgregados(GestorEquipoDios g)
-    {
-        if (g == null) return "";
-        return "<b>Combate (Dios):</b>\n" + ResumenCombate(g) +
-               "\n\n<b>Globales:</b>\n" + ResumenGlobales(g);
     }
 
     public static string ResumenGlobales(GestorEquipoDios g)

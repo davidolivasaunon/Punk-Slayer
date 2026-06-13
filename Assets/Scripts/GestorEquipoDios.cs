@@ -197,6 +197,15 @@ public class GestorEquipoDios : MonoBehaviour
         return SumaBonus(TipoBonusEquipo.CombateVelocidadAtaque);
     }
 
+    // ─── Poder total del equipo (para el ranking) ────────────────────────────
+    public long CalcularPoderEquipo()
+    {
+        long total = 0;
+        for (int i = 0; i < equipado.Length; i++)
+            if (equipado[i] != null) total += EquipoPoder.PoderItem(equipado[i]);
+        return total;
+    }
+
     // ─── Persistencia ────────────────────────────────────────────────────────
     public List<ItemEquipo> ExportarEquipado()
     {

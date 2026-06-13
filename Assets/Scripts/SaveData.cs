@@ -43,6 +43,9 @@ public class SaveData
     public List<ItemEquipo> equipoInventario = new List<ItemEquipo>();
     public List<ItemEquipo> equipoEquipado = new List<ItemEquipo>();
     public List<int> equipoPosiciones = new List<int>();
+
+    // Nick del jugador para el ranking (campo nuevo al final, retrocompatible).
+    public string nick = "";
 }
 
 [Serializable]

@@ -108,6 +108,8 @@ public class GameManager : MonoBehaviour
     private bool puedeGuardar = false;
     private string playerId = "";
 
+    private string nick = "";
+
     [Header("Prestigio / Purga Sagrada")]
     [SerializeField] private long esquirlasSagradas = 0;
     [SerializeField] private int totalPurgasRealizadas = 0;
@@ -189,6 +191,7 @@ public class GameManager : MonoBehaviour
 
     Debug.Log("Ruta de guardado: " + SaveManager.ObtenerRutaGuardado());
     if (GestorEquipoDios.Instance != null) GestorEquipoDios.Instance.OnEquipoCambiado += OnEquipoDiosCambiado;
+    if (GestorRanking.Instance != null) GestorRanking.Instance.Inicializar(this);
 }
 
     private void Update()
@@ -573,6 +576,7 @@ public class GameManager : MonoBehaviour
         if (nuevoNivel > nivelMaximoDesbloqueado)
         {
             nivelMaximoDesbloqueado = nuevoNivel;
+            if (GestorRanking.Instance != null) _ = GestorRanking.Instance.SubirPiso(nivelMaximoDesbloqueado);
             Debug.Log($"Nuevo piso desbloqueado: {nivelMaximoDesbloqueado}");
         }
     }
@@ -1208,8 +1212,48 @@ public class GameManager : MonoBehaviour
     {
         RecalcularTodo();
         ActualizarInterfaz();
+        if (GestorRanking.Instance != null) _ = GestorRanking.Instance.SubirPoder(GestorEquipoDios.Instance.CalcularPoderEquipo());
     }
 
+    // ─── Ranking ───
+    public long ObtenerPoderEquipoRanking()
+    {
+        return GestorEquipoDios.Instance != null ? GestorEquipoDios.Instance.CalcularPoderEquipo() : 0;
+    }
+
+    public int ObtenerPisoMaximoRanking()
+    {
+        return nivelMaximoDesbloqueado;
+    }
+
+    public string ObtenerNick()
+    {
+        return nick;
+    }
+
+    // Fija el nick (lo persiste y lo manda al ranking).
+    public async System.Threading.Tasks.Task<bool> EstablecerNick(string nuevoNick)
+{
+    string limpio = (nuevoNick ?? "").Trim();
+
+    // Validación local (misma regla que UGS: 3-20 caracteres).
+    if (limpio.Length < 3 || limpio.Length > 20)
+    {
+        Debug.LogWarning("[Nick] Debe tener entre 3 y 20 caracteres.");
+        return false;
+    }
+
+    // Guardamos el nick en local SIEMPRE (no depende de la conexión).
+    nick = limpio;
+    GuardarPartida();
+
+    // Intentamos sincronizar con UGS; si falla, el nick local ya quedó guardado
+    // y se reintenta en la próxima subida de score.
+    if (GestorRanking.Instance != null)
+        await GestorRanking.Instance.EstablecerNick(limpio);
+
+    return true;
+}
     // Factor de cooldown (0.5..1.0) para una habilidad concreta, según sus amuletos
     // de reducción de CD. 1.0 = sin reducción; 0.5 = -50% (máximo con tope de 50 niveles).
     public float ObtenerFactorCooldownHabilidad(TipoHabilidadActiva habilidad)
@@ -1982,6 +2026,7 @@ public class GameManager : MonoBehaviour
             ? Guid.NewGuid().ToString()
             : data.playerId;
 
+        nick = data.nick ?? "";
         // Datos permanentes de prestigio.
         // Estos datos sobreviven a la futura Purga Sagrada.
         esquirlasSagradas = Math.Max(0, data.esquirlasSagradas);
@@ -2292,6 +2337,7 @@ public class GameManager : MonoBehaviour
 
         SaveData data = new SaveData();
         data.playerId = playerId;
+        data.nick = nick;
         
         // Datos permanentes de prestigio.
         data.esquirlasSagradas = Math.Max(0, esquirlasSagradas);
