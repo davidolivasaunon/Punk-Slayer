@@ -4,9 +4,9 @@ using UnityEngine;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // GENERADOR DE ÍTEMS DEL HÉROE-DIOS
-// Valor final de cada stat = roll(min,max) × MultiplicadorTier × EscaladoNivelItem(piso) × multiplicadorGlobal
-// Los rangos base de abajo son la palanca de balance (los tunearemos con tablas).
-// Porcentajes expresados como fracción: 0.02 = +2%.
+// Valor final = roll(min,max) × MultiplicadorTier × EscaladoNivelItem(piso) × multiplicadorGlobal
+// Los rangos base de abajo son la palanca de balance. Porcentajes como fracción: 0.02 = +2%.
+// El bonus global de Esquirlas SOLO puede salir en accesorios (collar/anillos).
 // ─────────────────────────────────────────────────────────────────────────────
 public static class GeneradorEquipo
 {
@@ -38,24 +38,16 @@ public static class GeneradorEquipo
     {
         switch (tipo)
         {
-            // Globales (idle) — porcentajes
-            case TipoBonusEquipo.GlobalDPS:
-            case TipoBonusEquipo.GlobalDPC:
-            case TipoBonusEquipo.GlobalOro:
+            // Global (idle)
             case TipoBonusEquipo.GlobalEsquirlas:
-            case TipoBonusEquipo.GlobalDanoJefes:
                 return (0.01, 0.03);
-            case TipoBonusEquipo.GlobalProbCritico:
-                return (0.005, 0.015);
-            case TipoBonusEquipo.GlobalDanoCritico:
-                return (0.05, 0.12);
 
-            // Combate (dios) — planos
+            // Combate (Dios) — planos
             case TipoBonusEquipo.CombateAtaque:  return (10, 30);
             case TipoBonusEquipo.CombateVida:    return (20, 60);
             case TipoBonusEquipo.CombateDefensa: return (8, 20);
 
-            // Combate (dios) — porcentajes
+            // Combate (Dios) — porcentajes
             case TipoBonusEquipo.CombateAtaquePct:
             case TipoBonusEquipo.CombateVidaPct:
             case TipoBonusEquipo.CombateDefensaPct:
@@ -98,14 +90,14 @@ public static class GeneradorEquipo
         item.statBaseTipo = statBase;
         item.statBaseValor = Rodar(RangoStatBase(statBase)) * escala;
 
-        // Bonus rolados: N tipos DISTINTOS del conjunto global + combate.
-        int numBonus = EquipoUtils.NumBonusPorTier(tier);
-
-        List<TipoBonusEquipo> pool = new List<TipoBonusEquipo>();
-        pool.AddRange(EquipoUtils.BonusGlobales);
-        pool.AddRange(EquipoUtils.BonusCombate);
+        // Pool de bonus: SIEMPRE combate; las Esquirlas solo se añaden en accesorios.
+        List<TipoBonusEquipo> pool = new List<TipoBonusEquipo>(EquipoUtils.BonusCombate);
+        if (EquipoUtils.SlotPermiteEsquirlas(slot))
+            pool.Add(TipoBonusEquipo.GlobalEsquirlas);
         Barajar(pool);
 
+        // Bonus rolados: N tipos DISTINTOS del pool.
+        int numBonus = EquipoUtils.NumBonusPorTier(tier);
         int cuantos = Mathf.Min(numBonus, pool.Count);
         for (int i = 0; i < cuantos; i++)
         {

@@ -2,19 +2,13 @@ using UnityEngine;
 using TMPro;
 
 // ─────────────────────────────────────────────────────────────────────────────
-// PANEL DE STATS DEL HÉROE-DIOS
-// Muestra LOS DOS loadouts a la vez (Pisos/PVE y Dios/PVP), y para cada uno
-// AMBAS familias de stats (bonus globales + stats de combate), porque el jugador
-// puede montar builds intermedias y necesita comparar de un vistazo.
-// El botón Cerrar se cablea en el inspector a Cerrar(). Ya no hay pestañas.
+// PANEL DE STATS DEL HÉROE-DIOS (un solo loadout)
+// Muestra los stats de combate (para la arena futura) y el bonus global (Esquirlas).
+// El botón Cerrar se cablea en el inspector a Cerrar().
 // ─────────────────────────────────────────────────────────────────────────────
 public class UIPanelStatsDios : MonoBehaviour
 {
-    [Header("Bloque PISOS (PVE)")]
-    [SerializeField] private TextMeshProUGUI textoStatsPisos;
-
-    [Header("Bloque DIOS (PVP)")]
-    [SerializeField] private TextMeshProUGUI textoStatsDios;
+    [SerializeField] private TextMeshProUGUI textoStats;
 
     private void OnEnable()
     {
@@ -36,13 +30,6 @@ public class UIPanelStatsDios : MonoBehaviour
         Refrescar();
     }
 
-    // Compatibilidad con el botón/llamada antigua (el parámetro ya no se usa:
-    // ahora se ven los dos loadouts a la vez).
-    public void Abrir(TipoLoadout loadout)
-    {
-        Abrir();
-    }
-
     public void Cerrar()
     {
         gameObject.SetActive(false);
@@ -51,22 +38,10 @@ public class UIPanelStatsDios : MonoBehaviour
     private void Refrescar()
     {
         GestorEquipoDios g = GestorEquipoDios.Instance;
-        if (g == null) return;
+        if (g == null || textoStats == null) return;
 
-        if (textoStatsPisos != null)
-            textoStatsPisos.text = BloqueLoadout(g, TipoLoadout.Pisos, "PISOS (PVE)");
-
-        if (textoStatsDios != null)
-            textoStatsDios.text = BloqueLoadout(g, TipoLoadout.Dios, "DIOS (PVP)");
-    }
-
-    // Para cada loadout: sus bonus globales Y sus stats de combate.
-    private static string BloqueLoadout(GestorEquipoDios g, TipoLoadout loadout, string titulo)
-    {
-        return $"<b>{titulo}</b>\n" +
-               "<b>Bonus globales</b>\n" +
-               EquipoTextos.ResumenGlobales(g, loadout) + "\n\n" +
-               "<b>Combate</b>\n" +
-               EquipoTextos.ResumenCombate(g, loadout);
+        textoStats.text =
+            "<b>Combate (Dios)</b>\n" + EquipoTextos.ResumenCombate(g) +
+            "\n\n<b>Bonus globales</b>\n" + EquipoTextos.ResumenGlobales(g);
     }
 }

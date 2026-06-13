@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // Una caja del grid del inventario: imagen del item, marco de rareza, resaltado
-// de selección y marcador de "equipada en este loadout".
+// de selección y marcador de "equipada".
 public class UIItemInventarioBox : MonoBehaviour
 {
     public Button boton;
@@ -42,11 +42,5 @@ public class UIItemInventarioBox : MonoBehaviour
             boton.onClick.RemoveAllListeners();
             boton.onClick.AddListener(() => onClick?.Invoke());
         }
-    }
-
-    // Compatibilidad con la firma antigua.
-    public void Configurar(ItemEquipo item, bool seleccionado, Action alPulsar)
-    {
-        Configurar(item, seleccionado, false, alPulsar);
     }
 }

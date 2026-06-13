@@ -34,19 +34,15 @@ public class SaveData
     public int totalPurgasRealizadas = 0;
     public bool primeraPurgaRealizada = false;
 
-    // Preparado para el futuro sistema de Amuletos.
-    // De momento solo guarda id + nivel.
+    // Amuletos de prestigio (id + nivel).
     public List<AmuletoPrestigioSaveData> amuletosPrestigio = new List<AmuletoPrestigioSaveData>();
-    // Equipamiento del héroe-dios (permanente, sobrevive a la purga)
-    public List<ItemEquipo> inventarioEquipo = new List<ItemEquipo>();
-    public List<ItemEquipo> loadoutEquipoPisos = new List<ItemEquipo>();
-    public List<ItemEquipo> loadoutEquipoDios = new List<ItemEquipo>();
 
-    // Posiciones exactas de cada pieza equipada (paralelas a las listas de arriba).
-    // Permite restaurar p. ej. un anillo en Anillo2. Campos nuevos AL FINAL para
-    // retrocompatibilidad: los saves viejos los traen vacíos y se coloca automático.
-    public List<int> posicionesEquipoPisos = new List<int>();
-    public List<int> posicionesEquipoDios = new List<int>();
+    // Equipamiento del héroe-dios (UN solo loadout, permanente, sobrevive a la purga).
+    // Campos renombrados respecto a la versión de dos loadouts: los saves antiguos
+    // no los rellenan, así que el equipo arranca limpio sin tocar el resto del progreso.
+    public List<ItemEquipo> equipoInventario = new List<ItemEquipo>();
+    public List<ItemEquipo> equipoEquipado = new List<ItemEquipo>();
+    public List<int> equipoPosiciones = new List<int>();
 }
 
 [Serializable]

@@ -3,12 +3,13 @@ using System.Collections.Generic;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // MODELO DE DATOS DEL EQUIPAMIENTO DEL HÉROE-DIOS
-// Solo datos y helpers. La generación, el gestor, la persistencia y la UI van aparte.
+// UN SOLO loadout: las piezas dan stats de combate del Dios (para arena/mazmorras
+// futuras) y, como única global por ahora, aumento de Esquirlas (solo accesorios).
+// Solo datos y helpers. Generación, gestor, persistencia y UI van aparte.
 // ─────────────────────────────────────────────────────────────────────────────
 
-// Los 9 slots. Los dos anillos son slots distintos para poder equipar dos a la vez.
 // Tipo de pieza. El anillo es UN solo tipo; puede ir en cualquiera de los dos
-// huecos de anillo del loadout (ver PosicionEquipo más abajo).
+// huecos de anillo (ver PosicionEquipo).
 public enum SlotEquipo
 {
     Arma,
@@ -21,8 +22,7 @@ public enum SlotEquipo
     Anillo
 }
 
-// Posición concreta dentro de un loadout (9 huecos). Anillo1/Anillo2 son dos
-// posiciones que ambas aceptan piezas de tipo SlotEquipo.Anillo.
+// Posición concreta del equipo (9 huecos). Anillo1/Anillo2 aceptan piezas Anillo.
 public enum PosicionEquipo
 {
     Arma,
@@ -48,14 +48,6 @@ public enum TierEquipo
     Mitico
 }
 
-// Los dos loadouts. Del de Pisos se aplican los bonus globales (idle);
-// del de Dios se aplican los stats de combate (arena/mazmorras).
-public enum TipoLoadout
-{
-    Pisos,
-    Dios
-}
-
 // Stat de combate BASE que lleva toda pieza (según su slot).
 public enum StatCombate
 {
@@ -66,19 +58,12 @@ public enum StatCombate
     ProbCritico
 }
 
-// Bonus rolados. Dos familias: Global* (afectan al idle) y Combate* (afectan al dios).
+// Bonus rolados. Dos familias: Combate* (stats del Dios, para arena) y Global*
+// (afectan al idle). Por ahora la única global es Esquirlas; el enum queda listo
+// para añadir más globales en el futuro (siempre AL FINAL para no romper saves).
 public enum TipoBonusEquipo
 {
-    // Globales (idle) ─ se aplican desde el loadout de Pisos
-    GlobalDPS,
-    GlobalDPC,
-    GlobalOro,
-    GlobalEsquirlas,
-    GlobalDanoJefes,
-    GlobalProbCritico,
-    GlobalDanoCritico,
-
-    // Combate (dios) ─ se aplican desde el loadout del Dios
+    // Combate (Dios) ─ para la arena/mazmorras futuras
     CombateAtaque,
     CombateVida,
     CombateDefensa,
@@ -87,7 +72,10 @@ public enum TipoBonusEquipo
     CombateDefensaPct,
     CombateProbCritico,
     CombateVelocidadAtaque,
-    CombateDanoCritico
+    CombateDanoCritico,
+
+    // Globales (idle) ─ aumento de Esquirlas (solo accesorios). Ampliable.
+    GlobalEsquirlas
 }
 
 // Un bonus concreto rolado en una pieza.
@@ -163,25 +151,29 @@ public static class EquipoUtils
         StatCombate.ProbCritico
     };
 
+    // True si una pieza de este slot puede rolar el bonus global de Esquirlas.
+    public static bool SlotPermiteEsquirlas(SlotEquipo slot)
+    {
+        return slot == SlotEquipo.Collar || slot == SlotEquipo.Anillo;
+    }
+
     // Salto de magnitud entre rareza y rareza (cada tier vale ×RATIO_TIER del anterior).
     // Una sola palanca para todo el escalado de rarezas. 1.6 = +60% por tier.
     public const double RATIO_TIER = 1.6;
 
     // Número de bonus rolados según el tier. Auto-extensible: índice + 1.
-    // (Común=1, Raro=2, Épico=3, Legendario=4, Mítico=5, y cualquier rareza futura sigue la cuenta.)
     public static int NumBonusPorTier(TierEquipo tier)
     {
         return (int)tier + 1;
     }
 
-    // Multiplicador de magnitud por tier (afecta stat base y bonus). Auto-extensible: RATIO_TIER^índice.
-    // Común ×1, Raro ×1.6, Épico ×2.56, Legendario ×4.1, Mítico ×6.55...
+    // Multiplicador de magnitud por tier (afecta stat base y bonus). RATIO_TIER^índice.
     public static double MultiplicadorTier(TierEquipo tier)
     {
         return System.Math.Pow(RATIO_TIER, (int)tier);
     }
 
-    // El tipo de pieza que admite una posición del loadout.
+    // El tipo de pieza que admite una posición del equipo.
     public static SlotEquipo SlotDePosicion(PosicionEquipo pos)
     {
         switch (pos)
@@ -199,7 +191,7 @@ public static class EquipoUtils
         }
     }
 
-    // Las posiciones del loadout donde puede ir una pieza de cierto tipo.
+    // Las posiciones donde puede ir una pieza de cierto tipo.
     public static PosicionEquipo[] PosicionesValidas(SlotEquipo slot)
     {
         if (slot == SlotEquipo.Anillo)
@@ -218,40 +210,22 @@ public static class EquipoUtils
         }
     }
 
-    // Nº total de posiciones de un loadout (para dimensionar arrays).
+    // Nº total de posiciones del equipo (para dimensionar arrays).
     public static int NumPosiciones()
     {
         return System.Enum.GetValues(typeof(PosicionEquipo)).Length;
     }
 
-    // True si el bonus pertenece a la familia global (idle); false si es de combate (dios).
+    // True si el bonus pertenece a la familia global (idle); false si es de combate (Dios).
     public static bool EsBonusGlobal(TipoBonusEquipo tipo)
     {
-        switch (tipo)
-        {
-            case TipoBonusEquipo.GlobalDPS:
-            case TipoBonusEquipo.GlobalDPC:
-            case TipoBonusEquipo.GlobalOro:
-            case TipoBonusEquipo.GlobalEsquirlas:
-            case TipoBonusEquipo.GlobalDanoJefes:
-            case TipoBonusEquipo.GlobalProbCritico:
-            case TipoBonusEquipo.GlobalDanoCritico:
-                return true;
-            default:
-                return false;
-        }
+        return tipo == TipoBonusEquipo.GlobalEsquirlas;
     }
 
-    // Listas de tipos por familia, útiles para el generador.
+    // Tipos por familia, útiles para el generador.
     public static readonly TipoBonusEquipo[] BonusGlobales =
     {
-        TipoBonusEquipo.GlobalDPS,
-        TipoBonusEquipo.GlobalDPC,
-        TipoBonusEquipo.GlobalOro,
-        TipoBonusEquipo.GlobalEsquirlas,
-        TipoBonusEquipo.GlobalDanoJefes,
-        TipoBonusEquipo.GlobalProbCritico,
-        TipoBonusEquipo.GlobalDanoCritico
+        TipoBonusEquipo.GlobalEsquirlas
     };
 
     public static readonly TipoBonusEquipo[] BonusCombate =

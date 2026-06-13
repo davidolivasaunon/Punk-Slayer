@@ -4,10 +4,9 @@ using UnityEngine.UI;
 using TMPro;
 
 // ─────────────────────────────────────────────────────────────────────────────
-// UI DEL EQUIPO DEL HÉROE-DIOS — rejilla de slots.
-// Pinta los 9 slots del loadout activo, cambia entre loadouts, y deja listos los
-// hooks para el popup de inventario por slot y el panel de stats (pendientes).
-// Mantiene un inventario temporal + botón debug para poder testear equipando.
+// UI DEL EQUIPO DEL HÉROE-DIOS — rejilla de 9 slots (un solo loadout).
+// Pinta los slots, abre el popup de inventario por slot y el panel de stats.
+// Inventario temporal + botón debug opcionales para testear.
 // ─────────────────────────────────────────────────────────────────────────────
 public class UIEquipoDios : MonoBehaviour
 {
@@ -15,7 +14,6 @@ public class UIEquipoDios : MonoBehaviour
     [SerializeField] private UISlotEquipo[] slots;
 
     [Header("Textos")]
-    [SerializeField] private TextMeshProUGUI textoLoadoutActivo;
     [SerializeField] private TextMeshProUGUI textoAgregados;
 
     [Header("Inventario temporal (opcional, para testear)")]
@@ -27,28 +25,17 @@ public class UIEquipoDios : MonoBehaviour
     [SerializeField] private UIPopupInventarioSlot popupInventario;
     [SerializeField] private UIPanelStatsDios panelStats;
 
-    [Header("Feedback botones de loadout (opcional)")]
-    [SerializeField] private Image imagenBotonPisos;
-    [SerializeField] private Image imagenBotonDios;
-    [SerializeField] private Color colorLoadoutActivo = new Color(0.78f, 0.59f, 0.24f, 1f);   // dorado
-    [SerializeField] private Color colorLoadoutInactivo = new Color(0.25f, 0.25f, 0.25f, 1f); // gris
-
     [Header("Debug")]
     [SerializeField] private int pisoDebug = 100;
 
-    private TipoLoadout loadoutActivo = TipoLoadout.Pisos;
     private bool slotsInicializados;
 
     private void OnEnable()
     {
-        // Guardarraíl: si hay más de un UIEquipoDios en la escena, los loadouts se
-        // pisan entre sí (cada instancia tiene su propio loadoutActivo). Avisamos.
+        // Guardarraíl: debe haber SOLO un UIEquipoDios en la escena.
         UIEquipoDios[] instancias = FindObjectsByType<UIEquipoDios>(FindObjectsInactive.Include, FindObjectsSortMode.None);
         if (instancias.Length > 1)
-        {
-            Debug.LogWarning($"[Equipo] Hay {instancias.Length} componentes UIEquipoDios en la escena. " +
-                             "Debe haber SOLO UNO: elimina los sobrantes o el cambio de loadout fallará.", this);
-        }
+            Debug.LogWarning($"[Equipo] Hay {instancias.Length} componentes UIEquipoDios en la escena. Debe haber SOLO UNO.", this);
 
         if (GestorEquipoDios.Instance != null)
             GestorEquipoDios.Instance.OnEquipoCambiado += Refrescar;
@@ -67,17 +54,13 @@ public class UIEquipoDios : MonoBehaviour
     {
         if (slotsInicializados || slots == null) return;
 
-        var posicionesVistas = new HashSet<PosicionEquipo>();
-
+        var vistas = new HashSet<PosicionEquipo>();
         foreach (UISlotEquipo slot in slots)
         {
             if (slot == null) continue;
 
-            if (!posicionesVistas.Add(slot.posicion))
-            {
-                Debug.LogWarning($"[Equipo] Posición duplicada en la rejilla: {slot.posicion} " +
-                                 $"(GameObject '{slot.gameObject.name}'). Revisa el campo 'posicion' de cada UISlotEquipo.", slot);
-            }
+            if (!vistas.Add(slot.posicion))
+                Debug.LogWarning($"[Equipo] Posición duplicada en la rejilla: {slot.posicion} (GO '{slot.gameObject.name}').", slot);
 
             UISlotEquipo s = slot;
             s.Inicializar(() => SlotPulsado(s.posicion));
@@ -86,25 +69,17 @@ public class UIEquipoDios : MonoBehaviour
     }
 
     // ─── Botones ─────────────────────────────────────────────────────────────
-    // 0 = Pisos, 1 = Dios (Loadout 1 / Loadout 2).
-    public void CambiarLoadout(int tipo)
-    {
-        loadoutActivo = tipo == 1 ? TipoLoadout.Dios : TipoLoadout.Pisos;
-        Refrescar();
-    }
-
     public void AbrirStats()
     {
-        if (panelStats != null) panelStats.Abrir(loadoutActivo);
+        if (panelStats != null) panelStats.Abrir();
     }
 
     private void SlotPulsado(PosicionEquipo pos)
     {
         if (GestorEquipoDios.Instance == null) return;
 
-        // Abre el popup de inventario filtrado al tipo de este slot.
         if (popupInventario != null)
-            popupInventario.Abrir(EquipoUtils.SlotDePosicion(pos), pos, loadoutActivo);
+            popupInventario.Abrir(EquipoUtils.SlotDePosicion(pos), pos);
     }
 
     // Botón debug: genera un ítem aleatorio y lo mete al inventario.
@@ -129,28 +104,15 @@ public class UIEquipoDios : MonoBehaviour
     {
         if (GestorEquipoDios.Instance == null) return;
 
-        if (textoLoadoutActivo != null)
-            textoLoadoutActivo.text = loadoutActivo == TipoLoadout.Pisos
-                ? "Loadout: PISOS (bonus globales)"
-                : "Loadout: DIOS (combate)";
-
-        // Feedback visual de qué loadout está activo (si las imágenes están asignadas).
-        bool enPisos = loadoutActivo == TipoLoadout.Pisos;
-        if (imagenBotonPisos != null) imagenBotonPisos.color = enPisos ? colorLoadoutActivo : colorLoadoutInactivo;
-        if (imagenBotonDios != null) imagenBotonDios.color = enPisos ? colorLoadoutInactivo : colorLoadoutActivo;
-
-        // Slots de la rejilla
         if (slots != null)
         {
             foreach (UISlotEquipo slot in slots)
             {
                 if (slot == null) continue;
-                ItemEquipo eq = GestorEquipoDios.Instance.ObtenerEquipado(loadoutActivo, slot.posicion);
-                slot.Pintar(eq);
+                slot.Pintar(GestorEquipoDios.Instance.ObtenerEquipado(slot.posicion));
             }
         }
 
-        // Inventario temporal (si está asignado)
         if (contenedorInventario != null && prefabFila != null)
         {
             LimpiarHijos(contenedorInventario);
@@ -160,14 +122,14 @@ public class UIEquipoDios : MonoBehaviour
                 ItemEquipo itemCap = item;
                 fila.Configurar(EquipoTextos.Describir(item), () =>
                 {
-                    GestorEquipoDios.Instance.Equipar(itemCap, loadoutActivo);
+                    GestorEquipoDios.Instance.Equipar(itemCap);
                     if (gameManager != null) gameManager.GuardarPartida();
                 });
             }
         }
 
         if (textoAgregados != null)
-            textoAgregados.text = EquipoTextos.ResumenAgregados(GestorEquipoDios.Instance, loadoutActivo);
+            textoAgregados.text = EquipoTextos.ResumenAgregados(GestorEquipoDios.Instance);
     }
 
     private void LimpiarHijos(Transform t)
@@ -213,46 +175,30 @@ public static class EquipoTextos
         return $"{tier}\n{baseTxt}";
     }
 
-    public static string ResumenAgregados(GestorEquipoDios g, TipoLoadout loadout)
+    // Combate (Dios) + globales (Esquirlas), uno debajo del otro.
+    public static string ResumenAgregados(GestorEquipoDios g)
     {
         if (g == null) return "";
-
-        if (loadout == TipoLoadout.Pisos)
-            return "<b>Bonus globales (Pisos):</b>\n" + ResumenGlobales(g, loadout);
-
-        return "<b>Stats de combate (Dios):</b>\n" + ResumenCombate(g, loadout);
+        return "<b>Combate (Dios):</b>\n" + ResumenCombate(g) +
+               "\n\n<b>Globales:</b>\n" + ResumenGlobales(g);
     }
 
-    // Stats que aporta un loadout, según su rol (Pisos→globales, Dios→combate).
-    public static string ResumenStatsLoadout(GestorEquipoDios g, TipoLoadout loadout)
+    public static string ResumenGlobales(GestorEquipoDios g)
     {
         if (g == null) return "";
-        return loadout == TipoLoadout.Pisos ? ResumenGlobales(g, loadout) : ResumenCombate(g, loadout);
+        return $"Esquirlas  +{Pct(g.ObtenerBonusGlobal(TipoBonusEquipo.GlobalEsquirlas))}";
     }
 
-    public static string ResumenGlobales(GestorEquipoDios g, TipoLoadout loadout)
+    public static string ResumenCombate(GestorEquipoDios g)
     {
         if (g == null) return "";
         return
-            $"DPS  +{Pct(g.ObtenerBonusGlobalDe(loadout, TipoBonusEquipo.GlobalDPS))}\n" +
-            $"DPC  +{Pct(g.ObtenerBonusGlobalDe(loadout, TipoBonusEquipo.GlobalDPC))}\n" +
-            $"Oro  +{Pct(g.ObtenerBonusGlobalDe(loadout, TipoBonusEquipo.GlobalOro))}\n" +
-            $"Esquirlas  +{Pct(g.ObtenerBonusGlobalDe(loadout, TipoBonusEquipo.GlobalEsquirlas))}\n" +
-            $"Daño a jefes  +{Pct(g.ObtenerBonusGlobalDe(loadout, TipoBonusEquipo.GlobalDanoJefes))}\n" +
-            $"Prob. crítico  +{Pct(g.ObtenerBonusGlobalDe(loadout, TipoBonusEquipo.GlobalProbCritico))}\n" +
-            $"Daño crítico  +{Pct(g.ObtenerBonusGlobalDe(loadout, TipoBonusEquipo.GlobalDanoCritico))}";
-    }
-
-    public static string ResumenCombate(GestorEquipoDios g, TipoLoadout loadout)
-    {
-        if (g == null) return "";
-        return
-            $"Ataque  {Num(g.ObtenerAtaqueDe(loadout))}\n" +
-            $"Vida  {Num(g.ObtenerVidaDe(loadout))}\n" +
-            $"Defensa  {Num(g.ObtenerDefensaDe(loadout))}\n" +
-            $"Prob. crítico  {Pct(g.ObtenerProbCriticoDe(loadout))}\n" +
-            $"Daño crítico  +{Pct(g.ObtenerDanoCriticoDe(loadout))}\n" +
-            $"Vel. ataque  +{Pct(g.ObtenerVelocidadAtaqueDe(loadout))}";
+            $"Ataque  {Num(g.ObtenerAtaque())}\n" +
+            $"Vida  {Num(g.ObtenerVida())}\n" +
+            $"Defensa  {Num(g.ObtenerDefensa())}\n" +
+            $"Prob. crítico  {Pct(g.ObtenerProbCritico())}\n" +
+            $"Daño crítico  +{Pct(g.ObtenerDanoCritico())}\n" +
+            $"Vel. ataque  +{Pct(g.ObtenerVelocidadAtaque())}";
     }
 
     public static Color ColorDeTier(TierEquipo t)
@@ -332,13 +278,7 @@ public static class EquipoTextos
     {
         switch (t)
         {
-            case TipoBonusEquipo.GlobalDPS: return "DPS";
-            case TipoBonusEquipo.GlobalDPC: return "DPC";
-            case TipoBonusEquipo.GlobalOro: return "Oro";
             case TipoBonusEquipo.GlobalEsquirlas: return "Esquirlas";
-            case TipoBonusEquipo.GlobalDanoJefes: return "Daño jefes";
-            case TipoBonusEquipo.GlobalProbCritico: return "Prob. crít.";
-            case TipoBonusEquipo.GlobalDanoCritico: return "Daño crít.";
 
             case TipoBonusEquipo.CombateAtaque: return "Ataque";
             case TipoBonusEquipo.CombateVida: return "Vida";
