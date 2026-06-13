@@ -31,11 +31,16 @@ public class UIHabilidadActiva : MonoBehaviour
     [Range(0f, 1f)] public float alphaLista = 1f;
     [Range(0f, 1f)] public float alphaNoLista = 0.6f;
 
-    [Header("Tinte del marco por estado")]
+    [Header("Tinte del marco por estado (fallback si no hay sprites)")]
     public bool tintarMarco = true;
     public Color tinteDisponible = new Color(0.78f, 0.59f, 0.24f, 1f);  // dorado
     public Color tinteCooldown = new Color(0.23f, 0.16f, 0.23f, 1f);    // gris/morado apagado
     public Color tinteActiva = new Color(0.36f, 0.79f, 0.65f, 1f);      // verde esmeralda
+
+    [Header("Sprites del marco por estado (si se asignan, sustituyen al tinte)")]
+    public Sprite spriteMarcoDisponible;   // lista para usar
+    public Sprite spriteMarcoCooldown;     // recargando
+    public Sprite spriteMarcoActiva;       // efecto en curso
 
     [Header("Sprites del botón")]
     public Sprite spriteBotonActivo;
@@ -166,24 +171,28 @@ public class UIHabilidadActiva : MonoBehaviour
         Color color;
         float alpha;
         bool mostrarBrillo;
+        Sprite spriteMarco;
 
         if (efectoActivo)
         {
             color = tinteActiva;
             alpha = alphaLista;
             mostrarBrillo = true;
+            spriteMarco = spriteMarcoActiva;
         }
         else if (puedeUsarse)
         {
             color = tinteDisponible;
             alpha = alphaLista;
             mostrarBrillo = true;
+            spriteMarco = spriteMarcoDisponible;
         }
         else
         {
             color = tinteCooldown;
             alpha = alphaNoLista;
             mostrarBrillo = false;
+            spriteMarco = spriteMarcoCooldown;
         }
 
         if (grupoVisual != null)
@@ -192,8 +201,20 @@ public class UIHabilidadActiva : MonoBehaviour
         if (brilloLista != null)
             brilloLista.SetActive(mostrarBrillo);
 
-        if (tintarMarco && imagenFondo != null)
-            imagenFondo.color = color;
+        // Marco: si hay sprite para el estado, manda el sprite (sin teñir);
+        // si no, caemos al tinte por color como antes.
+        if (imagenFondo != null)
+        {
+            if (spriteMarco != null)
+            {
+                imagenFondo.sprite = spriteMarco;
+                imagenFondo.color = Color.white;
+            }
+            else if (tintarMarco)
+            {
+                imagenFondo.color = color;
+            }
+        }
         
         if (botonUsar != null)
         {

@@ -72,8 +72,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -1486892064262792110, guid: 84ccf0bfc594ebd4d914d36f8a99ddf9, type: 3}
-  m_Type: 1
+  m_Sprite: {fileID: -6941216528834455479, guid: 5f1d4aff4bcb05f46bdc1ae729f1905d, type: 3}
+  m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -108,13 +108,16 @@ MonoBehaviour:
   brilloLista: {fileID: 0}
   alphaLista: 1
   alphaNoLista: 0.6
-  tintarMarco: 1
+  tintarMarco: 0
   tinteDisponible: {r: 0.78431374, g: 0.59, b: 0.24313726, a: 1}
   tinteCooldown: {r: 0.22745098, g: 0.16, b: 0.22745098, a: 1}
   tinteActiva: {r: 0.60784316, g: 0.3019608, b: 0.7921569, a: 1}
-  spriteBotonActivo: {fileID: 2182021787104215982, guid: 53804a5655cc2a94cb92bc99f53c21e1, type: 3}
-  spriteBotonApagado: {fileID: -8864004915785407054, guid: 53804a5655cc2a94cb92bc99f53c21e1, type: 3}
-  spriteBotonEnEfecto: {fileID: -3652901186131957745, guid: d25688187477c1c41a9b4d8854eeeb64, type: 3}
+  spriteMarcoDisponible: {fileID: 5518455761486665942, guid: 771d6a56b7d9d3440a8e51b340df62f0, type: 3}
+  spriteMarcoCooldown: {fileID: 7496428244112522033, guid: 71542377f496e194a93e8143fb95ac0f, type: 3}
+  spriteMarcoActiva: {fileID: -8009006442933238164, guid: 9f6c4e0c9ca7fa848ba42dab27edb6c3, type: 3}
+  spriteBotonActivo: {fileID: 511383553215086779, guid: 7dc53fe314ac9e64abc655c047e527e4, type: 3}
+  spriteBotonApagado: {fileID: 4529886996157857039, guid: a6c338a6dbc688940bd844194eb01547, type: 3}
+  spriteBotonEnEfecto: {fileID: 8565379845120246841, guid: aa6cdfaff7d31a74aa351aa9569461c7, type: 3}
   animarAparicion: 1
   duracionAparicion: 0.25
   escalaInicialAparicion: 0.7

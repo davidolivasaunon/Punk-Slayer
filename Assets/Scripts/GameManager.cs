@@ -1701,6 +1701,27 @@ public class GameManager : MonoBehaviour
             GuardarPartida();
         }
     }
+    // True si hay al menos una mejora comprable ahora mismo: es justo lo que
+    // compraría el botón "Comprar Habilidades" (ComprarTodasLasMejorasDisponibles).
+    // Sirve para activar/desactivar ese botón.
+    public bool HayHabilidadesParaComprar()
+    {
+        if (listaHeroes == null) return false;
+
+        for (int h = 0; h < listaHeroes.Count; h++)
+        {
+            Heroe heroe = listaHeroes[h];
+            if (heroe == null) continue;
+
+            // La siguiente mejora pendiente de este héroe (la que compraría el botón).
+            int siguiente = heroe.ObtenerMejorasCompradas();
+
+            if (PuedeComprarMejora(h, siguiente))
+                return true;
+        }
+
+        return false;
+    }
     private void ActualizarInterfaz()
     {
         // El fondo solo se reaplica cuando cambia el piso (no cada frame).

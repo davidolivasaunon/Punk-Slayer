@@ -1,10 +1,25 @@
 fileFormatVersion: 2
-guid: 8ff56b1d969d07f448441f0b56264649
+guid: c36f2cf73b62f2a4f81e4ab478ea3d9a
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -8441374100136833978
-    second: ChatGPT Image 12 jun 2026, 20_12_34_0
+      213: -9019333061757308912
+    second: Zone10_B1_0
+  - first:
+      213: -2923702613410712233
+    second: Zone10_B1_1
+  - first:
+      213: -3123666627867168041
+    second: Zone10_B1_2
+  - first:
+      213: 4547030770665326226
+    second: Zone10_B1_3
+  - first:
+      213: -2341674406234056286
+    second: Zone10_B1_4
+  - first:
+      213: 2081342853679053028
+    second: Zone10_B1_5
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -126,13 +141,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: ChatGPT Image 12 jun 2026, 20_12_34_0
+      name: Zone10_B1_0
       rect:
         serializedVersion: 2
-        x: 0
+        x: 2
         y: 8
-        width: 1024
-        height: 1489
+        width: 1022
+        height: 1470
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -141,8 +156,118 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 64c4921faf63ada80800000000000000
-      internalID: -8441374100136833978
+      spriteID: 010f407ed54e4d280800000000000000
+      internalID: -9019333061757308912
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Zone10_B1_1
+      rect:
+        serializedVersion: 2
+        x: 281
+        y: 1447
+        width: 43
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 755f5caa6fbec67d0800000000000000
+      internalID: -2923702613410712233
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Zone10_B1_2
+      rect:
+        serializedVersion: 2
+        x: 311
+        y: 1450
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d23c3970c186a4d0800000000000000
+      internalID: -3123666627867168041
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Zone10_B1_3
+      rect:
+        serializedVersion: 2
+        x: 688
+        y: 1447
+        width: 12
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 296074c056c4a1f30800000000000000
+      internalID: 4547030770665326226
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Zone10_B1_4
+      rect:
+        serializedVersion: 2
+        x: 706
+        y: 1447
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2a99bc4c883b08fd0800000000000000
+      internalID: -2341674406234056286
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Zone10_B1_5
+      rect:
+        serializedVersion: 2
+        x: 702
+        y: 1438
+        width: 11
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4e876594c4a62ec10800000000000000
+      internalID: 2081342853679053028
       vertices: []
       indices: 
       edges: []
@@ -161,7 +286,12 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      ChatGPT Image 12 jun 2026, 20_12_34_0: -8441374100136833978
+      Zone10_B1_0: -9019333061757308912
+      Zone10_B1_1: -2923702613410712233
+      Zone10_B1_2: -3123666627867168041
+      Zone10_B1_3: 4547030770665326226
+      Zone10_B1_4: -2341674406234056286
+      Zone10_B1_5: 2081342853679053028
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

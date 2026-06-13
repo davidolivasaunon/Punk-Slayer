@@ -20,6 +20,14 @@ public class UIHeroe : MonoBehaviour, IPointerClickHandler
     public Color colorBloqueado = Color.red;
     public Color colorDesbloqueado = Color.green;
 
+    [Header("Botón de precio (sprites según si se puede comprar)")]
+    [Tooltip("Image del botón de precio. Si se deja vacío, se usa la Image del propio BotonSubirNivel.")]
+    public Image imagenBotonPrecio;
+    public Sprite spritePrecioComprable;     // hay oro suficiente
+    public Sprite spritePrecioNoComprable;   // no llega
+    [Tooltip("Si está marcado, el botón no se puede pulsar cuando no hay oro suficiente.")]
+    public bool bloquearBotonSinOro = true;
+
     [Header("Mejoras Dinámicas")]
     public Transform contenedorMejoras;
     public UIMejora prefabBotonMejora;
@@ -146,8 +154,18 @@ public class UIHeroe : MonoBehaviour, IPointerClickHandler
         if (bordeFotoHeroe != null)
             bordeFotoHeroe.color = datosHeroe.nivel > 0 ? colorDesbloqueado : colorBloqueado;
 
+        bool puedeComprar = gameManager.PuedeComprarHeroe(idHeroe);
+
+        // Sprite del botón de precio según si se puede comprar.
+        Image imgPrecio = imagenBotonPrecio != null
+            ? imagenBotonPrecio
+            : (botonSubirNivel != null ? botonSubirNivel.GetComponent<Image>() : null);
+
+        if (imgPrecio != null && spritePrecioComprable != null && spritePrecioNoComprable != null)
+            imgPrecio.sprite = puedeComprar ? spritePrecioComprable : spritePrecioNoComprable;
+
         if (botonSubirNivel != null)
-            botonSubirNivel.interactable = gameManager.PuedeComprarHeroe(idHeroe);
+            botonSubirNivel.interactable = !bloquearBotonSinOro || puedeComprar;
 
         ActualizarBotonesMejoras();
     }

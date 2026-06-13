@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: fd351f2b4acdf17479b4cbbe872aff26
+guid: 6ed009939b120274d87b5e741d3cdc6f
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -4234848437597404391
-    second: ChatGPT Image 12 jun 2026, 20_14_01_0
+      213: 4264673492888984940
+    second: Separador_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -52,7 +52,7 @@ TextureImporter:
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
   spritePixelsToUnits: 100
-  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteBorder: {x: 0, y: 567, z: 0, w: 470}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
   alphaIsTransparency: 1
@@ -126,23 +126,23 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: ChatGPT Image 12 jun 2026, 20_14_01_0
+      name: Separador_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 8
-        width: 1024
-        height: 1503
+        x: 25
+        y: 612
+        width: 1221
+        height: 61
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 913836f78cbca35c0800000000000000
-      internalID: -4234848437597404391
+      spriteID: c6d1ca252f92f2b30800000000000000
+      internalID: 4264673492888984940
       vertices: []
       indices: 
       edges: []
@@ -151,8 +151,8 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
-    internalID: 0
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 1537655665
     vertices: []
     indices: 
     edges: []
@@ -161,7 +161,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      ChatGPT Image 12 jun 2026, 20_14_01_0: -4234848437597404391
+      Separador_0: 4264673492888984940
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
