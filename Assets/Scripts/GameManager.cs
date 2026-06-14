@@ -721,8 +721,10 @@ public class GameManager : MonoBehaviour
 
         if (sliderVidaEnemigo != null)
         {
-            sliderVidaEnemigo.maxValue = (float)enemigoVidaMaxima;
-            sliderVidaEnemigo.value = (float)enemigoVidaActual;
+            // Slider normalizado 0..1: evita el desbordamiento de float con vidas enormes.
+            sliderVidaEnemigo.minValue = 0f;
+            sliderVidaEnemigo.maxValue = 1f;
+            sliderVidaEnemigo.value = 1f; // vida llena
         }
 
         if (imagenEnemigo != null && spritesPunksNormales != null && spritesPunksNormales.Count > 0)
@@ -1792,7 +1794,10 @@ public class GameManager : MonoBehaviour
             textoVidaEnemigo.text = $"{FormatearNumero(enemigoVidaActual)} / {FormatearNumero(enemigoVidaMaxima)}";
 
         if (sliderVidaEnemigo != null)
-            sliderVidaEnemigo.value = (float)enemigoVidaActual;
+        {
+            double ratio = enemigoVidaMaxima > 0 ? enemigoVidaActual / enemigoVidaMaxima : 0.0;
+            sliderVidaEnemigo.value = (float)System.Math.Clamp(ratio, 0.0, 1.0);
+        }
     }
 
     private void RefrescarColoresMejoras()
