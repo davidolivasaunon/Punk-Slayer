@@ -2,21 +2,24 @@ using System;
 using UnityEngine;
 
 // ─────────────────────────────────────────────────────────────────────────────
-// TABLA DE DROPS DE EQUIPO (tramos por profundidad)
-// Cada tramo define los pesos (%) de cada tier a partir de un piso. Las bandas
-// se ensanchan y los tiers altos van entrando con la profundidad.
-// Superjefes (cada 100): usan el tramo SIGUIENTE (como si estuvieras más hondo)
-// y garantizan tier mínimo Raro.
-// TODO tuneable: edita los tramos, los pesos o el precio de venta a tu gusto.
-// Si añades una rareza nueva al final del enum, añade su peso al final de cada
-// tramo donde deba poder salir (los tramos cortos siguen funcionando).
+// TABLA DE DROPS DE EQUIPO (10 tiers, tramos por profundidad)
+// Cada tramo define los pesos (%) de cada tier (Tier1..Tier10) a partir de un piso.
+// Los tiers altos entran muy escalonados (cada vez más hondo) y con peso bajo, para
+// que sean raros. Pensado para un juego "infinito" (pisos muy altos).
+// Superjefes (cada 100): tiran como si estuvieras un tramo más profundo y garantizan
+// un mínimo de Tier2.
+// TODO tuneable: edita los pisoMin, los pesos o el precio de venta a tu gusto.
+//
+// Entrada aproximada de cada tier:
+//   Tier1:1  Tier2:100  Tier3:400  Tier4:1000  Tier5:2000
+//   Tier6:3500  Tier7:5500  Tier8:8500  Tier9:13000  Tier10:20000
 // ─────────────────────────────────────────────────────────────────────────────
 public static class TablaDropsEquipo
 {
     private struct Tramo
     {
         public int pisoMin;
-        public int[] pesos; // por índice de TierEquipo: Comun, Raro, Epico, Legendario, Mitico...
+        public int[] pesos; // por índice de TierEquipo: Tier1..Tier10
 
         public Tramo(int pisoMin, int[] pesos)
         {
@@ -25,18 +28,20 @@ public static class TablaDropsEquipo
         }
     }
 
-    // Ordenados de menor a mayor pisoMin.
+    // Ordenados de menor a mayor pisoMin. Índices: 0=Tier1 ... 9=Tier10
     private static readonly Tramo[] Tramos =
     {
-        new Tramo(1,    new[] { 100,  0,  0,  0,  0 }),
-        new Tramo(100,  new[] {  85, 15,  0,  0,  0 }),
-        new Tramo(200,  new[] {  65, 35,  0,  0,  0 }),
-        new Tramo(300,  new[] {  45, 45, 10,  0,  0 }),
-        new Tramo(500,  new[] {  25, 50, 25,  0,  0 }),
-        new Tramo(700,  new[] {  12, 43, 35, 10,  0 }),
-        new Tramo(1000, new[] {   5, 30, 40, 22,  3 }),
-        new Tramo(1500, new[] {   2, 18, 38, 32, 10 }),
-        new Tramo(2500, new[] {   0,  8, 28, 40, 24 }),
+        //                       T1   T2   T3   T4   T5   T6   T7   T8  T9  T10
+        new Tramo(1,     new[] { 100,   0,   0,   0,   0,   0,   0,   0,  0,  0 }),
+        new Tramo(100,   new[] {  90,  15,   0,   0,   0,   0,   0,   0,  0,  0 }),
+        new Tramo(400,   new[] {  68,  25,   7,   0,   0,   0,   0,   0,  0,  0 }),
+        new Tramo(1000,  new[] {  45,  35,  15,   5,   0,   0,   0,   0,  0,  0 }),
+        new Tramo(2000,  new[] {  20,  47,  20,  10,   3,   0,   0,   0,  0,  0 }),
+        new Tramo(3500,  new[] {  10,  32,  30,  20,  6,   2,   0,   0,  0,  0 }),
+        new Tramo(5500,  new[] {   4,  16,  28,  26,  16,   8,   2,   0,  0,  0 }),
+        new Tramo(8500,  new[] {   0,   8,  22,  28,  22,  12,   6,   2,  0,  0 }),
+        new Tramo(13000, new[] {   0,   3,  14,  25,  26,  18,   9,   4,  1,  0 }),
+        new Tramo(20000, new[] {   0,   0,   7,  18,  26,  22,  14,   8,  3,  2 }),
     };
 
     private static int IndiceTramo(int piso)
@@ -58,11 +63,11 @@ public static class TablaDropsEquipo
 
         int total = 0;
         for (int i = 0; i < pesos.Length; i++) total += pesos[i];
-        if (total <= 0) return TierEquipo.Comun;
+        if (total <= 0) return TierEquipo.Tier1;
 
         int r = UnityEngine.Random.Range(0, total);
         int acumulado = 0;
-        TierEquipo tier = TierEquipo.Comun;
+        TierEquipo tier = TierEquipo.Tier1;
 
         for (int i = 0; i < pesos.Length; i++)
         {
@@ -70,30 +75,20 @@ public static class TablaDropsEquipo
             if (r < acumulado) { tier = (TierEquipo)i; break; }
         }
 
-        // Garantía del superjefe: nunca por debajo de Raro.
-        if (esSuperjefe && tier < TierEquipo.Raro)
-            tier = TierEquipo.Raro;
+        // Garantía del superjefe: nunca por debajo de Tier2.
+        if (esSuperjefe && tier < TierEquipo.Tier2)
+            tier = TierEquipo.Tier2;
 
         return tier;
     }
 
     // ─── Venta / fundido ─────────────────────────────────────────────────────
-    // Precio en Esquirlas Sagradas. Base por tier × (1 + 1% por piso del item).
+    // Precio en CHATARRA. Base por tier (×2.5 por tier) × (1 + 1% por piso del item).
     public static long PrecioVenta(ItemEquipo item)
     {
         if (item == null) return 0;
 
-        double basePorTier;
-        switch (item.tier)
-        {
-            case TierEquipo.Comun:      basePorTier = 2; break;
-            case TierEquipo.Raro:       basePorTier = 5; break;
-            case TierEquipo.Epico:      basePorTier = 12; break;
-            case TierEquipo.Legendario: basePorTier = 30; break;
-            case TierEquipo.Mitico:     basePorTier = 75; break;
-            default:                    basePorTier = 2 * Math.Pow(2.5, (int)item.tier); break; // rarezas futuras
-        }
-
+        double basePorTier = 2.0 * Math.Pow(2.5, (int)item.tier);
         double precio = basePorTier * (1.0 + item.nivelItem * 0.01);
         return (long)Math.Max(1, Math.Floor(precio));
     }

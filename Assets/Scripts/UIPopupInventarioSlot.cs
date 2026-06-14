@@ -91,7 +91,7 @@ public class UIPopupInventarioSlot : MonoBehaviour
     public void Vender()
     {
         if (seleccionado == null || gameManager == null) return;
-
+        if (GestorEquipoDios.Instance != null && GestorEquipoDios.Instance.EstaEquipado(seleccionado)) return;
         if (!ventaArmada)
         {
             ventaArmada = true;
@@ -160,8 +160,11 @@ public class UIPopupInventarioSlot : MonoBehaviour
 
     private void ActualizarBotonVender()
     {
+        bool equipado = seleccionado != null && GestorEquipoDios.Instance != null
+                        && GestorEquipoDios.Instance.EstaEquipado(seleccionado);
+
         if (botonVender != null)
-            botonVender.interactable = seleccionado != null;
+            botonVender.interactable = seleccionado != null && !equipado;
 
         if (textoBotonVender == null) return;
 
@@ -169,10 +172,15 @@ public class UIPopupInventarioSlot : MonoBehaviour
         {
             textoBotonVender.text = "Vender";
         }
+        else if (equipado)
+        {
+            ventaArmada = false;
+            textoBotonVender.text = "Equipado";
+        }
         else
         {
             long precio = TablaDropsEquipo.PrecioVenta(seleccionado);
-            textoBotonVender.text = ventaArmada ? $"¿Seguro? +{precio} Esq" : $"Vender (+{precio} Esq)";
+            textoBotonVender.text = ventaArmada ? $"¿Seguro? +{precio} Chatarra" : $"Vender (+{precio} Chatarra)";
         }
     }
 
@@ -194,7 +202,7 @@ public class UIPopupInventarioSlot : MonoBehaviour
             marco.color = hay ? EquipoTextos.ColorDeTier(item.tier) : ColorMarcoVacio;
 
         if (texto != null)
-            texto.text = hay ? EquipoTextos.Describir(item) : "<color=#777777>—</color>";
+            texto.text = hay ? EquipoTextos.DescribirDetallado(item) : "<color=#777777>—</color>";
     }
 
     private void LimpiarHijos(Transform t)

@@ -74,7 +74,7 @@ public class UIBandejaNuevoEquipo : MonoBehaviour
     public void Vender()
     {
         if (seleccionado == null || gameManager == null) return;
-
+        if (GestorEquipoDios.Instance != null && GestorEquipoDios.Instance.EstaEquipado(seleccionado)) return;
         if (!ventaArmada)
         {
             ventaArmada = true;
@@ -150,8 +150,11 @@ public class UIBandejaNuevoEquipo : MonoBehaviour
 
     private void ActualizarBotonVender()
     {
+        bool equipado = seleccionado != null && GestorEquipoDios.Instance != null
+                        && GestorEquipoDios.Instance.EstaEquipado(seleccionado);
+
         if (botonVender != null)
-            botonVender.interactable = seleccionado != null;
+            botonVender.interactable = seleccionado != null && !equipado;
 
         if (textoBotonVender == null) return;
 
@@ -159,10 +162,15 @@ public class UIBandejaNuevoEquipo : MonoBehaviour
         {
             textoBotonVender.text = "Vender";
         }
+        else if (equipado)
+        {
+            ventaArmada = false;
+            textoBotonVender.text = "Equipado";
+        }
         else
         {
             long precio = TablaDropsEquipo.PrecioVenta(seleccionado);
-            textoBotonVender.text = ventaArmada ? $"¿Seguro? +{precio} Esq" : $"Vender (+{precio} Esq)";
+            textoBotonVender.text = ventaArmada ? $"¿Seguro? +{precio} Chatarra" : $"Vender (+{precio} Chatarra)";
         }
     }
 

@@ -84,7 +84,7 @@ public class UIAmuletoPrestigio : MonoBehaviour
                 efecto = $"{signo}{bonusTotal:0.#}% ({signo}{bonusPorNivel:0.#}%/nivel)";
             }
 
-            textoNivel.text = $"{etiquetaNivel}   <color=#C8963E>{efecto}</color>";
+             textoNivel.text = $"{etiquetaNivel}   <color=#C77DFF>{efecto}</color>";
         }
 
         if (textoCoste != null)

@@ -46,6 +46,9 @@ public class SaveData
 
     // Nick del jugador para el ranking (campo nuevo al final, retrocompatible).
     public string nick = "";
+    // Chatarra: moneda obtenida al vender equipo. Servirá para re-rolear SOLO los bonus
+    // de las piezas (re-roll futuro, aún no implementado). Campo nuevo, retrocompatible.
+    public long chatarra = 0;
 }
 
 [Serializable]

@@ -15,9 +15,10 @@ public class UITarjetaMejora : MonoBehaviour
     public TextMeshProUGUI textoBotonComprar;
 
     [Header("Colores")]
-    public Color colorComprada = new Color(0.07f, 0.22f, 0.12f);
-    public Color colorDisponible = new Color(0.10f, 0.28f, 0.12f);
-    public Color colorBloqueada = new Color(0.10f, 0.10f, 0.10f);
+    public Color colorComprada = new Color(0.141f, 0.106f, 0.200f);            // #241B33 morado oscuro (hecho)
+    public Color colorDisponibleConDinero = new Color(0.227f, 0.133f, 0.400f); // #3A2266 morado vivo (puedes)
+    public Color colorDisponibleSinDinero = new Color(0.227f, 0.165f, 0.094f); // #3A2A18 ámbar oscuro (sin oro)
+    public Color colorFaltaNivel = new Color(0.102f, 0.102f, 0.133f);          // #1A1A22 gris oscuro (bloqueada)
 
     private PopupMejorasHeroe popupPadre;
     private GameManager gameManager;
@@ -74,54 +75,28 @@ public class UITarjetaMejora : MonoBehaviour
 
         bool puedeComprar = gameManager.PuedeComprarMejora(indiceHeroe, indiceMejora);
 
+        string textoCoste = $"{gameManager.FormatearNumero(mejora.coste)} ₵";
+
         if (mejora.comprada)
-        {
-            AplicarEstadoComprada();
-        }
-        else if (puedeComprar)
-        {
-            AplicarEstadoDisponible(mejora);
-        }
+            AplicarEstado(colorComprada, false, "Comprada");
+        else if (heroe.nivel < mejora.nivelNecesario)
+            AplicarEstado(colorFaltaNivel, false, textoCoste);
+        else if (gameManager.TieneOroSuficiente(mejora.coste))
+            AplicarEstado(colorDisponibleConDinero, puedeComprar, textoCoste); // puedeComprar respeta el orden de la cadena
         else
-        {
-            AplicarEstadoBloqueada(mejora);
-        }
+            AplicarEstado(colorDisponibleSinDinero, false, textoCoste);
     }
 
-    private void AplicarEstadoComprada()
+    private void AplicarEstado(Color color, bool botonActivo, string textoBoton)
     {
         if (textoBotonComprar != null)
-            textoBotonComprar.text = "Comprada";
+            textoBotonComprar.text = textoBoton;
 
         if (botonComprar != null)
-            botonComprar.interactable = false;
+            botonComprar.interactable = botonActivo;
 
         if (imagenFondo != null)
-            imagenFondo.color = colorComprada;
-    }
-
-    private void AplicarEstadoDisponible(Mejora mejora)
-    {
-        if (textoBotonComprar != null)
-            textoBotonComprar.text = $"{gameManager.FormatearNumero(mejora.coste)} ₵";
-
-        if (botonComprar != null)
-            botonComprar.interactable = true;
-
-        if (imagenFondo != null)
-            imagenFondo.color = colorDisponible;
-    }
-
-    private void AplicarEstadoBloqueada(Mejora mejora)
-    {
-        if (textoBotonComprar != null)
-            textoBotonComprar.text = $"{gameManager.FormatearNumero(mejora.coste)} ₵";
-
-        if (botonComprar != null)
-            botonComprar.interactable = false;
-
-        if (imagenFondo != null)
-            imagenFondo.color = colorBloqueada;
+            imagenFondo.color = color;
     }
 
     private string ObtenerTextoEfecto(Mejora mejora)

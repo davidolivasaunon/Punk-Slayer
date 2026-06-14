@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: e59381747eca14c4b8108d2806ad1d26
+guid: 70aa6a68e0a524745b13733003fa5ce1
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 4697793658522290628
-    second: Comun_Arma2_0
+      213: -4432256048817969815
+    second: Tier1_Botas2_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -126,13 +126,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Comun_Arma2_0
+      name: Tier1_Botas2_0
       rect:
         serializedVersion: 2
-        x: 15
-        y: 11
-        width: 342
-        height: 322
+        x: 69
+        y: 83
+        width: 367
+        height: 338
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -141,8 +141,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 4c9cd44417ae13140800000000000000
-      internalID: 4697793658522290628
+      spriteID: 965e0a05b967d72c0800000000000000
+      internalID: -4432256048817969815
       vertices: []
       indices: 
       edges: []
@@ -161,7 +161,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Comun_Arma2_0: 4697793658522290628
+      Tier1_Botas2_0: -4432256048817969815
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

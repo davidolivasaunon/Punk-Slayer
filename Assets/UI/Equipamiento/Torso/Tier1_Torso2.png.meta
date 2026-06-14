@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 674e20c094c7a164cb398c7cf1095791
+guid: d331ee85073ecb846aa8e311863c38d0
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 7369119787385604321
-    second: Comun_Casco1_0
+      213: 4273279255086068211
+    second: Tier1_Torso2_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -126,13 +126,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Comun_Casco1_0
+      name: Tier1_Torso2_0
       rect:
         serializedVersion: 2
-        x: 44
-        y: 150
-        width: 412
-        height: 204
+        x: 60
+        y: 37
+        width: 382
+        height: 419
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -141,8 +141,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 1e8cb62476f544660800000000000000
-      internalID: 7369119787385604321
+      spriteID: 3f1737977dcbd4b30800000000000000
+      internalID: 4273279255086068211
       vertices: []
       indices: 
       edges: []
@@ -161,7 +161,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Comun_Casco1_0: 7369119787385604321
+      Tier1_Torso2_0: 4273279255086068211
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

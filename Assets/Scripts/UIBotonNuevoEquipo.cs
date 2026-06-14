@@ -74,7 +74,7 @@ public class UIBotonNuevoEquipo : MonoBehaviour
             return;
         }
 
-        ItemEquipo item = GeneradorEquipo.GenerarItem(SlotEquipo.Arma, TierEquipo.Epico, 100);
+        ItemEquipo item = GeneradorEquipo.GenerarItem(SlotEquipo.Arma, TierEquipo.Tier3, 100);
         GestorEquipoDios.Instance.AnadirAlInventario(item);
         GestorEquipoDios.Instance.NotificarDrop(item);
         Debug.Log($"[BotonNuevo] TEST drop. NumDropsNuevos = {GestorEquipoDios.Instance.NumDropsNuevos}, suscrito = {suscrito}");

@@ -115,6 +115,10 @@ public class GameManager : MonoBehaviour
     [SerializeField] private int totalPurgasRealizadas = 0;
     [SerializeField] private bool primeraPurgaRealizada = false;
 
+    [Header("Monedas UI")]
+    public TMPro.TextMeshProUGUI textoChatarra;
+    [SerializeField] private long chatarra = 0;
+
     // Preparado para futuros Amuletos.
     // Todavía no se usan en gameplay.
     private List<AmuletoPrestigioSaveData> amuletosPrestigioGuardados = new List<AmuletoPrestigioSaveData>();
@@ -154,7 +158,7 @@ public class GameManager : MonoBehaviour
     [SerializeField] private bool dropsEquipoActivados = true;
     [SerializeField] private double probDropJefe = 0.25;          // 25% en jefes normales
 
-    
+    public event System.Action OnNickCambiado;
 
  
     private async void Start()
@@ -1196,15 +1200,28 @@ public class GameManager : MonoBehaviour
         if (long.MaxValue - esquirlasSagradas < cantidad) esquirlasSagradas = long.MaxValue;
         else esquirlasSagradas += cantidad;
     }
+    public long ObtenerChatarra()
+    {
+        return chatarra;
+    }
+
+    // Suma Chatarra con saturación. La Chatarra se gastará en re-rolear SOLO los bonus del equipo (futuro).
+    public void AnadirChatarra(long cantidad)
+    {
+        if (cantidad <= 0) return;
+        if (long.MaxValue - chatarra < cantidad) chatarra = long.MaxValue;
+        else chatarra += cantidad;
+    }
 
     // Vende un item del equipo por esquirlas.
+    // Vende un item del equipo por Chatarra.
     public long VenderItemEquipo(ItemEquipo item)
     {
         if (item == null || GestorEquipoDios.Instance == null) return 0;
-
+        if (GestorEquipoDios.Instance.EstaEquipado(item)) return 0;   // ← no se vende equipado (cubre Anillo1 y Anillo2)
         long precio = TablaDropsEquipo.PrecioVenta(item);
         GestorEquipoDios.Instance.EliminarDeColeccion(item);
-        AnadirEsquirlasSagradas(precio);
+        AnadirChatarra(precio);
         GuardarPartida();
         return precio;
     }
@@ -1248,6 +1265,7 @@ public class GameManager : MonoBehaviour
     // Guardamos el nick en local SIEMPRE (no depende de la conexión).
     nick = limpio;
     GuardarPartida();
+    OnNickCambiado?.Invoke();
 
     // Intentamos sincronizar con UGS; si falla, el nick local ya quedó guardado
     // y se reintenta en la próxima subida de score.
@@ -1784,6 +1802,10 @@ public class GameManager : MonoBehaviour
         {
             panelTemporizador.SetActive(esNivelDeJefe);
         }
+
+        if (textoChatarra != null)
+            textoChatarra.text = "Chatarra: " + FormatearNumero(chatarra);
+
         ActualizarUIControlPisos();
     }
 
@@ -2058,6 +2080,8 @@ public class GameManager : MonoBehaviour
         esquirlasSagradas = Math.Max(0, data.esquirlasSagradas);
         totalPurgasRealizadas = Mathf.Max(0, data.totalPurgasRealizadas);
         primeraPurgaRealizada = data.primeraPurgaRealizada;
+        
+        chatarra = Math.Max(0, data.chatarra);
 
         amuletosPrestigioGuardados.Clear();
 
@@ -2369,6 +2393,8 @@ public class GameManager : MonoBehaviour
         data.esquirlasSagradas = Math.Max(0, esquirlasSagradas);
         data.totalPurgasRealizadas = Mathf.Max(0, totalPurgasRealizadas);
         data.primeraPurgaRealizada = primeraPurgaRealizada;
+
+        data.chatarra = Math.Max(0, chatarra);
 
         data.amuletosPrestigio.Clear();
 

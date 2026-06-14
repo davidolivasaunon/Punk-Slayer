@@ -41,11 +41,16 @@ public enum PosicionEquipo
 // los pesos de la tabla de drops. El nº de bonus y el multiplicador se auto-ajustan.
 public enum TierEquipo
 {
-    Comun,
-    Raro,
-    Epico,
-    Legendario,
-    Mitico
+    Tier1,   // Residual / Chatarra
+    Tier2,   // Comercial / Civil
+    Tier3,   // Aleación / Reforzado
+    Tier4,   // Sintonizado / Overclocked
+    Tier5,   // Táctico / Seguridad
+    Tier6,   // Militar / Vanguardia
+    Tier7,   // Prototipo / Experimental
+    Tier8,   // Ciber-Icono / Ejecutivo
+    Tier9,   // Nanotecnológico / Glitch
+    Tier10   // Singularidad / Red Profunda
 }
 
 // Stat de combate BASE que lleva toda pieza (según su slot).
@@ -161,10 +166,19 @@ public static class EquipoUtils
     // Una sola palanca para todo el escalado de rarezas. 1.6 = +60% por tier.
     public const double RATIO_TIER = 1.6;
 
-    // Número de bonus rolados según el tier. Auto-extensible: índice + 1.
+    // Número de bonus rolados según el tier.
+    // T1-2: 0 · T3-4: 1 · T5-6: 2 · T7-8: 3 · T9: 4 · T10: 5
     public static int NumBonusPorTier(TierEquipo tier)
     {
-        return (int)tier + 1;
+        switch ((int)tier)
+        {
+            case 0: case 1: return 0;   // Tier1, Tier2
+            case 2: case 3: return 1;   // Tier3, Tier4
+            case 4: case 5: return 2;   // Tier5, Tier6
+            case 6: case 7: return 3;   // Tier7, Tier8
+            case 8: return 4;           // Tier9
+            default: return 5;          // Tier10 (y superiores)
+        }
     }
 
     // Multiplicador de magnitud por tier (afecta stat base y bonus). RATIO_TIER^índice.

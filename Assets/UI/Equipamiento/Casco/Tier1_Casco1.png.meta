@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: b21ef18ad8adee6459b9147635f4dfbd
+guid: ab2916db9ff169d42ad273c32f1d4e08
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -1063535900025111108
-    second: Comun_Guantes2_0
+      213: 4166735725408832851
+    second: Tier1_Casco1_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -126,13 +126,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Comun_Guantes2_0
+      name: Tier1_Casco1_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 3
-        width: 394
-        height: 402
+        x: 44
+        y: 150
+        width: 412
+        height: 204
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -141,8 +141,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: cbdb029dbbf8d31f0800000000000000
-      internalID: -1063535900025111108
+      spriteID: 35d4ce1e01833d930800000000000000
+      internalID: 4166735725408832851
       vertices: []
       indices: 
       edges: []
@@ -161,7 +161,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Comun_Guantes2_0: -1063535900025111108
+      Tier1_Casco1_0: 4166735725408832851
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -242,11 +242,16 @@ public static class EquipoTextos
     {
         switch (t)
         {
-            case TierEquipo.Comun: return "Común";
-            case TierEquipo.Raro: return "Raro";
-            case TierEquipo.Epico: return "Épico";
-            case TierEquipo.Legendario: return "Legendario";
-            case TierEquipo.Mitico: return "Mítico";
+            case TierEquipo.Tier1: return "Residual";
+            case TierEquipo.Tier2: return "Civil";
+            case TierEquipo.Tier3: return "Aleación";
+            case TierEquipo.Tier4: return "Sintonizado";
+            case TierEquipo.Tier5: return "Táctico";
+            case TierEquipo.Tier6: return "Militar";
+            case TierEquipo.Tier7: return "Prototipo";
+            case TierEquipo.Tier8: return "Ejecutivo";
+            case TierEquipo.Tier9: return "Glitch";
+            case TierEquipo.Tier10: return "Singularidad";
             default: return t.ToString();
         }
     }
@@ -255,11 +260,16 @@ public static class EquipoTextos
     {
         switch (t)
         {
-            case TierEquipo.Comun: return "#9D9D9D";
-            case TierEquipo.Raro: return "#4AA3FF";
-            case TierEquipo.Epico: return "#A335EE";
-            case TierEquipo.Legendario: return "#FF8000";
-            case TierEquipo.Mitico: return "#E6CC66";
+            case TierEquipo.Tier1: return "#9CA3AF";   // gris
+            case TierEquipo.Tier2: return "#F1F5F9";   // blanco
+            case TierEquipo.Tier3: return "#34D399";   // verde esmeralda
+            case TierEquipo.Tier4: return "#22D3EE";   // cian
+            case TierEquipo.Tier5: return "#2563EB";   // azul cobalto
+            case TierEquipo.Tier6: return "#EC4899";   // magenta
+            case TierEquipo.Tier7: return "#F97316";   // naranja
+            case TierEquipo.Tier8: return "#FBBF24";   // oro
+            case TierEquipo.Tier9: return "#EF4444";   // rojo
+            case TierEquipo.Tier10: return "#39FF14";  // verde matrix
             default: return "#FFFFFF";
         }
     }
