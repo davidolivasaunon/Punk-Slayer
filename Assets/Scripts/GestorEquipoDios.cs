@@ -86,6 +86,10 @@ public class GestorEquipoDios : MonoBehaviour
         if (EquipoUtils.SlotDePosicion(pos) != item.slot) return false;
         if (!inventario.Contains(item)) return false;
 
+        // La misma pieza no puede ocupar dos posiciones: la quitamos de cualquier otra.
+        for (int i = 0; i < equipado.Length; i++)
+            if (equipado[i] == item) equipado[i] = null;
+
         equipado[(int)pos] = item;
         OnEquipoCambiado?.Invoke();
         return true;
