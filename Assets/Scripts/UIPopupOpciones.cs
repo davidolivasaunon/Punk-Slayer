@@ -4,21 +4,20 @@ using UnityEngine.UI;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // MENÚ DE OPCIONES con dos pestañas: PERFIL y AJUSTES.
-//   • Perfil: muestra el nick e icono, y abre el ranking. El nick se EDITA con el
-//     componente UINick (ponlo en el PanelPerfil con su input/botón/aviso).
-//   • Ajustes: cuenta (vincular / recuperar) vía GestorNube. Las "Opcion X" son
-//     placeholders futuros: NO se tocan aquí.
 //
-// Pon este componente en un objeto SIEMPRE ACTIVO (p. ej. el propio PopupOpciones,
-// que no se desactiva a sí mismo) y asigna como "panelPopup"/"fondoOscuro" lo que
-// se muestra/oculta al abrir y cerrar.
+// CÓMO ABRIR/CERRAR (importante):
+//   El popup se ABRE activando este GameObject y se CIERRA desactivándolo.
+//   • Deja este GameObject DESACTIVADO en la escena (para que arranque oculto).
+//   • El botón de opciones del HUD debe ACTIVARLO. La forma más simple, sin código:
+//       OnClick → arrastra este GameObject → función GameObject.SetActive → ✔ marcado.
+//     (También puedes llamar por código a Abrir() desde un script del HUD.)
+//   • El BotonCerrar (dentro del popup) ya se cablea solo a Cerrar().
+//
+// La vista se prepara sola en OnEnable cada vez que se abre (muestra Perfil y
+// refresca estado), así que no hace falta que esté activo de antemano.
 // ─────────────────────────────────────────────────────────────────────────────
 public class UIPopupOpciones : MonoBehaviour
 {
-    [Header("Mostrar / ocultar (se activan juntos)")]
-    [SerializeField] private GameObject panelPopup;    // PanelCentral
-    [SerializeField] private GameObject fondoOscuro;   // FondoOscuro (opcional)
-
     [Header("Pestañas")]
     [SerializeField] private Button botonPestanaPerfil;
     [SerializeField] private Button botonPestanaAjustes;
@@ -41,40 +40,49 @@ public class UIPopupOpciones : MonoBehaviour
     [SerializeField] private TextMeshProUGUI textoBotonVincular;
     [SerializeField] private TextMeshProUGUI textoBotonRecuperar;
 
-    [Header("Abrir / Cerrar")]
-    [SerializeField] private Button botonAbrirOpciones;
+    [Header("Cerrar")]
     [SerializeField] private Button botonCerrar;
 
     private bool _operacionEnCurso = false;
+    private bool _cableado = false;
 
     private void Awake()
     {
+        Cablear();
+    }
+
+    // Cablea los botones internos del popup. Idempotente (solo una vez).
+    private void Cablear()
+    {
+        if (_cableado) return;
+        _cableado = true;
+
         if (gameManager == null)
             gameManager = FindAnyObjectByType<GameManager>();
 
-        if (botonAbrirOpciones != null) botonAbrirOpciones.onClick.AddListener(Abrir);
         if (botonCerrar != null) botonCerrar.onClick.AddListener(Cerrar);
-
         if (botonPestanaPerfil != null) botonPestanaPerfil.onClick.AddListener(MostrarPerfil);
         if (botonPestanaAjustes != null) botonPestanaAjustes.onClick.AddListener(MostrarAjustes);
-
         if (botonRanking != null) botonRanking.onClick.AddListener(AbrirRanking);
         if (botonVincularCuenta != null) botonVincularCuenta.onClick.AddListener(OnBotonVincular);
         if (botonRecuperarCuenta != null) botonRecuperarCuenta.onClick.AddListener(OnBotonRecuperar);
-
-        Cerrar();
     }
 
     private void OnEnable()
     {
+        Cablear(); // por seguridad, por si se activa antes de un Awake previo
+
         if (GestorNube.Instancia != null)
         {
             GestorNube.Instancia.AlVincularCuenta += OnCuentaVinculada;
             GestorNube.Instancia.AlOcurrirError += OnError;
         }
-
         if (gameManager != null)
             gameManager.OnNickCambiado += ActualizarNick;
+
+        // Preparar la vista cada vez que se abre.
+        LimpiarMensaje();
+        MostrarPerfil();
     }
 
     private void OnDisable()
@@ -84,26 +92,14 @@ public class UIPopupOpciones : MonoBehaviour
             GestorNube.Instancia.AlVincularCuenta -= OnCuentaVinculada;
             GestorNube.Instancia.AlOcurrirError -= OnError;
         }
-
         if (gameManager != null)
             gameManager.OnNickCambiado -= ActualizarNick;
     }
 
     // ── Abrir / Cerrar ──────────────────────────────────────────────────
-    public void Abrir()
-    {
-        if (panelPopup != null) panelPopup.SetActive(true);
-        if (fondoOscuro != null) fondoOscuro.SetActive(true);
-
-        LimpiarMensaje();
-        MostrarPerfil();      // pestaña por defecto
-    }
-
-    public void Cerrar()
-    {
-        if (panelPopup != null) panelPopup.SetActive(false);
-        if (fondoOscuro != null) fondoOscuro.SetActive(false);
-    }
+    // Abrir = activar este objeto (OnEnable hace el resto). Útil si lo llamas por código.
+    public void Abrir()  { gameObject.SetActive(true); }
+    public void Cerrar() { gameObject.SetActive(false); }
 
     // ── Pestañas ────────────────────────────────────────────────────────
     public void MostrarPerfil()
@@ -172,8 +168,6 @@ public class UIPopupOpciones : MonoBehaviour
         MostrarMensaje("Abriendo navegador...");
         ActualizarBotones(false);
 
-        // Recuperar = mismo flujo de login; Unity Auth reconoce la cuenta vinculada
-        // y carga esa partida de la nube.
         await GestorNube.Instancia.IniciarVinculacionCuenta();
 
         _operacionEnCurso = false;
