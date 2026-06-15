@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -80,6 +81,48 @@ public static class TablaDropsEquipo
             tier = TierEquipo.Tier2;
 
         return tier;
+    }
+
+    // ─── Probabilidades por tier (para la tabla de botín de la UI) ───────────
+    // Devuelve, para ese piso, el % (0..100) de cada tier con probabilidad > 0,
+    // normalizado. Usa el MISMO cálculo de pesos y boost que RodarTier, y refleja
+    // su garantía: con superjefe, lo que caería en Tier1 se pasa a Tier2 (mínimo
+    // Tier2), así la tabla es coherente con lo que realmente dropea.
+    public static Dictionary<TierEquipo, float> ProbabilidadesPorTier(int piso, bool esSuperjefe)
+    {
+        int idx = IndiceTramo(Mathf.Max(1, piso));
+        if (esSuperjefe) idx = Mathf.Min(idx + 1, Tramos.Length - 1);
+
+        int[] pesos = Tramos[idx].pesos;
+        int total = 0;
+        for (int i = 0; i < pesos.Length; i++) total += pesos[i];
+
+        var probabilidades = new Dictionary<TierEquipo, float>();
+        if (total <= 0)
+        {
+            probabilidades[TierEquipo.Tier1] = 100f;
+            return probabilidades;
+        }
+
+        // Peso efectivo: con superjefe, el peso de Tier1 se acumula en Tier2.
+        for (int i = 0; i < pesos.Length; i++)
+        {
+            int peso = pesos[i];
+            TierEquipo tier = (TierEquipo)i;
+
+            if (esSuperjefe && tier == TierEquipo.Tier1)
+            {
+                continue; // su peso se contará dentro de Tier2
+            }
+            if (esSuperjefe && tier == TierEquipo.Tier2)
+            {
+                peso += pesos[(int)TierEquipo.Tier1];
+            }
+
+            if (peso > 0)
+                probabilidades[tier] = peso * 100f / total;
+        }
+        return probabilidades;
     }
 
     // ─── Venta / fundido ─────────────────────────────────────────────────────

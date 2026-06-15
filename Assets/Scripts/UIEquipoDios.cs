@@ -238,7 +238,7 @@ public static class EquipoTextos
     }
 
     // ─── Etiquetas ───────────────────────────────────────────────────────────
-    private static string EtiquetaTier(TierEquipo t)
+    public static string EtiquetaTier(TierEquipo t)
     {
         switch (t)
         {
