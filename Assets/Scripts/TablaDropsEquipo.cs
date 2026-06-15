@@ -82,27 +82,6 @@ public static class TablaDropsEquipo
         return tier;
     }
 
-    // ─── Multiplicador de tier ESPERADO (para balance de mazmorras) ──────────
-    // Media de MultiplicadorTier(tier) ponderada por los pesos del tramo de ese
-    // piso. Es de SOLO LECTURA: no altera los drops. Sirve para estimar cuánta
-    // potencia de tier tiene el equipo que el jugador habría farmeado a esa
-    // profundidad, y así dimensionar al jefe de la mazmorra de forma acoplada.
-    public static double MultiplicadorTierEsperado(int piso, bool esSuperjefe)
-    {
-        int idx = IndiceTramo(Mathf.Max(1, piso));
-        if (esSuperjefe) idx = Mathf.Min(idx + 1, Tramos.Length - 1);
-
-        int[] pesos = Tramos[idx].pesos;
-        double sumaPesos = 0.0;
-        double suma = 0.0;
-        for (int i = 0; i < pesos.Length; i++)
-        {
-            sumaPesos += pesos[i];
-            suma += pesos[i] * EquipoUtils.MultiplicadorTier((TierEquipo)i);
-        }
-        return sumaPesos > 0.0 ? suma / sumaPesos : 1.0;
-    }
-
     // ─── Venta / fundido ─────────────────────────────────────────────────────
     // Precio en CHATARRA. Base por tier (×2.5 por tier) × (1 + 1% por piso del item).
     public static long PrecioVenta(ItemEquipo item)
