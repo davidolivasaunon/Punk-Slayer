@@ -119,6 +119,31 @@ public class GameManager : MonoBehaviour
     public TMPro.TextMeshProUGUI textoChatarra;
     [SerializeField] private long chatarra = 0;
 
+    // ─── Progreso de Mazmorra PvE ────────────────────────────────────────────
+    // El GameManager es el "dueño" de estos datos persistentes (como las
+    // esquirlas): así se guardan/cargan con el orden correcto y SOBREVIVEN a la
+    // Purga (ResetearRunPorPurga no los toca). La LÓGICA de mazmorra vive en
+    // ControladorMazmorra, que lee/escribe estos campos por las propiedades.
+    [SerializeField] private int mazmorraNivelSuperado = 0;
+    [SerializeField] private int mazmorraIntentos = 3;
+    [SerializeField] private string mazmorraFechaReset = "";
+
+    public int MazmorraNivelSuperado
+    {
+        get => mazmorraNivelSuperado;
+        set => mazmorraNivelSuperado = Mathf.Max(0, value);
+    }
+    public int MazmorraIntentos
+    {
+        get => mazmorraIntentos;
+        set => mazmorraIntentos = Mathf.Clamp(value, 0, ControladorMazmorra.MAX_INTENTOS_MAZMORRA);
+    }
+    public string MazmorraFechaReset
+    {
+        get => mazmorraFechaReset;
+        set => mazmorraFechaReset = value ?? "";
+    }
+
     // Preparado para futuros Amuletos.
     // Todavía no se usan en gameplay.
     private List<AmuletoPrestigioSaveData> amuletosPrestigioGuardados = new List<AmuletoPrestigioSaveData>();
@@ -2083,6 +2108,12 @@ public class GameManager : MonoBehaviour
         
         chatarra = Math.Max(0, data.chatarra);
 
+        // Progreso de Mazmorra. Retrocompatible: un save antiguo trae 0 / 3 / ""
+        // por los defaults de SaveData, así que arranca en nivel 0 con 3 intentos.
+        mazmorraNivelSuperado = Mathf.Max(0, data.mazmorraNivelSuperado);
+        mazmorraIntentos = Mathf.Clamp(data.mazmorraIntentos, 0, ControladorMazmorra.MAX_INTENTOS_MAZMORRA);
+        mazmorraFechaReset = data.mazmorraFechaReset ?? "";
+
         amuletosPrestigioGuardados.Clear();
 
         if (data.amuletosPrestigio != null)
@@ -2396,6 +2427,11 @@ public class GameManager : MonoBehaviour
 
         data.chatarra = Math.Max(0, chatarra);
 
+        // Progreso de Mazmorra (sobrevive a la Purga).
+        data.mazmorraNivelSuperado = Mathf.Max(0, mazmorraNivelSuperado);
+        data.mazmorraIntentos = Mathf.Clamp(mazmorraIntentos, 0, ControladorMazmorra.MAX_INTENTOS_MAZMORRA);
+        data.mazmorraFechaReset = mazmorraFechaReset ?? "";
+
         data.amuletosPrestigio.Clear();
 
         for (int i = 0; i < amuletosPrestigioGuardados.Count; i++)
@@ -2549,6 +2585,12 @@ public class GameManager : MonoBehaviour
 
         // 5. Resetear amuletos.
         amuletosPrestigioGuardados.Clear();
+
+        // 5b. Resetear progreso de Mazmorra (esto SÍ es un wipe total; la Purga
+        //     normal NO lo toca, por eso no está en ResetearRunPorPurga).
+        mazmorraNivelSuperado = 0;
+        mazmorraIntentos = ControladorMazmorra.MAX_INTENTOS_MAZMORRA;
+        mazmorraFechaReset = "";
 
         // 6. Resetear héroes y mejoras.
         ResetearHeroesPorPurga();
