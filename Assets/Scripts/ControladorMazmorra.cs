@@ -35,6 +35,10 @@ public class ControladorMazmorra : MonoBehaviour
     public event Action OnEstadoCambiado;               // nivel/intentos cambian
     public event Action OnSinIntentos;                  // intento sin intentos
 
+    // Nivel sobre el que actúan los menús de debug de balance (abajo).
+    [Header("Debug de balance")]
+    [SerializeField] private int nivelDebug = 1;
+
     private GameManager gameManager;
 
     private void Awake()
@@ -196,5 +200,69 @@ public class ControladorMazmorra : MonoBehaviour
     private void GuardarPartida()
     {
         if (gameManager != null) gameManager.GuardarPartida();
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // DEBUG DE BALANCE (solo herramientas de editor; no entran en el juego)
+    // Sirven para calibrar GeneradorJefeMazmorra.DIFICULTAD viendo los números
+    // sin pelear a ciegas. Úsalos en Play (el Dios real necesita su equipo).
+    // ─────────────────────────────────────────────────────────────────────────
+
+    // Compara, para 'nivelDebug', el Dios real vs la estimación vs el jefe.
+    [ContextMenu("Debug · Comparar Dios vs Jefe (nivel)")]
+    public void DebugCompararNivel()
+    {
+        Debug.Log(ResumenComparativa(nivelDebug));
+    }
+
+    // Tabla rápida de los primeros niveles para ver la curva de un vistazo.
+    [ContextMenu("Debug · Tabla niveles 1..10")]
+    public void DebugTablaNiveles()
+    {
+        for (int n = 1; n <= 10; n++)
+            Debug.Log(ResumenComparativa(n));
+    }
+
+    private string ResumenComparativa(int nivel)
+    {
+        int piso = GeneradorJefeMazmorra.PisoEquivalente(nivel);
+        StatsCombate jefe = GeneradorJefeMazmorra.Generar(nivel);
+        StatsCombate estimado = GeneradorJefeMazmorra.EstimarEquipoDios(piso);
+
+        // El Dios real puede no estar disponible fuera de Play; lo marcamos.
+        bool hayDios = GestorEquipoDios.Instance != null;
+        StatsCombate dios = hayDios ? StatsCombate.DesdeDios() : estimado;
+
+        // Pronóstico aproximado: daño/golpe medio (con crítico esperado), DPS y
+        // segundos para matar. Da la intuición de si la pelea está calibrada.
+        double dpsDios = DpsAprox(dios, jefe);
+        double dpsJefe = DpsAprox(jefe, dios);
+        double matarJefe = dpsDios > 0 ? jefe.vida / dpsDios : 999;
+        double matarDios = dpsJefe > 0 ? dios.vida / dpsJefe : 999;
+        string pronostico = matarJefe < matarDios
+            ? $"gana DIOS (~{matarJefe:0.#}s vs {matarDios:0.#}s)"
+            : $"gana JEFE (~{matarDios:0.#}s vs {matarJefe:0.#}s)";
+
+        return
+            $"── Nivel {nivel} (piso {piso}) ──\n" +
+            (hayDios ? $"  Dios REAL:  {Linea(dios)}\n" : "  Dios REAL:  (no disponible fuera de Play)\n") +
+            $"  Estimado:   {Linea(estimado)}\n" +
+            $"  JEFE:       {Linea(jefe)}\n" +
+            $"  Pronóstico (sin azar de la simulación): {pronostico}";
+    }
+
+    private static string Linea(StatsCombate s)
+    {
+        return $"atk {s.ataque:0.#} | vida {s.vida:0.#} | def {s.defensa:0.#} | " +
+               $"crit {s.probCritico * 100:0.#}% | dCrit +{s.danoCritico * 100:0.#}% | vel {s.velocidadAtaque:0.##}/s";
+    }
+
+    // DPS aproximado de atacante contra defensor: daño/golpe (fórmula del motor)
+    // × factor de crítico esperado × velocidad. No mete el azar del combate real.
+    private static double DpsAprox(StatsCombate atacante, StatsCombate defensor)
+    {
+        double danoBase = (atacante.ataque * atacante.ataque) / (atacante.ataque + defensor.defensa);
+        double factorCrit = 1.0 + atacante.probCritico * atacante.danoCritico;
+        return danoBase * factorCrit * atacante.velocidadAtaque;
     }
 }
