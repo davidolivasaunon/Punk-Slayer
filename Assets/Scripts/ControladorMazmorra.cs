@@ -2,38 +2,47 @@ using System;
 using UnityEngine;
 
 // ─────────────────────────────────────────────────────────────────────────────
-// RESULTADO DE UNA PELEA DE MAZMORRA  (lo que recibe la UI)
+// RESULTADO DE UNA ACCIÓN DE MAZMORRA  (lo que recibe la UI)
 // ─────────────────────────────────────────────────────────────────────────────
+public enum TipoResultadoMazmorra { Victoria, Derrota, Barrido }
+
 public class ResultadoMazmorra
 {
-    public bool victoria;             // true si ganó el Dios (lado A)
-    public int nivel;                 // nivel de mazmorra jugado
-    public ResultadoCombate resultado; // resultado crudo del motor de combate
-    public ItemEquipo recompensa;     // pieza obtenida (null si derrota)
+    public TipoResultadoMazmorra tipo;
+    public int nivel;                   // nivel jugado
+    public ResultadoCombate resultado;  // del motor; null en Barrido
+    public ItemEquipo recompensa;       // pieza obtenida; null si Derrota
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// CONTROLADOR DE MAZMORRA PvE  (MonoBehaviour: lógica del modo)
-// · Mazmorra de niveles infinitos. Cada nivel es UNA pelea del Dios contra un
-//   jefe de stats escalados (GeneradorJefeMazmorra). Al ganar, suelta equipo.
-// · 3 intentos diarios que SOLO se gastan al GANAR. Perder es reintento gratis.
-// · Puedes pelear el nivel nuevo (superado+1) o farmear cualquier nivel ≤ superado.
-// · El ESTADO persistente (nivel superado, intentos, fecha de reset) lo guarda el
-//   GameManager (sobrevive a la Purga); este controlador solo aplica la lógica.
-// · No toca el idle, el motor ni el resto de la serialización.
+// CONTROLADOR DE MAZMORRAS PvE  (MonoBehaviour: lógica del modo)
+// · Cada mazmorra (por id) lleva SU progreso y SUS intentos (EstadoMazmorra).
+// · Cada nivel es UNA pelea del Dios contra un jefe escalado. Dos acciones:
+//     - PELEAR  (nivel nuevo = nivelSuperado+1): se simula el combate; al ganar
+//       sube el nivel, gasta intento y suelta equipo.
+//     - BARRIDO (nivel ya superado): instantáneo, sin simular; suelta equipo y
+//       gasta intento. No cambia el nivel superado.
+// · 3 intentos diarios POR mazmorra; solo se gastan al ganar un Pelear o al
+//   hacer un Barrido. Perder no gasta. Reset por fecha UTC.
+// · El ESTADO persistente lo guarda el GameManager (sobrevive a la Purga); este
+//   controlador solo aplica la lógica. No toca el idle, el motor ni la demás
+//   serialización.
 // ─────────────────────────────────────────────────────────────────────────────
 public class ControladorMazmorra : MonoBehaviour
 {
     public static ControladorMazmorra Instance { get; private set; }
 
+    // Id de la (única, por ahora) mazmorra de equipo.
+    public const string ID_EQUIPO = "equipo";
+
     // ─── Constantes de balance (todas juntas) ────────────────────────────────
-    public const int MAX_INTENTOS_MAZMORRA = 3;   // intentos diarios
-    public const int PIEZAS_POR_VICTORIA = 1;     // recompensas por victoria
+    public const int MAX_INTENTOS_MAZMORRA = 3;   // intentos diarios por mazmorra
+    public const int PIEZAS_POR_VICTORIA = 1;     // recompensas por completar nivel
 
     // ─── Eventos para la UI ──────────────────────────────────────────────────
-    public event Action<ResultadoMazmorra> OnResultado; // tras cada pelea
+    public event Action<ResultadoMazmorra> OnResultado; // tras Pelear/Barrido
     public event Action OnEstadoCambiado;               // nivel/intentos cambian
-    public event Action OnSinIntentos;                  // intento sin intentos
+    public event Action OnSinIntentos;                  // se intentó jugar sin intentos
 
     // Nivel sobre el que actúan los menús de debug de balance (abajo).
     [Header("Debug de balance")]
@@ -51,113 +60,152 @@ public class ControladorMazmorra : MonoBehaviour
     {
         // GameManager no es singleton; lo buscamos una vez (es el dueño del estado).
         gameManager = FindAnyObjectByType<GameManager>();
+    }
 
-        // Reset diario al iniciar el juego (idempotente: solo actúa si cambió el día).
-        if (ComprobarResetDiario())
+    // ─── Estado por mazmorra ─────────────────────────────────────────────────
+    // Busca el estado por id; si no existe, lo crea con defaults. Aplica el reset
+    // diario y, si cambió algo, guarda. Devuelve null solo si no hay GameManager.
+    public EstadoMazmorra ObtenerEstado(string id)
+    {
+        if (gameManager == null) return null;
+
+        EstadoMazmorra estado = gameManager.Mazmorras.Find(m => m != null && m.id == id);
+        if (estado == null)
         {
-            GuardarPartida();
-            OnEstadoCambiado?.Invoke();
-        }
-    }
-
-    // ─── Consulta de estado ──────────────────────────────────────────────────
-    public int NivelABatir()
-    {
-        // El nivel a batir es el primero NO superado.
-        return (gameManager != null ? gameManager.MazmorraNivelSuperado : 0) + 1;
-    }
-
-    public int IntentosRestantes()
-    {
-        return gameManager != null ? gameManager.MazmorraIntentos : 0;
-    }
-
-    public bool PuedePelear()
-    {
-        return IntentosRestantes() > 0;
-    }
-
-    // Que la UI lo llame al abrir el panel: refresca el reset diario.
-    public void RefrescarEstado()
-    {
-        if (ComprobarResetDiario())
-        {
-            GuardarPartida();
-        }
-        OnEstadoCambiado?.Invoke();
-    }
-
-    // ─── Pelea de un nivel ───────────────────────────────────────────────────
-    // 1 <= nivel <= NivelABatir(). Se clampa por seguridad.
-    public void IntentarNivel(int nivel)
-    {
-        // 1. Reset diario si toca (antes de mirar los intentos).
-        if (ComprobarResetDiario())
-        {
-            GuardarPartida();
-            OnEstadoCambiado?.Invoke();
+            estado = new EstadoMazmorra
+            {
+                id = id,
+                nivelSuperado = 0,
+                intentos = MAX_INTENTOS_MAZMORRA,
+                fechaReset = ""
+            };
+            gameManager.Mazmorras.Add(estado);
         }
 
-        // Robustez: sin equipo del Dios no se puede pelear (no petar).
-        if (GestorEquipoDios.Instance == null)
+        // Sanea valores por si vinieran corruptos de un save manipulado.
+        estado.nivelSuperado = Mathf.Max(0, estado.nivelSuperado);
+        estado.intentos = Mathf.Clamp(estado.intentos, 0, MAX_INTENTOS_MAZMORRA);
+
+        if (ComprobarResetDiario(estado))
+            GuardarPartida();
+
+        return estado;
+    }
+
+    public int NivelABatir(string id)
+    {
+        EstadoMazmorra e = ObtenerEstado(id);
+        return (e != null ? e.nivelSuperado : 0) + 1;
+    }
+
+    public int IntentosRestantes(string id)
+    {
+        EstadoMazmorra e = ObtenerEstado(id);
+        return e != null ? e.intentos : 0;
+    }
+
+    // Piso equivalente del que sale el botín de un nivel (para la UI de tabla).
+    public int NivelEquipoBotin(string id, int nivel)
+    {
+        return GeneradorJefeMazmorra.PisoEquivalente(nivel);
+    }
+
+    // Probabilidades por tier del botín de un nivel (para pintar la tabla).
+    public System.Collections.Generic.Dictionary<TierEquipo, float> ProbabilidadesBotin(string id, int nivel)
+    {
+        int piso = GeneradorJefeMazmorra.PisoEquivalente(nivel);
+        return TablaDropsEquipo.ProbabilidadesPorTier(piso, esSuperjefe: true);
+    }
+
+    // ─── Jugar un nivel (Pelear si es nuevo, Barrido si ya superado) ─────────
+    public void Jugar(string id, int nivel)
+    {
+        EstadoMazmorra estado = ObtenerEstado(id);
+        if (estado == null)
         {
-            Debug.LogWarning("Mazmorra: GestorEquipoDios.Instance es null; no se puede pelear.");
+            Debug.LogWarning("Mazmorra: no hay GameManager; no se puede jugar.");
             return;
         }
 
-        // 2. Sin intentos → avisar por evento y salir.
-        if (!PuedePelear())
+        // Robustez: sin equipo del Dios no se puede jugar (no petar).
+        if (GestorEquipoDios.Instance == null)
+        {
+            Debug.LogWarning("Mazmorra: GestorEquipoDios.Instance es null; no se puede jugar.");
+            return;
+        }
+
+        int nivelABatir = estado.nivelSuperado + 1;
+        nivel = Mathf.Clamp(nivel, 1, nivelABatir);
+
+        // Sin intentos → avisar y salir (ni Pelear ni Barrido).
+        if (estado.intentos <= 0)
         {
             OnSinIntentos?.Invoke();
             return;
         }
 
-        // Clamp del nivel a [1, NivelABatir()].
-        int nivelABatir = NivelABatir();
-        nivel = Mathf.Clamp(nivel, 1, nivelABatir);
+        bool esNuevo = (nivel == nivelABatir);
+        ResultadoMazmorra rm;
 
-        // 3. Stats del Dios (real) y del jefe (escalado por nivel).
-        StatsCombate dios = StatsCombate.DesdeDios();
-        StatsCombate jefe = GeneradorJefeMazmorra.Generar(nivel);
-
-        // 4. Simular. Semilla aleatoria por pelea (no necesita determinismo aquí).
-        int semilla = System.Environment.TickCount;
-        ResultadoCombate r = MotorCombate.Simular(dios, jefe, semilla);
-
-        bool victoria = r.ganador == LadoCombate.A; // Dios = lado A
-        ItemEquipo recompensa = null;
-
-        if (victoria)
+        if (esNuevo)
         {
-            // 5. Victoria: gasta 1 intento, sube el nivel si era el nuevo, recompensa.
-            if (gameManager != null)
-                gameManager.MazmorraIntentos = Mathf.Max(0, gameManager.MazmorraIntentos - 1);
+            // ── PELEAR: se simula el combate ──
+            StatsCombate dios = StatsCombate.DesdeDios();
+            StatsCombate jefe = GeneradorJefeMazmorra.Generar(nivel);
+            int semilla = System.Environment.TickCount; // aleatorio por pelea
+            ResultadoCombate r = MotorCombate.Simular(dios, jefe, semilla);
 
-            // Solo sube el nivel superado si peleabas el nivel NUEVO (no farmeando).
-            if (nivel == nivelABatir && gameManager != null)
-                gameManager.MazmorraNivelSuperado = gameManager.MazmorraNivelSuperado + 1;
+            bool victoria = r.ganador == LadoCombate.A; // Dios = lado A
 
-            recompensa = GenerarRecompensa(nivel);
+            if (victoria)
+            {
+                estado.intentos = Mathf.Max(0, estado.intentos - 1);
+                estado.nivelSuperado = nivel;             // sube el progreso
+                ItemEquipo pieza = GenerarRecompensa(nivel);
+                GuardarPartida();
 
-            GuardarPartida();
+                rm = new ResultadoMazmorra
+                {
+                    tipo = TipoResultadoMazmorra.Victoria,
+                    nivel = nivel,
+                    resultado = r,
+                    recompensa = pieza
+                };
+            }
+            else
+            {
+                // Derrota: no se descuenta intento; reintento gratis.
+                rm = new ResultadoMazmorra
+                {
+                    tipo = TipoResultadoMazmorra.Derrota,
+                    nivel = nivel,
+                    resultado = r,
+                    recompensa = null
+                };
+            }
         }
-        // 6. Derrota: no se descuenta intento; reintento gratis.
-
-        ResultadoMazmorra rm = new ResultadoMazmorra
+        else
         {
-            victoria = victoria,
-            nivel = nivel,
-            resultado = r,
-            recompensa = recompensa
-        };
+            // ── BARRIDO: instantáneo, sin simular ──
+            estado.intentos = Mathf.Max(0, estado.intentos - 1);
+            ItemEquipo pieza = GenerarRecompensa(nivel);
+            GuardarPartida();
+
+            rm = new ResultadoMazmorra
+            {
+                tipo = TipoResultadoMazmorra.Barrido,
+                nivel = nivel,
+                resultado = null,
+                recompensa = pieza
+            };
+        }
 
         OnResultado?.Invoke(rm);
         OnEstadoCambiado?.Invoke();
     }
 
     // ─── Recompensa (equipo) ─────────────────────────────────────────────────
-    // Tier con boost de superjefe (tiers altos algo más probables, justificado por
-    // los intentos limitados). Slot aleatorio entre los 8. nivelItem = pisoEquiv.
+    // Tier con boost de superjefe, slot aleatorio, nivelItem = piso equivalente.
     private ItemEquipo GenerarRecompensa(int nivel)
     {
         int pisoEquivalente = GeneradorJefeMazmorra.PisoEquivalente(nivel);
@@ -165,10 +213,8 @@ public class ControladorMazmorra : MonoBehaviour
 
         for (int i = 0; i < PIEZAS_POR_VICTORIA; i++)
         {
-            // Boost de tiers altos vía el flag de superjefe de la tabla de drops.
             TierEquipo tier = TablaDropsEquipo.RodarTier(pisoEquivalente, esSuperjefe: true);
 
-            // Slot aleatorio entre los 8 tipos de pieza.
             int numSlots = Enum.GetValues(typeof(SlotEquipo)).Length;
             SlotEquipo slot = (SlotEquipo)UnityEngine.Random.Range(0, numSlots);
 
@@ -177,21 +223,19 @@ public class ControladorMazmorra : MonoBehaviour
             ultima = item;
         }
 
-        // Devolvemos la última pieza como representativa para mostrar en la UI.
-        return ultima;
+        return ultima; // pieza representativa para la UI
     }
 
-    // ─── Reset diario por fecha UTC ──────────────────────────────────────────
-    // Devuelve true si ha reseteado los intentos (cambió el día).
-    private bool ComprobarResetDiario()
+    // ─── Reset diario por fecha UTC (por mazmorra) ───────────────────────────
+    private bool ComprobarResetDiario(EstadoMazmorra estado)
     {
-        if (gameManager == null) return false;
+        if (estado == null) return false;
 
         string hoy = System.DateTime.UtcNow.ToString("yyyy-MM-dd");
-        if (gameManager.MazmorraFechaReset != hoy)
+        if (estado.fechaReset != hoy)
         {
-            gameManager.MazmorraIntentos = MAX_INTENTOS_MAZMORRA;
-            gameManager.MazmorraFechaReset = hoy;
+            estado.intentos = MAX_INTENTOS_MAZMORRA;
+            estado.fechaReset = hoy;
             return true;
         }
         return false;
@@ -208,14 +252,12 @@ public class ControladorMazmorra : MonoBehaviour
     // sin pelear a ciegas. Úsalos en Play (el Dios real necesita su equipo).
     // ─────────────────────────────────────────────────────────────────────────
 
-    // Compara, para 'nivelDebug', el Dios real vs la estimación vs el jefe.
     [ContextMenu("Debug · Comparar Dios vs Jefe (nivel)")]
     public void DebugCompararNivel()
     {
         Debug.Log(ResumenComparativa(nivelDebug));
     }
 
-    // Tabla rápida de los primeros niveles para ver la curva de un vistazo.
     [ContextMenu("Debug · Tabla niveles 1..10")]
     public void DebugTablaNiveles()
     {
@@ -229,12 +271,9 @@ public class ControladorMazmorra : MonoBehaviour
         StatsCombate jefe = GeneradorJefeMazmorra.Generar(nivel);
         StatsCombate estimado = GeneradorJefeMazmorra.EstimarEquipoDios(piso);
 
-        // El Dios real puede no estar disponible fuera de Play; lo marcamos.
         bool hayDios = GestorEquipoDios.Instance != null;
         StatsCombate dios = hayDios ? StatsCombate.DesdeDios() : estimado;
 
-        // Pronóstico aproximado: daño/golpe medio (con crítico esperado), DPS y
-        // segundos para matar. Da la intuición de si la pelea está calibrada.
         double dpsDios = DpsAprox(dios, jefe);
         double dpsJefe = DpsAprox(jefe, dios);
         double matarJefe = dpsDios > 0 ? jefe.vida / dpsDios : 999;
@@ -257,8 +296,6 @@ public class ControladorMazmorra : MonoBehaviour
                $"crit {s.probCritico * 100:0.#}% | dCrit +{s.danoCritico * 100:0.#}% | vel {s.velocidadAtaque:0.##}/s";
     }
 
-    // DPS aproximado de atacante contra defensor: daño/golpe (fórmula del motor)
-    // × factor de crítico esperado × velocidad. No mete el azar del combate real.
     private static double DpsAprox(StatsCombate atacante, StatsCombate defensor)
     {
         double danoBase = (atacante.ataque * atacante.ataque) / (atacante.ataque + defensor.defensa);

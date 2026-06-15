@@ -50,13 +50,22 @@ public class SaveData
     // de las piezas (re-roll futuro, aún no implementado). Campo nuevo, retrocompatible.
     public long chatarra = 0;
 
-    // ─── Mazmorra PvE (niveles infinitos) ────────────────────────────────────
-    // Campos nuevos al final → retrocompatibles: un save antiguo (sin estos
-    // datos) arranca con nivel 0 superado y 3 intentos. NO se resetean con la
+    // ─── Mazmorras PvE ────────────────────────────────────────────────────────
+    // Estado POR mazmorra (intentos y progreso propios de cada tipo). Campo nuevo
+    // al final → retrocompatible: un save antiguo trae la lista vacía y los estados
+    // se crean al vuelo con defaults (nivel 0, 3 intentos). NO se resetea con la
     // Purga Sagrada (el progreso de mazmorra sobrevive al prestigio).
-    public int mazmorraNivelSuperado = 0;   // nivel más alto completado (0 = ninguno)
-    public int mazmorraIntentos = 3;        // intentos restantes hoy
-    public string mazmorraFechaReset = "";  // "yyyy-MM-dd" (UTC) del último reset
+    public List<EstadoMazmorra> mazmorras = new List<EstadoMazmorra>();
+}
+
+// Estado persistente de UNA mazmorra (identificada por su id de tipo).
+[Serializable]
+public class EstadoMazmorra
+{
+    public string id;               // identificador del tipo, ej. "equipo"
+    public int nivelSuperado = 0;   // nivel más alto completado (0 = ninguno)
+    public int intentos = 3;        // intentos restantes hoy
+    public string fechaReset = "";  // "yyyy-MM-dd" (UTC) del último reset
 }
 
 [Serializable]

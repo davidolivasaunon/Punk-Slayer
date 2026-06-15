@@ -1,49 +1,68 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
 // ─────────────────────────────────────────────────────────────────────────────
-// UI DE LA MAZMORRA PvE
-// · Cablea los botones y textos a ControladorMazmorra (la lógica vive ahí).
-// · Selector de nivel con botones −/+ acotado a [1, NivelABatir()].
-// · Muestra el resultado de la pelea y, si hubo, la pieza de recompensa.
-// Asigna en el inspector todas las referencias marcadas con [SerializeField].
+// UI DE LA PANTALLA DE UNA MAZMORRA  (mockups 2 y 3)
+// · Cabecera (nombre, "Recompensa: equipo", pill de intentos).
+// · Selector de nivel a jugar (− valor +), con etiqueta "no superado"/"superado".
+// · Botón principal que cambia de texto: "Pelear" (nivel nuevo) / "Barrido" (ya
+//   superado). Llama a ControladorMazmorra.Jugar(id, nivel).
+// · Panel de tabla de botín (se abre desde "Ver tabla de botín").
+// · Panel de resultado tras jugar.
+// Asigna en el inspector las referencias [SerializeField]. La lógica vive en
+// ControladorMazmorra; aquí solo se pinta y se cablea.
 // ─────────────────────────────────────────────────────────────────────────────
 public class UIMazmorra : MonoBehaviour
 {
     [Header("Lógica")]
-    [SerializeField] private ControladorMazmorra controlador; // si null, se busca en escena
+    [SerializeField] private ControladorMazmorra controlador; // si null, se busca
+    [Tooltip("Id de la mazmorra que muestra esta pantalla (ej. \"equipo\").")]
+    [SerializeField] private string idMazmorra = ControladorMazmorra.ID_EQUIPO;
 
-    [Header("Estado (textos)")]
-    [SerializeField] private TextMeshProUGUI textoNivelABatir;    // "Nivel a batir: N"
-    [SerializeField] private TextMeshProUGUI textoNivelSuperado;  // "Máx. superado: M"
-    [SerializeField] private TextMeshProUGUI textoIntentos;       // "X / 3"
+    [Header("Cabecera")]
+    [SerializeField] private GameObject panelMazmorra;          // la pantalla en sí
+    [SerializeField] private TextMeshProUGUI textoNombre;       // "Cámara del Botín"
+    [SerializeField] private TextMeshProUGUI textoIntentos;     // pill "3/3"
 
     [Header("Selector de nivel")]
-    [SerializeField] private TextMeshProUGUI textoNivelSeleccionado; // muestra el nivel elegido
+    [SerializeField] private TextMeshProUGUI textoNivel;        // número grande
+    [SerializeField] private TextMeshProUGUI textoEstadoNivel;  // "no superado"/"superado"
     [SerializeField] private Button botonMenos;
     [SerializeField] private Button botonMas;
-    [SerializeField] private Button botonPelear;
 
-    [Header("Panel de resultado")]
-    [SerializeField] private GameObject panelResultado;          // se activa al pelear
-    [SerializeField] private TextMeshProUGUI textoResultado;     // desenlace del combate
-    [SerializeField] private TextMeshProUGUI textoRecompensa;    // pieza obtenida (con color de tier)
+    [Header("Botón principal")]
+    [SerializeField] private Button botonPrincipal;             // Pelear / Barrido
+    [SerializeField] private TextMeshProUGUI textoBotonPrincipal;
+
+    [Header("Tabla de botín (mockup 3)")]
+    [SerializeField] private Button botonVerBotin;
+    [SerializeField] private GameObject panelBotin;
+    [SerializeField] private TextMeshProUGUI textoNivelEquipo;  // "~600"
+    [SerializeField] private Transform contenedorFilasBotin;    // padre de las filas
+    [SerializeField] private UIFilaBotin prefabFilaBotin;       // prefab de fila
+    [SerializeField] private Button botonCerrarBotin;
+
+    [Header("Resultado")]
+    [SerializeField] private GameObject panelResultado;
+    [SerializeField] private TextMeshProUGUI textoResultado;
+    [SerializeField] private TextMeshProUGUI textoRecompensa;
     [SerializeField] private Button botonCerrarResultado;
 
-    // Nivel elegido en el selector (por defecto, el nivel a batir).
     private int nivelSeleccionado = 1;
-
+    private readonly List<UIFilaBotin> filasBotin = new List<UIFilaBotin>();
     private GameManager gameManager;
 
     private void Awake()
     {
         if (controlador == null) controlador = FindAnyObjectByType<ControladorMazmorra>();
 
-        // Cableado de botones por código.
         if (botonMenos != null) botonMenos.onClick.AddListener(() => CambiarNivel(-1));
         if (botonMas != null) botonMas.onClick.AddListener(() => CambiarNivel(+1));
-        if (botonPelear != null) botonPelear.onClick.AddListener(Pelear);
+        if (botonPrincipal != null) botonPrincipal.onClick.AddListener(Jugar);
+        if (botonVerBotin != null) botonVerBotin.onClick.AddListener(AbrirBotin);
+        if (botonCerrarBotin != null) botonCerrarBotin.onClick.AddListener(CerrarBotin);
         if (botonCerrarResultado != null) botonCerrarResultado.onClick.AddListener(CerrarResultado);
     }
 
@@ -57,17 +76,10 @@ public class UIMazmorra : MonoBehaviour
         if (controlador != null)
         {
             controlador.OnResultado += MostrarResultado;
-            controlador.OnEstadoCambiado += RefrescarEstado;
+            controlador.OnEstadoCambiado += Refrescar;
             controlador.OnSinIntentos += AvisarSinIntentos;
-
-            // Al abrir el panel: refresca reset diario y estado.
-            controlador.RefrescarEstado();
         }
-
-        // Por defecto, el selector apunta al nivel a batir.
-        nivelSeleccionado = NivelABatir();
-        if (panelResultado != null) panelResultado.SetActive(false);
-        RefrescarEstado();
+        Refrescar(); // por si la pantalla se muestra sin pasar por Abrir()
     }
 
     private void OnDisable()
@@ -75,55 +87,134 @@ public class UIMazmorra : MonoBehaviour
         if (controlador != null)
         {
             controlador.OnResultado -= MostrarResultado;
-            controlador.OnEstadoCambiado -= RefrescarEstado;
+            controlador.OnEstadoCambiado -= Refrescar;
             controlador.OnSinIntentos -= AvisarSinIntentos;
         }
     }
 
+    // ─── Apertura de la pantalla (la llama el selector de mazmorras) ─────────
+    public void Abrir(string id)
+    {
+        idMazmorra = id;
+        if (panelMazmorra != null) panelMazmorra.SetActive(true);
+        if (panelBotin != null) panelBotin.SetActive(false);
+        if (panelResultado != null) panelResultado.SetActive(false);
+
+        // Por defecto, el selector apunta al nivel a batir (el primero no superado).
+        nivelSeleccionado = NivelABatir();
+        Refrescar();
+    }
+
+    public void Cerrar()
+    {
+        if (panelMazmorra != null) panelMazmorra.SetActive(false);
+    }
+
     private int NivelABatir()
     {
-        return controlador != null ? controlador.NivelABatir() : 1;
+        return controlador != null ? controlador.NivelABatir(idMazmorra) : 1;
     }
 
     // ─── Selector de nivel ───────────────────────────────────────────────────
     private void CambiarNivel(int delta)
     {
         nivelSeleccionado = Mathf.Clamp(nivelSeleccionado + delta, 1, NivelABatir());
-        RefrescarEstado();
+        Refrescar();
     }
 
-    private void Pelear()
+    private void Jugar()
     {
         if (controlador == null) return;
-        controlador.IntentarNivel(nivelSeleccionado);
+        controlador.Jugar(idMazmorra, nivelSeleccionado);
     }
 
-    // ─── Refresco de textos de estado ────────────────────────────────────────
-    private void RefrescarEstado()
+    // ─── Refresco de la pantalla ─────────────────────────────────────────────
+    private void Refrescar()
     {
         int nivelABatir = NivelABatir();
-        // El nivel seleccionado nunca debe pasarse del batible.
         nivelSeleccionado = Mathf.Clamp(nivelSeleccionado, 1, nivelABatir);
 
-        if (textoNivelABatir != null)
-            textoNivelABatir.text = $"Nivel a batir: {nivelABatir}";
-        if (textoNivelSuperado != null)
-        {
-            int superado = controlador != null ? nivelABatir - 1 : 0;
-            textoNivelSuperado.text = $"Máx. superado: {superado}";
-        }
+        if (textoNombre != null) textoNombre.text = "Cámara del Botín";
+
         if (textoIntentos != null)
         {
-            int intentos = controlador != null ? controlador.IntentosRestantes() : 0;
-            textoIntentos.text = $"{intentos} / {ControladorMazmorra.MAX_INTENTOS_MAZMORRA}";
+            int intentos = controlador != null ? controlador.IntentosRestantes(idMazmorra) : 0;
+            textoIntentos.text = $"{intentos}/{ControladorMazmorra.MAX_INTENTOS_MAZMORRA}";
         }
-        if (textoNivelSeleccionado != null)
-            textoNivelSeleccionado.text = nivelSeleccionado.ToString();
 
-        // Botones del selector: deshabilitar en los topes.
+        if (textoNivel != null) textoNivel.text = nivelSeleccionado.ToString();
+
+        bool esNuevo = (nivelSeleccionado == nivelABatir);
+        if (textoEstadoNivel != null)
+            textoEstadoNivel.text = esNuevo ? "no superado" : "superado";
+
+        // El botón principal cambia según el nivel.
+        if (textoBotonPrincipal != null)
+            textoBotonPrincipal.text = esNuevo ? "Pelear" : "Barrido";
+
+        bool puede = controlador != null && controlador.IntentosRestantes(idMazmorra) > 0;
+        if (botonPrincipal != null) botonPrincipal.interactable = puede;
         if (botonMenos != null) botonMenos.interactable = nivelSeleccionado > 1;
         if (botonMas != null) botonMas.interactable = nivelSeleccionado < nivelABatir;
-        if (botonPelear != null) botonPelear.interactable = controlador != null && controlador.PuedePelear();
+
+        // Si la tabla de botín está abierta, recalcúlala para el nivel actual.
+        if (panelBotin != null && panelBotin.activeSelf)
+            PintarBotin();
+    }
+
+    // ─── Tabla de botín ──────────────────────────────────────────────────────
+    private void AbrirBotin()
+    {
+        if (panelBotin != null) panelBotin.SetActive(true);
+        PintarBotin();
+    }
+
+    private void CerrarBotin()
+    {
+        if (panelBotin != null) panelBotin.SetActive(false);
+    }
+
+    private void PintarBotin()
+    {
+        if (controlador == null) return;
+
+        int nivelEquipo = controlador.NivelEquipoBotin(idMazmorra, nivelSeleccionado);
+        if (textoNivelEquipo != null) textoNivelEquipo.text = "~" + nivelEquipo;
+
+        Dictionary<TierEquipo, float> probs = controlador.ProbabilidadesBotin(idMazmorra, nivelSeleccionado);
+
+        // Reutilizamos/creamos filas para no instanciar de más cada refresco.
+        int idx = 0;
+        // Recorremos los tiers en orden para una lista consistente.
+        for (int t = 0; t < System.Enum.GetValues(typeof(TierEquipo)).Length; t++)
+        {
+            TierEquipo tier = (TierEquipo)t;
+            if (!probs.TryGetValue(tier, out float pct) || pct <= 0f) continue;
+
+            UIFilaBotin fila = ObtenerFila(idx);
+            if (fila != null) fila.Configurar(tier, pct);
+            idx++;
+        }
+
+        // Oculta filas sobrantes de un nivel anterior con más tiers.
+        for (int i = idx; i < filasBotin.Count; i++)
+            if (filasBotin[i] != null) filasBotin[i].gameObject.SetActive(false);
+    }
+
+    private UIFilaBotin ObtenerFila(int idx)
+    {
+        if (prefabFilaBotin == null || contenedorFilasBotin == null) return null;
+
+        if (idx < filasBotin.Count)
+        {
+            filasBotin[idx].gameObject.SetActive(true);
+            return filasBotin[idx];
+        }
+
+        UIFilaBotin nueva = Instantiate(prefabFilaBotin, contenedorFilasBotin);
+        nueva.gameObject.SetActive(true);
+        filasBotin.Add(nueva);
+        return nueva;
     }
 
     // ─── Panel de resultado ──────────────────────────────────────────────────
@@ -131,26 +222,37 @@ public class UIMazmorra : MonoBehaviour
     {
         if (panelResultado != null) panelResultado.SetActive(true);
 
-        if (textoResultado != null && rm.resultado != null)
+        if (textoResultado != null)
         {
-            ResultadoCombate r = rm.resultado;
-            string ganador = rm.victoria ? "¡VICTORIA!" : "Derrota";
-            textoResultado.text =
-                $"{ganador}  (nivel {rm.nivel})\n" +
-                $"Vida Dios: {Fmt(r.vidaRestanteA)}  ({r.porcentajeVidaA * 100:0.#}%)\n" +
-                $"Vida Jefe: {Fmt(r.vidaRestanteB)}  ({r.porcentajeVidaB * 100:0.#}%)\n" +
-                $"Duración: {r.duracionSimulada:0.##}s" +
-                (r.terminoPorTiempo ? " (por tiempo)" : "");
+            switch (rm.tipo)
+            {
+                case TipoResultadoMazmorra.Victoria:
+                    textoResultado.text = $"¡VICTORIA!  (nivel {rm.nivel})\n" + ResumenCombate(rm.resultado);
+                    break;
+                case TipoResultadoMazmorra.Derrota:
+                    textoResultado.text = $"Derrota  (nivel {rm.nivel})\n" + ResumenCombate(rm.resultado);
+                    break;
+                case TipoResultadoMazmorra.Barrido:
+                    textoResultado.text = $"Barrido  (nivel {rm.nivel})\nRecompensa directa, sin combate.";
+                    break;
+            }
         }
 
-        // Recompensa: nombre/descr. con color de tier (reutiliza EquipoTextos).
         if (textoRecompensa != null)
         {
-            if (rm.recompensa != null)
-                textoRecompensa.text = "Recompensa: " + EquipoTextos.Describir(rm.recompensa);
-            else
-                textoRecompensa.text = "";
+            textoRecompensa.text = rm.recompensa != null
+                ? "Recompensa: " + EquipoTextos.Describir(rm.recompensa)
+                : "";
         }
+    }
+
+    private string ResumenCombate(ResultadoCombate r)
+    {
+        if (r == null) return "";
+        return
+            $"Vida Dios: {Fmt(r.vidaRestanteA)} ({r.porcentajeVidaA * 100:0.#}%)\n" +
+            $"Vida Jefe: {Fmt(r.vidaRestanteB)} ({r.porcentajeVidaB * 100:0.#}%)\n" +
+            $"Duración: {r.duracionSimulada:0.##}s" + (r.terminoPorTiempo ? " (por tiempo)" : "");
     }
 
     private void AvisarSinIntentos()
@@ -166,7 +268,6 @@ public class UIMazmorra : MonoBehaviour
         if (panelResultado != null) panelResultado.SetActive(false);
     }
 
-    // Usa GameManager.FormatearNumero si hay GameManager; si no, formato simple.
     private string Fmt(double v)
     {
         return gameManager != null ? gameManager.FormatearNumero(v) : v.ToString("0.##");
