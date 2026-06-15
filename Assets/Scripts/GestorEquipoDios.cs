@@ -37,6 +37,13 @@ public class GestorEquipoDios : MonoBehaviour
         equipado = new ItemEquipo[EquipoUtils.NumPosiciones()];
     }
 
+    // Avisa de un cambio externo en un item (p. ej. un reroll de sus bonus) para
+    // que se recalculen stats del Dios y se refresque la UI/ranking.
+    public void NotificarCambio()
+    {
+        OnEquipoCambiado?.Invoke();
+    }
+
     // ─── Inventario ──────────────────────────────────────────────────────────
     public void AnadirAlInventario(ItemEquipo item)
     {
