@@ -8,6 +8,7 @@ public enum TipoResultadoMazmorra { Victoria, Derrota, Barrido }
 
 public class ResultadoMazmorra
 {
+    public string id;                   // id de la mazmorra que generó el resultado
     public TipoResultadoMazmorra tipo;
     public int nivel;                   // nivel jugado
     public ResultadoCombate resultado;  // del motor; null en Barrido
@@ -200,6 +201,7 @@ public class ControladorMazmorra : MonoBehaviour
             };
         }
 
+        rm.id = id; // marca de qué mazmorra es este resultado
         OnResultado?.Invoke(rm);
         OnEstadoCambiado?.Invoke();
     }
