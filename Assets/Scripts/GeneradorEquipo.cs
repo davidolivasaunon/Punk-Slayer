@@ -78,14 +78,15 @@ public static class GeneradorEquipo
     {
         switch (b)
         {
-            // Planos de combate: sí escalan.
+            // Solo los PLANOS de combate escalan con piso/tier.
             case TipoBonusEquipo.CombateAtaque:
             case TipoBonusEquipo.CombateVida:
             case TipoBonusEquipo.CombateDefensa:
-            // Esquirlas (idle): se deja EXACTAMENTE como estaba para no tocar el idle.
-            case TipoBonusEquipo.GlobalEsquirlas:
                 return true;
-            // % y ritmo de combate (crítico, velocidad, %s): tirada base, sin inflar.
+            // Todo lo PORCENTUAL/ritmo se queda con la tirada base:
+            //   · % y crítico de combate (si no, crítico > 100%, velocidad disparada).
+            //   · % de Esquirlas (idle): si escalara con el piso rompería la economía
+            //     de prestigio (multiplicador de esquirlas infinito).
             default:
                 return false;
         }
