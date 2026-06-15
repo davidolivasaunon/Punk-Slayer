@@ -50,6 +50,8 @@ public class ControladorMazmorra : MonoBehaviour
     // Nivel sobre el que actúan los menús de debug de balance (abajo).
     [Header("Debug de balance")]
     [SerializeField] private int nivelDebug = 1;
+    [Tooltip("TEST: si está marcado, jugar NO gasta intentos (intentos infinitos).")]
+    [SerializeField] private bool intentosInfinitos = false;
 
     private GameManager gameManager;
 
@@ -141,7 +143,8 @@ public class ControladorMazmorra : MonoBehaviour
         nivel = Mathf.Clamp(nivel, 1, nivelABatir);
 
         // Sin intentos → avisar y salir (ni Pelear ni Barrido).
-        if (estado.intentos <= 0)
+        // Con intentosInfinitos (test) saltamos este corte.
+        if (!intentosInfinitos && estado.intentos <= 0)
         {
             OnSinIntentos?.Invoke();
             return;
@@ -162,7 +165,7 @@ public class ControladorMazmorra : MonoBehaviour
 
             if (victoria)
             {
-                estado.intentos = Mathf.Max(0, estado.intentos - 1);
+                if (!intentosInfinitos) estado.intentos = Mathf.Max(0, estado.intentos - 1);
                 estado.nivelSuperado = nivel;             // sube el progreso
                 List<ItemEquipo> piezas = GenerarRecompensa(nivel);
                 GuardarPartida();
@@ -190,7 +193,7 @@ public class ControladorMazmorra : MonoBehaviour
         else
         {
             // ── BARRIDO: instantáneo, sin simular ──
-            estado.intentos = Mathf.Max(0, estado.intentos - 1);
+            if (!intentosInfinitos) estado.intentos = Mathf.Max(0, estado.intentos - 1);
             List<ItemEquipo> piezas = GenerarRecompensa(nivel);
             GuardarPartida();
 
