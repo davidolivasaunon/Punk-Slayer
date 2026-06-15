@@ -1221,6 +1221,15 @@ public class GameManager : MonoBehaviour
         else chatarra += cantidad;
     }
 
+    // Gasta Chatarra si hay suficiente. Devuelve true si se pudo cobrar.
+    public bool GastarChatarra(long cantidad)
+    {
+        if (cantidad <= 0) return true;
+        if (chatarra < cantidad) return false;
+        chatarra -= cantidad;
+        return true;
+    }
+
     // Vende un item del equipo por esquirlas.
     // Vende un item del equipo por Chatarra.
     public long VenderItemEquipo(ItemEquipo item)

@@ -176,6 +176,23 @@ public static class GeneradorEquipo
         return item;
     }
 
+    // Genera UN bonus suelto con las MISMAS reglas que GenerarItem (tipo del pool
+    // según el slot, con repetición posible, y magnitud por tier). Para los rerolls
+    // con chatarra: se sustituye cada substat no bloqueado por uno de estos.
+    public static BonusEquipo GenerarBonusSuelto(SlotEquipo slot, TierEquipo tier, int nivelItem)
+    {
+        double escalaPlano = EquipoUtils.MultiplicadorTier(tier)
+                             * EscaladoNivelItem(nivelItem);
+
+        List<TipoBonusEquipo> pool = new List<TipoBonusEquipo>(EquipoUtils.BonusCombate);
+        if (EquipoUtils.SlotPermiteEsquirlas(slot))
+            pool.Add(TipoBonusEquipo.GlobalEsquirlas);
+
+        TipoBonusEquipo tipo = pool[UnityEngine.Random.Range(0, pool.Count)];
+        double valor = Rodar(RangoBonus(tipo)) * EscalaBonus(tipo, escalaPlano, tier);
+        return new BonusEquipo(tipo, valor);
+    }
+
     private static double Rodar((double min, double max) rango)
     {
         return UnityEngine.Random.Range((float)rango.min, (float)rango.max);

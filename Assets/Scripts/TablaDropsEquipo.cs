@@ -126,13 +126,14 @@ public static class TablaDropsEquipo
     }
 
     // ─── Venta / fundido ─────────────────────────────────────────────────────
-    // Precio en CHATARRA. Base por tier (×2.5 por tier) × (1 + 1% por piso del item).
+    // Precio en CHATARRA SOLO por rareza (no por piso). El factor de piso disparaba
+    // el valor; ahora cada tier vale lo mismo da igual a qué profundidad cayera.
+    //   T1:5 · T2:12 · T3:31 · T4:78 · T5:195 · T6:488 · T7:1220 · … (×2.5 por tier)
     public static long PrecioVenta(ItemEquipo item)
     {
         if (item == null) return 0;
 
-        double basePorTier = 2.0 * Math.Pow(2.5, (int)item.tier);
-        double precio = basePorTier * (1.0 + item.nivelItem * 0.01);
+        double precio = 5.0 * Math.Pow(2.5, (int)item.tier);
         return (long)Math.Max(1, Math.Floor(precio));
     }
 }
