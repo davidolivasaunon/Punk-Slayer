@@ -182,7 +182,7 @@ public class UIMazmorra : MonoBehaviour
         if (textoBotonPrincipal != null)
             textoBotonPrincipal.text = esNuevo ? "Pelear" : "Barrido";
 
-        bool puede = controlador != null && controlador.IntentosRestantes(idMazmorra) > 0;
+        bool puede = controlador != null && controlador.PuedeJugar(idMazmorra);
         if (botonPrincipal != null) botonPrincipal.interactable = puede;
         if (botonMenos != null) botonMenos.interactable = nivelSeleccionado > 1;
         if (botonMas != null) botonMas.interactable = nivelSeleccionado < nivelABatir;
