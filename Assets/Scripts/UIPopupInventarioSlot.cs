@@ -55,6 +55,19 @@ public class UIPopupInventarioSlot : MonoBehaviour
 
     private readonly List<ItemEquipo> filtrados = new List<ItemEquipo>();
 
+    private void OnEnable()
+    {
+        // Al forjar (desde el popup de forja) se gasta chatarra: refrescamos el texto.
+        if (ControladorReroll.Instance != null)
+            ControladorReroll.Instance.OnRerolled += ActualizarTextoChatarra;
+    }
+
+    private void OnDisable()
+    {
+        if (ControladorReroll.Instance != null)
+            ControladorReroll.Instance.OnRerolled -= ActualizarTextoChatarra;
+    }
+
     public void Abrir(SlotEquipo slot, PosicionEquipo pos)
     {
         slotActual = slot;
@@ -126,6 +139,14 @@ public class UIPopupInventarioSlot : MonoBehaviour
         Refrescar();
     }
 
+    // Refresca solo el texto de chatarra (busca el GameManager si no está asignado).
+    private void ActualizarTextoChatarra()
+    {
+        if (gameManager == null) gameManager = FindAnyObjectByType<GameManager>();
+        if (textoChatarra != null && gameManager != null)
+            textoChatarra.text = "Chatarra: " + gameManager.FormatearNumero(gameManager.ObtenerChatarra());
+    }
+
     private void Refrescar()
     {
         if (GestorEquipoDios.Instance == null) return;
@@ -146,8 +167,7 @@ public class UIPopupInventarioSlot : MonoBehaviour
         // El botón Forjar se ilumina solo si hay pieza seleccionada (como Vender).
         if (botonForjar != null) botonForjar.interactable = seleccionado != null;
 
-        if (textoChatarra != null && gameManager != null)
-            textoChatarra.text = "Chatarra: " + gameManager.FormatearNumero(gameManager.ObtenerChatarra());
+        ActualizarTextoChatarra();
 
         filtrados.Clear();
         foreach (ItemEquipo item in GestorEquipoDios.Instance.inventario)
