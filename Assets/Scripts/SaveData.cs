@@ -49,6 +49,14 @@ public class SaveData
     // Chatarra: moneda obtenida al vender equipo. Servirá para re-rolear SOLO los bonus
     // de las piezas (re-roll futuro, aún no implementado). Campo nuevo, retrocompatible.
     public long chatarra = 0;
+
+    // ─── Mazmorra PvE (niveles infinitos) ────────────────────────────────────
+    // Campos nuevos al final → retrocompatibles: un save antiguo (sin estos
+    // datos) arranca con nivel 0 superado y 3 intentos. NO se resetean con la
+    // Purga Sagrada (el progreso de mazmorra sobrevive al prestigio).
+    public int mazmorraNivelSuperado = 0;   // nivel más alto completado (0 = ninguno)
+    public int mazmorraIntentos = 3;        // intentos restantes hoy
+    public string mazmorraFechaReset = "";  // "yyyy-MM-dd" (UTC) del último reset
 }
 
 [Serializable]
