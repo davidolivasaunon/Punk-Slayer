@@ -2673,7 +2673,7 @@ RectTransform:
   m_Father: {fileID: 1539763053}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 20, y: 20}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -2946,7 +2946,7 @@ RectTransform:
   m_Father: {fileID: 979101553}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 20, y: 20}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -5759,9 +5759,9 @@ RectTransform:
   m_Father: {fileID: 1956046461}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_SizeDelta: {x: -17, y: 0}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &347799133
 MonoBehaviour:
@@ -10041,7 +10041,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 644193347}
-  - component: {fileID: 644193348}
   m_Layer: 5
   m_Name: "BarraPesta\xF1asInferior"
   m_TagString: Untagged
@@ -10072,29 +10071,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: -305.76}
   m_SizeDelta: {x: -40, y: -325.76}
   m_Pivot: {x: 0.5, y: 1}
---- !u!114 &644193348
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 644193346}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 53f813c6b6573db4791621668474439f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::UITabsSimple
-  "pesta\xF1as":
-  - nombre: Mazmorras
-    boton: {fileID: 1243715476}
-    panel: {fileID: 871142574}
-  "pesta\xF1aInicial": 0
-  cambiarColorBotones: 0
-  colorActiva: {r: 0.35, g: 0.95, b: 0.45, a: 1}
-  colorInactiva: {r: 1, g: 1, b: 1, a: 1}
-  cambiarSprites: 0
-  spriteActiva: {fileID: 0}
-  spriteInactiva: {fileID: 0}
 --- !u!1 &645487166
 GameObject:
   m_ObjectHideFlags: 0
@@ -13402,6 +13378,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ControladorMazmorra
   nivelDebug: 1
+  intentosInfinitos: 1
 --- !u!4 &773352739
 Transform:
   m_ObjectHideFlags: 0
@@ -15297,7 +15274,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &871142575
 RectTransform:
   m_ObjectHideFlags: 0
@@ -21465,7 +21442,7 @@ GameObject:
   - component: {fileID: 1243715477}
   - component: {fileID: 1243715476}
   m_Layer: 5
-  m_Name: Boton1
+  m_Name: BotonMazmorras
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21534,7 +21511,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1243715477}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 871142574}
+        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
+        m_MethodName: SetActive
+        m_Mode: 6
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 1
+        m_CallState: 2
 --- !u!114 &1243715477
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -23130,7 +23119,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1291729250
 RectTransform:
   m_ObjectHideFlags: 0
@@ -23199,7 +23188,7 @@ MonoBehaviour:
   tituloRecompensa: {fileID: 690923253}
   scrollRecompensas: {fileID: 655877151}
   contenidoRecompensas: {fileID: 1134216529}
-  prefabItemRecompensa: {fileID: 0}
+  prefabItemRecompensa: {fileID: 5327363983204765410, guid: 97f1947c4bd8b314aae0c8eac13da761, type: 3}
   botonCerrarResultado: {fileID: 943746441}
 --- !u!114 &1291729252
 MonoBehaviour:
@@ -28646,10 +28635,10 @@ RectTransform:
   - {fileID: 1400244405}
   m_Father: {fileID: 2011851707}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 300}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 452.29996, y: -190}
+  m_SizeDelta: {x: 864.5999, y: 300}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1585346208
 MonoBehaviour:
@@ -28965,9 +28954,9 @@ RectTransform:
   m_Father: {fileID: 655877152}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_SizeDelta: {x: -20, y: 0}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &1610079267
 MonoBehaviour:
@@ -30486,10 +30475,92 @@ MonoBehaviour:
     tier: 0
     sprites:
     - {fileID: -8107197810866056311, guid: 19f7b1d588e97c64d80bc29d0a74335d, type: 3}
+    - {fileID: 9042595115950666902, guid: f7d8d6b7759374a4f92e1d447b101c72, type: 3}
   - slot: 7
     tier: 0
     sprites:
     - {fileID: -4635612914396690255, guid: 079484058d11b2145a5bfbe0b837e787, type: 3}
+    - {fileID: 3044900512163037864, guid: de47f6eec01652e4f820b1b3389dcc22, type: 3}
+  - slot: 7
+    tier: 1
+    sprites:
+    - {fileID: 4302670840545014497, guid: 5057c6fac2c91e346851309a011ed830, type: 3}
+    - {fileID: 8290466178447200397, guid: ac61e7ef8fd8d2e4cb7e5f2d253d528d, type: 3}
+  - slot: 0
+    tier: 1
+    sprites:
+    - {fileID: 3228807411847845306, guid: 3611d120bc2941141b32fd2fa07e5271, type: 3}
+    - {fileID: -6455624807844264919, guid: 27b271cc51444a446893c73a6ac94850, type: 3}
+  - slot: 5
+    tier: 1
+    sprites:
+    - {fileID: -4029835643389269365, guid: 7c78db2a877d9d647be9ad137ae393c1, type: 3}
+    - {fileID: -5761095478981951790, guid: 59cfdb8e11fe4b6478a134fbdb0957b1, type: 3}
+  - slot: 1
+    tier: 1
+    sprites:
+    - {fileID: 255087438654833387, guid: eaf4e755065eac14b9381d11abae23a3, type: 3}
+    - {fileID: -1068529718115857392, guid: 0160b4c790178c9479a3f0d825aa2878, type: 3}
+  - slot: 6
+    tier: 1
+    sprites:
+    - {fileID: -6840756870967017478, guid: b9c0369913d8fc74cbb8945c492b5d72, type: 3}
+    - {fileID: -481485937321223075, guid: da85712764048a340ac7dfa27ad69f0e, type: 3}
+  - slot: 3
+    tier: 1
+    sprites:
+    - {fileID: -7934273890437306500, guid: 628e025eb64c5614e9c6e9c6b771d0ab, type: 3}
+    - {fileID: 7059884501286398588, guid: 05190e9520ca0864783a55cc8263d51e, type: 3}
+  - slot: 4
+    tier: 1
+    sprites:
+    - {fileID: 5517641181937587035, guid: 1c95948280c98a545bcc918d8d294689, type: 3}
+    - {fileID: 8564608397924028026, guid: d8d686c94c87e4a47b8ed87237ee91a7, type: 3}
+  - slot: 2
+    tier: 1
+    sprites:
+    - {fileID: 793991116844521871, guid: c0ad3c9614d132643b16e1c0b8a2fab5, type: 3}
+    - {fileID: 8593380408386589068, guid: 1480d2f71c898a044ba439a0408174ce, type: 3}
+  - slot: 7
+    tier: 2
+    sprites:
+    - {fileID: -3053199486124060658, guid: df92ab0c40c8fb748b0ff7c873ff3b89, type: 3}
+    - {fileID: -1015535860841997018, guid: 3a6b57d18f26ca44d8c7f8945a8cd52d, type: 3}
+  - slot: 0
+    tier: 2
+    sprites:
+    - {fileID: -9158309488365548680, guid: e7393d237eaf8114f9d46d6d1630c075, type: 3}
+    - {fileID: 6091214090820898621, guid: 6515b2d3b4ebaa740ae967656d66d481, type: 3}
+  - slot: 5
+    tier: 2
+    sprites:
+    - {fileID: -5634967812443945372, guid: 6a85e22cabe989b44828399457e1a23e, type: 3}
+    - {fileID: -5765202624643566716, guid: f1036ea316fdae7438da24dae37d80f6, type: 3}
+  - slot: 1
+    tier: 2
+    sprites:
+    - {fileID: -515525443692351861, guid: a5f79bdac0ffc59428ccd536914b566d, type: 3}
+    - {fileID: 6890373372133894366, guid: 759c93106335c184083bfba452c6ff1c, type: 3}
+  - slot: 6
+    tier: 2
+    sprites:
+    - {fileID: 406836906261576532, guid: 5ec293f84c0e5a543b76ded4262e617c, type: 3}
+    - {fileID: 7821228490690705970, guid: f412c1e29e36530468457924aba68dd4, type: 3}
+  - slot: 3
+    tier: 2
+    sprites:
+    - {fileID: -3408745912609633392, guid: d5d64d89f4b770547972324dbd7bccdd, type: 3}
+    - {fileID: -6558395962733262335, guid: ecbdfccf0feabc74eb78ec57f1e16261, type: 3}
+  - slot: 4
+    tier: 2
+    sprites:
+    - {fileID: -7168630887309962536, guid: 410f5a9dae397724c9f384d9950e37f8, type: 3}
+    - {fileID: -3844513478179894194, guid: 8afd99ed0b08ef64190384ed39cf2472, type: 3}
+  - slot: 2
+    tier: 2
+    sprites:
+    - {fileID: -902930570074920682, guid: 8e0e0f1df924515479422c1beefb3dad, type: 3}
+    - {fileID: 6011277330668741035, guid: 75dcdfadfeb5f5d4882709ab25084c20, type: 3}
 --- !u!4 &1717992911
 Transform:
   m_ObjectHideFlags: 0
@@ -36597,7 +36668,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 345}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &2011851708
 MonoBehaviour:
