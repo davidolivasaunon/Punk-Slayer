@@ -122,14 +122,13 @@ public static class GeneradorEquipo
         List<TipoBonusEquipo> pool = new List<TipoBonusEquipo>(EquipoUtils.BonusCombate);
         if (EquipoUtils.SlotPermiteEsquirlas(slot))
             pool.Add(TipoBonusEquipo.GlobalEsquirlas);
-        Barajar(pool);
 
-        // Bonus rolados: N tipos DISTINTOS del pool.
+        // Bonus rolados: N del pool CON REPETICIÓN (un mismo substat puede salir
+        // varias veces en la misma pieza; se eligen de forma independiente).
         int numBonus = EquipoUtils.NumBonusPorTier(tier);
-        int cuantos = Mathf.Min(numBonus, pool.Count);
-        for (int i = 0; i < cuantos; i++)
+        for (int i = 0; i < numBonus; i++)
         {
-            TipoBonusEquipo tipo = pool[i];
+            TipoBonusEquipo tipo = pool[UnityEngine.Random.Range(0, pool.Count)];
             double valor = Rodar(RangoBonus(tipo)) * (BonusEscala(tipo) ? escala : 1.0);
             item.bonus.Add(new BonusEquipo(tipo, valor));
         }
@@ -140,16 +139,5 @@ public static class GeneradorEquipo
     private static double Rodar((double min, double max) rango)
     {
         return UnityEngine.Random.Range((float)rango.min, (float)rango.max);
-    }
-
-    private static void Barajar<T>(List<T> lista)
-    {
-        for (int i = lista.Count - 1; i > 0; i--)
-        {
-            int j = UnityEngine.Random.Range(0, i + 1);
-            T tmp = lista[i];
-            lista[i] = lista[j];
-            lista[j] = tmp;
-        }
     }
 }
