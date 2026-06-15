@@ -74,6 +74,18 @@ public static class GeneradorEquipo
         return s == StatCombate.Dano || s == StatCombate.Vida || s == StatCombate.Defensa;
     }
 
+    // Cuánto crece el RANGO de los stats PORCENTUALES por tier (lineal y ACOTADO,
+    // sin piso). 0.35 = +35% de rango por cada tier por encima del primero.
+    //   Tier1 ×1.0 · Tier5 ×2.4 · Tier10 ×4.15
+    // Es la palanca para que a mayor rareza, mayor porcentaje rolado, sin que el
+    // crítico se dispare por encima del 100% como pasaba con el escalado de piso.
+    private const double TIER_PORCENTUAL_POR_NIVEL = 0.35;
+
+    private static double MultiplicadorTierPorcentual(TierEquipo tier)
+    {
+        return 1.0 + (int)tier * TIER_PORCENTUAL_POR_NIVEL;
+    }
+
     private static bool BonusEscala(TipoBonusEquipo b)
     {
         switch (b)
@@ -95,9 +107,16 @@ public static class GeneradorEquipo
     // Genera una pieza completa.
     public static ItemEquipo GenerarItem(SlotEquipo slot, TierEquipo tier, int nivelItem, double multiplicadorGlobal = 1.0)
     {
+        // Escala de los stats PLANOS: crece con tier y piso (sin tope).
         double escala = EquipoUtils.MultiplicadorTier(tier)
                         * EscaladoNivelItem(nivelItem)
                         * Math.Max(1.0, multiplicadorGlobal);
+
+        // Escala de los stats PORCENTUALES/ritmo: NO usa el piso (rompería crítico,
+        // velocidad y esquirlas), pero el rango SÍ crece con el tier de forma
+        // ACOTADA (a mayor rareza, mayor porcentaje rolado).
+        double escalaPct = MultiplicadorTierPorcentual(tier)
+                           * Math.Max(1.0, multiplicadorGlobal);
 
         ItemEquipo item = new ItemEquipo
         {
@@ -116,7 +135,7 @@ public static class GeneradorEquipo
             ?? EquipoUtils.StatsBaseAccesorio[UnityEngine.Random.Range(0, EquipoUtils.StatsBaseAccesorio.Length)];
 
         item.statBaseTipo = statBase;
-        item.statBaseValor = Rodar(RangoStatBase(statBase)) * (StatBaseEscala(statBase) ? escala : 1.0);
+        item.statBaseValor = Rodar(RangoStatBase(statBase)) * (StatBaseEscala(statBase) ? escala : escalaPct);
 
         // Pool de bonus: SIEMPRE combate; las Esquirlas solo se añaden en accesorios.
         List<TipoBonusEquipo> pool = new List<TipoBonusEquipo>(EquipoUtils.BonusCombate);
@@ -129,7 +148,7 @@ public static class GeneradorEquipo
         for (int i = 0; i < numBonus; i++)
         {
             TipoBonusEquipo tipo = pool[UnityEngine.Random.Range(0, pool.Count)];
-            double valor = Rodar(RangoBonus(tipo)) * (BonusEscala(tipo) ? escala : 1.0);
+            double valor = Rodar(RangoBonus(tipo)) * (BonusEscala(tipo) ? escala : escalaPct);
             item.bonus.Add(new BonusEquipo(tipo, valor));
         }
 
