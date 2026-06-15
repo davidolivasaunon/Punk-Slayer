@@ -38,6 +38,10 @@ public class UIPopupInventarioSlot : MonoBehaviour
 
     [Header("Forja")]
     [SerializeField] private UIForja uiForja;
+    [SerializeField] private Button botonForjar;
+
+    [Header("Chatarra")]
+    [SerializeField] private TextMeshProUGUI textoChatarra;
 
     [Header("Refs")]
     [SerializeField] private GameManager gameManager;
@@ -138,6 +142,12 @@ public class UIPopupInventarioSlot : MonoBehaviour
         PintarFicha(seleccionado, iconoSel, marcoSel, textoSel);
         if (botonEquipar != null) botonEquipar.interactable = seleccionado != null;
         ActualizarBotonVender();
+
+        // El botón Forjar se ilumina solo si hay pieza seleccionada (como Vender).
+        if (botonForjar != null) botonForjar.interactable = seleccionado != null;
+
+        if (textoChatarra != null && gameManager != null)
+            textoChatarra.text = "Chatarra: " + gameManager.FormatearNumero(gameManager.ObtenerChatarra());
 
         filtrados.Clear();
         foreach (ItemEquipo item in GestorEquipoDios.Instance.inventario)

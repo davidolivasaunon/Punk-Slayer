@@ -24,10 +24,12 @@ public class UIForja : MonoBehaviour
 
     [Header("Acciones")]
     [SerializeField] private TextMeshProUGUI textoCoste;    // "Coste: 100 chatarra"
+    [SerializeField] private TextMeshProUGUI textoChatarra; // "Chatarra: 1.2K"
     [SerializeField] private Button botonForjar;
     [SerializeField] private Button botonCerrar;
 
     private ItemEquipo item;
+    private GameManager gameManager;
     private readonly List<bool> bloqueos = new List<bool>();
     private readonly List<UIFilaForja> filas = new List<UIFilaForja>();
 
@@ -117,6 +119,14 @@ public class UIForja : MonoBehaviour
         if (botonForjar != null)
             botonForjar.interactable = ControladorReroll.Instance != null
                                        && ControladorReroll.Instance.PuedeRolear(item, bloqueos);
+
+        // Chatarra disponible (se actualiza tras cada forja).
+        if (textoChatarra != null)
+        {
+            if (gameManager == null) gameManager = FindAnyObjectByType<GameManager>();
+            if (gameManager != null)
+                textoChatarra.text = "Chatarra: " + gameManager.FormatearNumero(gameManager.ObtenerChatarra());
+        }
     }
 
     private int ContarBloqueados()
