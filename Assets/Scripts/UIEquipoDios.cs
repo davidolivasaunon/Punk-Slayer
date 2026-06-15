@@ -292,7 +292,7 @@ public static class EquipoTextos
         return s == StatCombate.DanoCritico || s == StatCombate.ProbCritico;
     }
 
-    private static string EtiquetaBonus(TipoBonusEquipo t)
+    public static string EtiquetaBonus(TipoBonusEquipo t)
     {
         switch (t)
         {
@@ -312,7 +312,7 @@ public static class EquipoTextos
         }
     }
 
-    private static bool EsPorcentaje(TipoBonusEquipo t)
+    public static bool EsPorcentaje(TipoBonusEquipo t)
     {
         switch (t)
         {
@@ -323,5 +323,11 @@ public static class EquipoTextos
             default:
                 return true;
         }
+    }
+
+    // Formatea un valor de bonus según su tipo (% o número plano). Público para la UI.
+    public static string FormatearValorBonus(TipoBonusEquipo t, double v)
+    {
+        return Valor(v, EsPorcentaje(t));
     }
 }

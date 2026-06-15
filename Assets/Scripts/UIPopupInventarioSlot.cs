@@ -36,6 +36,9 @@ public class UIPopupInventarioSlot : MonoBehaviour
     [SerializeField] private Transform contenedorGrid;
     [SerializeField] private GameObject prefabBox;
 
+    [Header("Forja")]
+    [SerializeField] private UIForja uiForja;
+
     [Header("Refs")]
     [SerializeField] private GameManager gameManager;
 
@@ -103,6 +106,13 @@ public class UIPopupInventarioSlot : MonoBehaviour
         seleccionado = null;
         ventaArmada = false;
         Refrescar();
+    }
+
+    // Abre la forja para la pieza seleccionada (reroll de sus substats).
+    public void Forjar()
+    {
+        if (seleccionado == null || uiForja == null) return;
+        uiForja.Abrir(seleccionado);
     }
 
     private void Seleccionar(ItemEquipo item)
