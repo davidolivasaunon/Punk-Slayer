@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -12,7 +13,7 @@ public class ResultadoMazmorra
     public TipoResultadoMazmorra tipo;
     public int nivel;                   // nivel jugado
     public ResultadoCombate resultado;  // del motor; null en Barrido
-    public ItemEquipo recompensa;       // pieza obtenida; null si Derrota
+    public List<ItemEquipo> recompensas; // piezas obtenidas; null/vacía si Derrota
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -38,7 +39,8 @@ public class ControladorMazmorra : MonoBehaviour
 
     // ─── Constantes de balance (todas juntas) ────────────────────────────────
     public const int MAX_INTENTOS_MAZMORRA = 3;   // intentos diarios por mazmorra
-    public const int PIEZAS_POR_VICTORIA = 1;     // recompensas por completar nivel
+    public const int PIEZAS_MIN = 2;              // recompensas mínimas por completar nivel
+    public const int PIEZAS_MAX = 4;              // recompensas máximas (se rola 2..4)
 
     // ─── Eventos para la UI ──────────────────────────────────────────────────
     public event Action<ResultadoMazmorra> OnResultado; // tras Pelear/Barrido
@@ -162,7 +164,7 @@ public class ControladorMazmorra : MonoBehaviour
             {
                 estado.intentos = Mathf.Max(0, estado.intentos - 1);
                 estado.nivelSuperado = nivel;             // sube el progreso
-                ItemEquipo pieza = GenerarRecompensa(nivel);
+                List<ItemEquipo> piezas = GenerarRecompensa(nivel);
                 GuardarPartida();
 
                 rm = new ResultadoMazmorra
@@ -170,7 +172,7 @@ public class ControladorMazmorra : MonoBehaviour
                     tipo = TipoResultadoMazmorra.Victoria,
                     nivel = nivel,
                     resultado = r,
-                    recompensa = pieza
+                    recompensas = piezas
                 };
             }
             else
@@ -181,7 +183,7 @@ public class ControladorMazmorra : MonoBehaviour
                     tipo = TipoResultadoMazmorra.Derrota,
                     nivel = nivel,
                     resultado = r,
-                    recompensa = null
+                    recompensas = null
                 };
             }
         }
@@ -189,7 +191,7 @@ public class ControladorMazmorra : MonoBehaviour
         {
             // ── BARRIDO: instantáneo, sin simular ──
             estado.intentos = Mathf.Max(0, estado.intentos - 1);
-            ItemEquipo pieza = GenerarRecompensa(nivel);
+            List<ItemEquipo> piezas = GenerarRecompensa(nivel);
             GuardarPartida();
 
             rm = new ResultadoMazmorra
@@ -197,7 +199,7 @@ public class ControladorMazmorra : MonoBehaviour
                 tipo = TipoResultadoMazmorra.Barrido,
                 nivel = nivel,
                 resultado = null,
-                recompensa = pieza
+                recompensas = piezas
             };
         }
 
@@ -207,25 +209,29 @@ public class ControladorMazmorra : MonoBehaviour
     }
 
     // ─── Recompensa (equipo) ─────────────────────────────────────────────────
-    // Tier con boost de superjefe, slot aleatorio, nivelItem = piso equivalente.
-    private ItemEquipo GenerarRecompensa(int nivel)
+    // Suelta entre PIEZAS_MIN y PIEZAS_MAX piezas (2..4). Cada una: tier con boost
+    // de superjefe, slot aleatorio, nivelItem = piso equivalente. Las añade al
+    // inventario del Dios y devuelve la lista para que la UI las muestre.
+    private List<ItemEquipo> GenerarRecompensa(int nivel)
     {
         int pisoEquivalente = GeneradorJefeMazmorra.PisoEquivalente(nivel);
-        ItemEquipo ultima = null;
 
-        for (int i = 0; i < PIEZAS_POR_VICTORIA; i++)
+        // Random.Range(int, int) excluye el máximo → +1 para incluir PIEZAS_MAX.
+        int cantidad = UnityEngine.Random.Range(PIEZAS_MIN, PIEZAS_MAX + 1);
+        List<ItemEquipo> piezas = new List<ItemEquipo>(cantidad);
+
+        int numSlots = Enum.GetValues(typeof(SlotEquipo)).Length;
+        for (int i = 0; i < cantidad; i++)
         {
             TierEquipo tier = TablaDropsEquipo.RodarTier(pisoEquivalente, esSuperjefe: true);
-
-            int numSlots = Enum.GetValues(typeof(SlotEquipo)).Length;
             SlotEquipo slot = (SlotEquipo)UnityEngine.Random.Range(0, numSlots);
 
             ItemEquipo item = GeneradorEquipo.GenerarItem(slot, tier, pisoEquivalente);
             GestorEquipoDios.Instance.AnadirAlInventario(item);
-            ultima = item;
+            piezas.Add(item);
         }
 
-        return ultima; // pieza representativa para la UI
+        return piezas;
     }
 
     // ─── Reset diario por fecha UTC (por mazmorra) ───────────────────────────

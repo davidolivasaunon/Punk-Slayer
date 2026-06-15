@@ -24,9 +24,14 @@ public class UIMazmorra : MonoBehaviour
     [SerializeField] private string nombreMazmorra = "Cámara del Botín";
 
     [Header("Cabecera")]
-    [SerializeField] private GameObject panelMazmorra;          // la pantalla en sí
+    [SerializeField] private GameObject panelMazmorra;          // la pantalla en sí (mockup 2)
+    [SerializeField] private GameObject popupRaiz;              // todo el PopupMazmorra (para cerrar del todo)
     [SerializeField] private TextMeshProUGUI textoNombre;       // "Cámara del Botín"
     [SerializeField] private TextMeshProUGUI textoIntentos;     // pill "3/3"
+    [Tooltip("Vuelve al selector de mazmorras (oculta esta pantalla).")]
+    [SerializeField] private Button botonVolver;
+    [Tooltip("Cierra el popup de mazmorras entero.")]
+    [SerializeField] private Button botonCerrarPopup;
 
     [Header("Selector de nivel")]
     [SerializeField] private TextMeshProUGUI textoNivel;        // número grande
@@ -48,12 +53,17 @@ public class UIMazmorra : MonoBehaviour
 
     [Header("Resultado")]
     [SerializeField] private GameObject panelResultado;
-    [SerializeField] private TextMeshProUGUI textoResultado;
-    [SerializeField] private TextMeshProUGUI textoRecompensa;
+    [SerializeField] private TextMeshProUGUI textoTitulo;        // "¡VICTORIA!" / "Derrota" / "Barrido"
+    [SerializeField] private TextMeshProUGUI textoResultado;     // detalle del combate
+    [SerializeField] private GameObject tituloRecompensa;        // etiqueta "Recompensas" (solo si se gana)
+    [SerializeField] private GameObject scrollRecompensas;       // scroll (solo si se gana)
+    [SerializeField] private Transform contenidoRecompensas;     // Content del scroll
+    [SerializeField] private UIItemRecompensa prefabItemRecompensa;
     [SerializeField] private Button botonCerrarResultado;
 
     private int nivelSeleccionado = 1;
     private readonly List<UIFilaBotin> filasBotin = new List<UIFilaBotin>();
+    private readonly List<UIItemRecompensa> itemsRecompensa = new List<UIItemRecompensa>();
     private GameManager gameManager;
 
     private void Awake()
@@ -66,6 +76,8 @@ public class UIMazmorra : MonoBehaviour
         if (botonVerBotin != null) botonVerBotin.onClick.AddListener(AbrirBotin);
         if (botonCerrarBotin != null) botonCerrarBotin.onClick.AddListener(CerrarBotin);
         if (botonCerrarResultado != null) botonCerrarResultado.onClick.AddListener(CerrarResultado);
+        if (botonVolver != null) botonVolver.onClick.AddListener(Volver);
+        if (botonCerrarPopup != null) botonCerrarPopup.onClick.AddListener(CerrarPopup);
     }
 
     private void Start()
@@ -110,6 +122,22 @@ public class UIMazmorra : MonoBehaviour
     public void Cerrar()
     {
         if (panelMazmorra != null) panelMazmorra.SetActive(false);
+    }
+
+    // Botón "atrás": vuelve al selector de mazmorras (oculta esta pantalla y sus
+    // subpaneles). El selector queda debajo, visible de nuevo.
+    public void Volver()
+    {
+        if (panelBotin != null) panelBotin.SetActive(false);
+        if (panelResultado != null) panelResultado.SetActive(false);
+        Cerrar();
+    }
+
+    // Botón "cerrar todo": oculta el popup de mazmorras entero.
+    public void CerrarPopup()
+    {
+        if (popupRaiz != null) popupRaiz.SetActive(false);
+        else if (panelMazmorra != null) panelMazmorra.SetActive(false); // fallback
     }
 
     private int NivelABatir()
@@ -227,28 +255,69 @@ public class UIMazmorra : MonoBehaviour
 
         if (panelResultado != null) panelResultado.SetActive(true);
 
-        if (textoResultado != null)
+        // Título según el desenlace.
+        if (textoTitulo != null)
         {
             switch (rm.tipo)
             {
-                case TipoResultadoMazmorra.Victoria:
-                    textoResultado.text = $"¡VICTORIA!  (nivel {rm.nivel})\n" + ResumenCombate(rm.resultado);
-                    break;
-                case TipoResultadoMazmorra.Derrota:
-                    textoResultado.text = $"Derrota  (nivel {rm.nivel})\n" + ResumenCombate(rm.resultado);
-                    break;
-                case TipoResultadoMazmorra.Barrido:
-                    textoResultado.text = $"Barrido  (nivel {rm.nivel})\nRecompensa directa, sin combate.";
-                    break;
+                case TipoResultadoMazmorra.Victoria: textoTitulo.text = $"¡VICTORIA!  ·  nivel {rm.nivel}"; break;
+                case TipoResultadoMazmorra.Derrota:  textoTitulo.text = $"Derrota  ·  nivel {rm.nivel}"; break;
+                case TipoResultadoMazmorra.Barrido:  textoTitulo.text = $"Barrido  ·  nivel {rm.nivel}"; break;
             }
         }
 
-        if (textoRecompensa != null)
+        // Detalle del combate (vacío en Barrido, que no simula).
+        if (textoResultado != null)
         {
-            textoRecompensa.text = rm.recompensa != null
-                ? "Recompensa: " + EquipoTextos.Describir(rm.recompensa)
-                : "";
+            textoResultado.text = rm.resultado != null
+                ? ResumenCombate(rm.resultado)
+                : "Recompensa directa, sin combate.";
         }
+
+        // Recompensas: el título y el scroll SOLO se muestran si se ganó (hay piezas).
+        bool hayRecompensa = rm.recompensas != null && rm.recompensas.Count > 0;
+        if (tituloRecompensa != null) tituloRecompensa.SetActive(hayRecompensa);
+        PintarRecompensas(rm.recompensas, hayRecompensa);
+    }
+
+    private void PintarRecompensas(List<ItemEquipo> recompensas, bool visible)
+    {
+        if (scrollRecompensas != null) scrollRecompensas.SetActive(visible);
+
+        // Si no hay que mostrar nada (derrota/aviso), oculta las filas y sal.
+        if (!visible || recompensas == null || contenidoRecompensas == null || prefabItemRecompensa == null)
+        {
+            for (int i = 0; i < itemsRecompensa.Count; i++)
+                if (itemsRecompensa[i] != null) itemsRecompensa[i].gameObject.SetActive(false);
+            return;
+        }
+
+        int idx = 0;
+        for (; idx < recompensas.Count; idx++)
+        {
+            UIItemRecompensa fila = ObtenerItemRecompensa(idx);
+            if (fila != null) fila.Configurar(recompensas[idx]);
+        }
+
+        // Oculta filas sobrantes de un resultado anterior con más piezas.
+        for (int i = idx; i < itemsRecompensa.Count; i++)
+            if (itemsRecompensa[i] != null) itemsRecompensa[i].gameObject.SetActive(false);
+    }
+
+    private UIItemRecompensa ObtenerItemRecompensa(int idx)
+    {
+        if (prefabItemRecompensa == null || contenidoRecompensas == null) return null;
+
+        if (idx < itemsRecompensa.Count)
+        {
+            itemsRecompensa[idx].gameObject.SetActive(true);
+            return itemsRecompensa[idx];
+        }
+
+        UIItemRecompensa nueva = Instantiate(prefabItemRecompensa, contenidoRecompensas);
+        nueva.gameObject.SetActive(true);
+        itemsRecompensa.Add(nueva);
+        return nueva;
     }
 
     private string ResumenCombate(ResultadoCombate r)
@@ -263,9 +332,12 @@ public class UIMazmorra : MonoBehaviour
     private void AvisarSinIntentos()
     {
         if (panelResultado != null) panelResultado.SetActive(true);
+        if (textoTitulo != null) textoTitulo.text = "Sin intentos";
         if (textoResultado != null)
             textoResultado.text = "Sin intentos por hoy.\nVuelve mañana (reset diario).";
-        if (textoRecompensa != null) textoRecompensa.text = "";
+        // Sin recompensas: ocultamos título y scroll.
+        if (tituloRecompensa != null) tituloRecompensa.SetActive(false);
+        PintarRecompensas(null, false);
     }
 
     private void CerrarResultado()
