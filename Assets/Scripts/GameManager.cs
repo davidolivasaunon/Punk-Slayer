@@ -1219,6 +1219,7 @@ public class GameManager : MonoBehaviour
         if (cantidad <= 0) return;
         if (long.MaxValue - chatarra < cantidad) chatarra = long.MaxValue;
         else chatarra += cantidad;
+        RefrescarTextoChatarra();
     }
 
     // Gasta Chatarra si hay suficiente. Devuelve true si se pudo cobrar.
@@ -1227,7 +1228,15 @@ public class GameManager : MonoBehaviour
         if (cantidad <= 0) return true;
         if (chatarra < cantidad) return false;
         chatarra -= cantidad;
+        RefrescarTextoChatarra();
         return true;
+    }
+
+    // Refresca el texto de chatarra del panel (si está asignado).
+    public void RefrescarTextoChatarra()
+    {
+        if (textoChatarra != null)
+            textoChatarra.text = "Chatarra: " + FormatearNumero(chatarra);
     }
 
     // Vende un item del equipo por esquirlas.
