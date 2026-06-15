@@ -18,8 +18,10 @@ public class UIMazmorra : MonoBehaviour
 {
     [Header("Lógica")]
     [SerializeField] private ControladorMazmorra controlador; // si null, se busca
-    [Tooltip("Id de la mazmorra que muestra esta pantalla (ej. \"equipo\").")]
+    [Tooltip("Id de la mazmorra que muestra esta pantalla (ej. \"equipo\"). ÚNICO por mazmorra.")]
     [SerializeField] private string idMazmorra = ControladorMazmorra.ID_EQUIPO;
+    [Tooltip("Nombre visible de esta mazmorra (cabecera).")]
+    [SerializeField] private string nombreMazmorra = "Cámara del Botín";
 
     [Header("Cabecera")]
     [SerializeField] private GameObject panelMazmorra;          // la pantalla en sí
@@ -134,7 +136,7 @@ public class UIMazmorra : MonoBehaviour
         int nivelABatir = NivelABatir();
         nivelSeleccionado = Mathf.Clamp(nivelSeleccionado, 1, nivelABatir);
 
-        if (textoNombre != null) textoNombre.text = "Cámara del Botín";
+        if (textoNombre != null) textoNombre.text = nombreMazmorra;
 
         if (textoIntentos != null)
         {
@@ -220,6 +222,9 @@ public class UIMazmorra : MonoBehaviour
     // ─── Panel de resultado ──────────────────────────────────────────────────
     private void MostrarResultado(ResultadoMazmorra rm)
     {
+        // El evento es global: ignora resultados de OTRA mazmorra.
+        if (rm == null || rm.id != idMazmorra) return;
+
         if (panelResultado != null) panelResultado.SetActive(true);
 
         if (textoResultado != null)
