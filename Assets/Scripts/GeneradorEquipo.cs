@@ -193,6 +193,17 @@ public static class GeneradorEquipo
         return new BonusEquipo(tipo, valor);
     }
 
+    // Rango EFECTIVO (mín, máx) en que rolaría un bonus de ese tipo en una pieza de
+    // ese tier/piso, ya aplicada la escala. Para que la UI de forja muestre entre
+    // qué valores se rola cada substat.
+    public static (double min, double max) RangoEfectivoBonus(TipoBonusEquipo tipo, TierEquipo tier, int nivelItem)
+    {
+        double escalaPlano = EquipoUtils.MultiplicadorTier(tier) * EscaladoNivelItem(nivelItem);
+        double mult = EscalaBonus(tipo, escalaPlano, tier);
+        (double min, double max) r = RangoBonus(tipo);
+        return (r.min * mult, r.max * mult);
+    }
+
     private static double Rodar((double min, double max) rango)
     {
         return UnityEngine.Random.Range((float)rango.min, (float)rango.max);
