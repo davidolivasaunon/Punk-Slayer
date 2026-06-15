@@ -64,40 +64,80 @@ public static class GeneradorEquipo
         }
     }
 
-    // ─── Qué escala con piso/tier y qué no ───────────────────────────────────
-    // Solo los stats PLANOS (daño, vida, defensa) crecen con la profundidad. Los
-    // PORCENTUALES y de RITMO (crítico, velocidad, %s) se quedan con la tirada
-    // base; si no, a piso alto el crítico pasa del 100%, la velocidad se dispara
-    // y los multiplicadores de % rompen el equipo.
-    private static bool StatBaseEscala(StatCombate s)
+    // ─── Escalado de magnitud por naturaleza del stat ────────────────────────
+    // PLANOS (daño/vida/defensa): crecen con tier × PISO, sin tope (los necesita el
+    //   idle/poder). El resto NO usa el piso (rompería crítico, velocidad y la
+    //   economía de esquirlas), pero su rango SÍ crece con el TIER, de forma
+    //   acotada, con tres ritmos distintos:
+    //     · Crítico (probabilidad): el más suave, no debe dispararse.
+    //     · %s de ataque/vida/defensa: el más agresivo (gran salto entre tiers).
+    //     · Resto (daño crítico, velocidad, esquirlas): agresivo.
+    //   Tier1 siempre ×1; los tiers altos son MUCHO mejores que los bajos.
+
+    private const double TIER_CRITICO_POR_NIVEL = 0.5;     // prob. crítico: lineal, acotada → T10 ×5.5
+    private const double TIER_PORCENTUAL_RATIO = 1.35;     // daño crít/velocidad/esquirlas → T10 ×~14.9
+    private const double TIER_PCT_COMBATE_RATIO = 1.45;    // %s ataque/vida/defensa → T10 ×~24
+
+    private static double MultTierCritico(TierEquipo tier)
     {
-        return s == StatCombate.Dano || s == StatCombate.Vida || s == StatCombate.Defensa;
+        return 1.0 + (int)tier * TIER_CRITICO_POR_NIVEL;
     }
 
-    private static bool BonusEscala(TipoBonusEquipo b)
+    private static double MultTierPorcentual(TierEquipo tier)
+    {
+        return Math.Pow(TIER_PORCENTUAL_RATIO, (int)tier);
+    }
+
+    private static double MultTierPctCombate(TierEquipo tier)
+    {
+        return Math.Pow(TIER_PCT_COMBATE_RATIO, (int)tier);
+    }
+
+    // Multiplicador de magnitud de un STAT BASE. escalaPlano = tier × piso (planos).
+    private static double EscalaStatBase(StatCombate s, double escalaPlano, TierEquipo tier)
+    {
+        switch (s)
+        {
+            case StatCombate.Dano:
+            case StatCombate.Vida:
+            case StatCombate.Defensa:
+                return escalaPlano;                  // plano: escala con piso
+            case StatCombate.ProbCritico:
+                return MultTierCritico(tier);        // crítico: suave, sin piso
+            case StatCombate.DanoCritico:
+            default:
+                return MultTierPorcentual(tier);     // % agresivo, sin piso
+        }
+    }
+
+    // Multiplicador de magnitud de un BONUS. escalaPlano = tier × piso (planos).
+    private static double EscalaBonus(TipoBonusEquipo b, double escalaPlano, TierEquipo tier)
     {
         switch (b)
         {
-            // Solo los PLANOS de combate escalan con piso/tier.
             case TipoBonusEquipo.CombateAtaque:
             case TipoBonusEquipo.CombateVida:
             case TipoBonusEquipo.CombateDefensa:
-                return true;
-            // Todo lo PORCENTUAL/ritmo se queda con la tirada base:
-            //   · % y crítico de combate (si no, crítico > 100%, velocidad disparada).
-            //   · % de Esquirlas (idle): si escalara con el piso rompería la economía
-            //     de prestigio (multiplicador de esquirlas infinito).
+                return escalaPlano;                  // planos: escalan con piso
+            case TipoBonusEquipo.CombateProbCritico:
+                return MultTierCritico(tier);        // crítico: suave
+            case TipoBonusEquipo.CombateAtaquePct:
+            case TipoBonusEquipo.CombateVidaPct:
+            case TipoBonusEquipo.CombateDefensaPct:
+                return MultTierPctCombate(tier);     // %s de combate: el más agresivo
             default:
-                return false;
+                // Daño crítico, velocidad y esquirlas: agresivo.
+                return MultTierPorcentual(tier);
         }
     }
 
     // Genera una pieza completa.
     public static ItemEquipo GenerarItem(SlotEquipo slot, TierEquipo tier, int nivelItem, double multiplicadorGlobal = 1.0)
     {
-        double escala = EquipoUtils.MultiplicadorTier(tier)
-                        * EscaladoNivelItem(nivelItem)
-                        * Math.Max(1.0, multiplicadorGlobal);
+        // Escala de los stats PLANOS: crece con tier y piso (sin tope).
+        double escalaPlano = EquipoUtils.MultiplicadorTier(tier)
+                             * EscaladoNivelItem(nivelItem)
+                             * Math.Max(1.0, multiplicadorGlobal);
 
         ItemEquipo item = new ItemEquipo
         {
@@ -116,21 +156,20 @@ public static class GeneradorEquipo
             ?? EquipoUtils.StatsBaseAccesorio[UnityEngine.Random.Range(0, EquipoUtils.StatsBaseAccesorio.Length)];
 
         item.statBaseTipo = statBase;
-        item.statBaseValor = Rodar(RangoStatBase(statBase)) * (StatBaseEscala(statBase) ? escala : 1.0);
+        item.statBaseValor = Rodar(RangoStatBase(statBase)) * EscalaStatBase(statBase, escalaPlano, tier);
 
         // Pool de bonus: SIEMPRE combate; las Esquirlas solo se añaden en accesorios.
         List<TipoBonusEquipo> pool = new List<TipoBonusEquipo>(EquipoUtils.BonusCombate);
         if (EquipoUtils.SlotPermiteEsquirlas(slot))
             pool.Add(TipoBonusEquipo.GlobalEsquirlas);
-        Barajar(pool);
 
-        // Bonus rolados: N tipos DISTINTOS del pool.
+        // Bonus rolados: N del pool CON REPETICIÓN (un mismo substat puede salir
+        // varias veces en la misma pieza; se eligen de forma independiente).
         int numBonus = EquipoUtils.NumBonusPorTier(tier);
-        int cuantos = Mathf.Min(numBonus, pool.Count);
-        for (int i = 0; i < cuantos; i++)
+        for (int i = 0; i < numBonus; i++)
         {
-            TipoBonusEquipo tipo = pool[i];
-            double valor = Rodar(RangoBonus(tipo)) * (BonusEscala(tipo) ? escala : 1.0);
+            TipoBonusEquipo tipo = pool[UnityEngine.Random.Range(0, pool.Count)];
+            double valor = Rodar(RangoBonus(tipo)) * EscalaBonus(tipo, escalaPlano, tier);
             item.bonus.Add(new BonusEquipo(tipo, valor));
         }
 
@@ -140,16 +179,5 @@ public static class GeneradorEquipo
     private static double Rodar((double min, double max) rango)
     {
         return UnityEngine.Random.Range((float)rango.min, (float)rango.max);
-    }
-
-    private static void Barajar<T>(List<T> lista)
-    {
-        for (int i = lista.Count - 1; i > 0; i--)
-        {
-            int j = UnityEngine.Random.Range(0, i + 1);
-            T tmp = lista[i];
-            lista[i] = lista[j];
-            lista[j] = tmp;
-        }
     }
 }
