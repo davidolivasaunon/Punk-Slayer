@@ -64,6 +64,33 @@ public static class GeneradorEquipo
         }
     }
 
+    // ─── Qué escala con piso/tier y qué no ───────────────────────────────────
+    // Solo los stats PLANOS (daño, vida, defensa) crecen con la profundidad. Los
+    // PORCENTUALES y de RITMO (crítico, velocidad, %s) se quedan con la tirada
+    // base; si no, a piso alto el crítico pasa del 100%, la velocidad se dispara
+    // y los multiplicadores de % rompen el equipo.
+    private static bool StatBaseEscala(StatCombate s)
+    {
+        return s == StatCombate.Dano || s == StatCombate.Vida || s == StatCombate.Defensa;
+    }
+
+    private static bool BonusEscala(TipoBonusEquipo b)
+    {
+        switch (b)
+        {
+            // Planos de combate: sí escalan.
+            case TipoBonusEquipo.CombateAtaque:
+            case TipoBonusEquipo.CombateVida:
+            case TipoBonusEquipo.CombateDefensa:
+            // Esquirlas (idle): se deja EXACTAMENTE como estaba para no tocar el idle.
+            case TipoBonusEquipo.GlobalEsquirlas:
+                return true;
+            // % y ritmo de combate (crítico, velocidad, %s): tirada base, sin inflar.
+            default:
+                return false;
+        }
+    }
+
     // Genera una pieza completa.
     public static ItemEquipo GenerarItem(SlotEquipo slot, TierEquipo tier, int nivelItem, double multiplicadorGlobal = 1.0)
     {
@@ -88,7 +115,7 @@ public static class GeneradorEquipo
             ?? EquipoUtils.StatsBaseAccesorio[UnityEngine.Random.Range(0, EquipoUtils.StatsBaseAccesorio.Length)];
 
         item.statBaseTipo = statBase;
-        item.statBaseValor = Rodar(RangoStatBase(statBase)) * escala;
+        item.statBaseValor = Rodar(RangoStatBase(statBase)) * (StatBaseEscala(statBase) ? escala : 1.0);
 
         // Pool de bonus: SIEMPRE combate; las Esquirlas solo se añaden en accesorios.
         List<TipoBonusEquipo> pool = new List<TipoBonusEquipo>(EquipoUtils.BonusCombate);
@@ -102,7 +129,7 @@ public static class GeneradorEquipo
         for (int i = 0; i < cuantos; i++)
         {
             TipoBonusEquipo tipo = pool[i];
-            double valor = Rodar(RangoBonus(tipo)) * escala;
+            double valor = Rodar(RangoBonus(tipo)) * (BonusEscala(tipo) ? escala : 1.0);
             item.bonus.Add(new BonusEquipo(tipo, valor));
         }
 
