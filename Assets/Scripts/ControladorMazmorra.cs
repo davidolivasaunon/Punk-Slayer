@@ -109,6 +109,12 @@ public class ControladorMazmorra : MonoBehaviour
         return e != null ? e.intentos : 0;
     }
 
+    // Si se puede jugar AHORA (respeta el flag de test intentosInfinitos).
+    public bool PuedeJugar(string id)
+    {
+        return intentosInfinitos || IntentosRestantes(id) > 0;
+    }
+
     // Piso equivalente del que sale el botín de un nivel (para la UI de tabla).
     public int NivelEquipoBotin(string id, int nivel)
     {
