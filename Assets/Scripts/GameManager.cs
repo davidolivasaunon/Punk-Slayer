@@ -134,6 +134,11 @@ public class GameManager : MonoBehaviour
     [SerializeField] private List<EstadoMazmorra> mazmorras = new List<EstadoMazmorra>();
     public List<EstadoMazmorra> Mazmorras => mazmorras;
 
+    // Estado de la Arena (combates diarios; la puntuación vive en UGS). Lo posee el
+    // GameManager igual que las mazmorras: se guarda/carga y sobrevive a la Purga.
+    [SerializeField] private EstadoArena arena = new EstadoArena();
+    public EstadoArena ArenaEstado => arena;
+
     // Preparado para futuros Amuletos.
     // Todavía no se usan en gameplay.
     private List<AmuletoPrestigioSaveData> amuletosPrestigioGuardados = new List<AmuletoPrestigioSaveData>();
@@ -2164,6 +2169,9 @@ public class GameManager : MonoBehaviour
             ? new List<EstadoMazmorra>(data.mazmorras)
             : new List<EstadoMazmorra>();
 
+        // Estado de Arena (retrocompatible: save antiguo → 5 combates por defecto).
+        arena = data.arena ?? new EstadoArena();
+
         amuletosPrestigioGuardados.Clear();
 
         if (data.amuletosPrestigio != null)
@@ -2482,6 +2490,9 @@ public class GameManager : MonoBehaviour
             ? new List<EstadoMazmorra>(mazmorras)
             : new List<EstadoMazmorra>();
 
+        // Estado de Arena (combates diarios; la puntuación está en UGS).
+        data.arena = arena ?? new EstadoArena();
+
         data.amuletosPrestigio.Clear();
 
         for (int i = 0; i < amuletosPrestigioGuardados.Count; i++)
@@ -2639,6 +2650,7 @@ public class GameManager : MonoBehaviour
         // 5b. Resetear progreso de Mazmorras (esto SÍ es un wipe total; la Purga
         //     normal NO lo toca, por eso no está en ResetearRunPorPurga).
         mazmorras.Clear();
+        arena = new EstadoArena();
 
         // 6. Resetear héroes y mejoras.
         ResetearHeroesPorPurga();
