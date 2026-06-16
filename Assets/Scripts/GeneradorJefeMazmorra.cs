@@ -29,7 +29,7 @@ public static class GeneradorJefeMazmorra
     //   = 1  → pelea muy reñida (equipo justo de tu nivel).
     //   > 1  → exige ir sobrado de equipo.
     // ÚNICO mando para endurecer/suavizar toda la mazmorra de golpe.
-    private const double DIFICULTAD = 1.35;
+    private const double DIFICULTAD = 1.5;
 
     // Cuántos loadouts se promedian para estimar el equipo del jugador. Más
     // muestras = estimación más estable (suaviza la varianza de tiers y rolls).
@@ -81,10 +81,13 @@ public static class GeneradorJefeMazmorra
         for (int s = 0; s < MUESTRAS_ESTIMACION; s++)
         {
             // Un loadout: una pieza por cada slot + un segundo anillo (hay 2 huecos).
+            // Usamos esSuperjefe:true porque el equipo REAL del jugador sale de las
+            // recompensas de mazmorra (que usan ese boost de tier); con tiers
+            // normales se infravaloraba al jugador y el jefe salía flojo.
             List<ItemEquipo> loadout = new List<ItemEquipo>(slots.Length + 1);
             foreach (SlotEquipo slot in slots)
-                loadout.Add(GeneradorEquipo.GenerarItem(slot, TablaDropsEquipo.RodarTier(piso, false), piso));
-            loadout.Add(GeneradorEquipo.GenerarItem(SlotEquipo.Anillo, TablaDropsEquipo.RodarTier(piso, false), piso));
+                loadout.Add(GeneradorEquipo.GenerarItem(slot, TablaDropsEquipo.RodarTier(piso, true), piso));
+            loadout.Add(GeneradorEquipo.GenerarItem(SlotEquipo.Anillo, TablaDropsEquipo.RodarTier(piso, true), piso));
 
             // Agregación idéntica a GestorEquipoDios (plano × (1 + %)).
             atk += AgregarConPct(loadout, StatCombate.Dano, TipoBonusEquipo.CombateAtaque, TipoBonusEquipo.CombateAtaquePct);
