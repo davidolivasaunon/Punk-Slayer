@@ -263,6 +263,24 @@ public class ControladorMazmorra : MonoBehaviour
         if (gameManager != null) gameManager.GuardarPartida();
     }
 
+    // Resetea TODO el progreso de mazmorras (nivel superado e intentos de todas).
+    // Borra la lista de estados; al volver a entrar se recrean en nivel 0 / 3 intentos.
+    [ContextMenu("Debug · Resetear mazmorras")]
+    public void DebugResetearMazmorras()
+    {
+        if (gameManager == null) gameManager = FindAnyObjectByType<GameManager>();
+        if (gameManager == null)
+        {
+            Debug.LogWarning("Mazmorra: no hay GameManager; no se puede resetear.");
+            return;
+        }
+
+        gameManager.Mazmorras.Clear();
+        GuardarPartida();
+        OnEstadoCambiado?.Invoke();
+        Debug.Log("Mazmorras reseteadas (nivel 0 / 3 intentos en todas).");
+    }
+
     // ─────────────────────────────────────────────────────────────────────────
     // DEBUG DE BALANCE (solo herramientas de editor; no entran en el juego)
     // Sirven para calibrar GeneradorJefeMazmorra.DIFICULTAD viendo los números
