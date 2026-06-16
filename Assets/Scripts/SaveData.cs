@@ -56,6 +56,12 @@ public class SaveData
     // se crean al vuelo con defaults (nivel 0, 3 intentos). NO se resetea con la
     // Purga Sagrada (el progreso de mazmorra sobrevive al prestigio).
     public List<EstadoMazmorra> mazmorras = new List<EstadoMazmorra>();
+
+    // ─── Arena PvP ────────────────────────────────────────────────────────────
+    // Solo los combates diarios y su fecha de reset (la PUNTUACIÓN vive en el
+    // leaderboard de arena de UGS). Campo nuevo al final → retrocompatible.
+    // NO se resetea con la Purga Sagrada.
+    public EstadoArena arena = new EstadoArena();
 }
 
 // Estado persistente de UNA mazmorra (identificada por su id de tipo).
@@ -65,6 +71,14 @@ public class EstadoMazmorra
     public string id;               // identificador del tipo, ej. "equipo"
     public int nivelSuperado = 0;   // nivel más alto completado (0 = ninguno)
     public int intentos = 3;        // intentos restantes hoy
+    public string fechaReset = "";  // "yyyy-MM-dd" (UTC) del último reset
+}
+
+// Estado persistente de la Arena (combates diarios; la puntuación está en UGS).
+[Serializable]
+public class EstadoArena
+{
+    public int combates = 5;        // combates restantes hoy
     public string fechaReset = "";  // "yyyy-MM-dd" (UTC) del último reset
 }
 
