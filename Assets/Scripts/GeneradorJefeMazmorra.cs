@@ -29,7 +29,7 @@ public static class GeneradorJefeMazmorra
     //   = 1  → pelea muy reñida (equipo justo de tu nivel).
     //   > 1  → exige ir sobrado de equipo.
     // ÚNICO mando para endurecer/suavizar toda la mazmorra de golpe.
-    private const double DIFICULTAD = 1.1;
+    private const double DIFICULTAD = 1.35;
 
     // Cuántos loadouts se promedian para estimar el equipo del jugador. Más
     // muestras = estimación más estable (suaviza la varianza de tiers y rolls).
