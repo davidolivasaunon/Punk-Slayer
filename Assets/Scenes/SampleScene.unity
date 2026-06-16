@@ -5700,8 +5700,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 72
-  m_fontSizeBase: 72
+  m_fontSize: 60
+  m_fontSizeBase: 60
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -10321,7 +10321,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 38.6
+  m_fontSize: 40.45
   m_fontSizeBase: 24
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -10803,7 +10803,7 @@ RectTransform:
   m_Father: {fileID: 17921947}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.1, y: 0.15}
-  m_AnchorMax: {x: 0.9, y: 0.75}
+  m_AnchorMax: {x: 0.9, y: 0.68}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -11421,8 +11421,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 17921947}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.1, y: 0.75}
-  m_AnchorMax: {x: 0.9, y: 0.83}
+  m_AnchorMin: {x: 0.1, y: 0.68}
+  m_AnchorMax: {x: 0.9, y: 0.75}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -11473,8 +11473,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 65
-  m_fontSizeBase: 65
+  m_fontSize: 55
+  m_fontSizeBase: 55
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -13442,7 +13442,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 92.25
+  m_fontSize: 88.45
   m_fontSizeBase: 100
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -15162,7 +15162,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 48.7
+  m_fontSize: 50
   m_fontSizeBase: 24
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -15783,7 +15783,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 0}
   m_HandleRect: {fileID: 195852590}
   m_Direction: 2
-  m_Value: 0
+  m_Value: 1
   m_Size: 1
   m_NumberOfSteps: 0
   m_OnValueChanged:
@@ -26019,7 +26019,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 38.6
+  m_fontSize: 40.45
   m_fontSizeBase: 50
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -26563,7 +26563,7 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 17921947}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.1, y: 0.85}
+  m_AnchorMin: {x: 0.1, y: 0.75}
   m_AnchorMax: {x: 0.9, y: 0.9}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
@@ -26615,8 +26615,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 40
-  m_fontSizeBase: 40
+  m_fontSize: 35
+  m_fontSizeBase: 35
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -28841,6 +28841,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: f462236e13a45b84ebaee26bc3f04a3d, type: 2}
   - {fileID: 11400000, guid: c1af202b8c3407642b3cb093cb7703f4, type: 2}
   - {fileID: 11400000, guid: f3b2e6d157dd5394c9b5156afc059778, type: 2}
+  - {fileID: 11400000, guid: f3b2e6d157dd5394c9b5156afc059778, type: 2}
+  - {fileID: 11400000, guid: f3b2e6d157dd5394c9b5156afc059778, type: 2}
 --- !u!4 &1549879733
 Transform:
   m_ObjectHideFlags: 0
@@ -29746,8 +29748,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 459.79996, y: -190}
-  m_SizeDelta: {x: 859.5999, y: 300}
+  m_AnchoredPosition: {x: 478.61584, y: -190}
+  m_SizeDelta: {x: 897.2317, y: 300}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1585346208
 MonoBehaviour:
@@ -31851,6 +31853,86 @@ MonoBehaviour:
     sprites:
     - {fileID: -902930570074920682, guid: 8e0e0f1df924515479422c1beefb3dad, type: 3}
     - {fileID: 6011277330668741035, guid: 75dcdfadfeb5f5d4882709ab25084c20, type: 3}
+  - slot: 7
+    tier: 3
+    sprites:
+    - {fileID: -4267775731965164873, guid: 358766b743a3a634eb82c63b9bc0bb11, type: 3}
+    - {fileID: -6282581062738720339, guid: 0a4fe00231fb8ec4bbc782e1f360f807, type: 3}
+  - slot: 0
+    tier: 3
+    sprites:
+    - {fileID: -6961974464186776221, guid: 977bef794c667f747ba4a792f1b65bfa, type: 3}
+    - {fileID: 4932813979225725113, guid: 1cd58941d7a9c1f4b898fc6b52f4d694, type: 3}
+  - slot: 5
+    tier: 3
+    sprites:
+    - {fileID: -3845463626867954767, guid: 51df5f19bf8370e43b86fe653383d4e2, type: 3}
+    - {fileID: -2332568442098956046, guid: 656726ddc61b42e4cb83312ca8075898, type: 3}
+  - slot: 1
+    tier: 3
+    sprites:
+    - {fileID: 7893160959010695332, guid: 123e4f32cbc49d346af8566c57d3d072, type: 3}
+    - {fileID: -4132595723347886933, guid: 61b01eaa10e26fe4fbc56f772f6b3a43, type: 3}
+  - slot: 6
+    tier: 3
+    sprites:
+    - {fileID: -3025435395149250983, guid: af78992da1965d64d9387c3c96b18149, type: 3}
+    - {fileID: -3025435395149250983, guid: af78992da1965d64d9387c3c96b18149, type: 3}
+  - slot: 3
+    tier: 3
+    sprites:
+    - {fileID: 1046865374205407790, guid: 8d4152643bb8067418bc5a4dc83225fb, type: 3}
+    - {fileID: -5478867321198056682, guid: e9d2de1e9df4b5b42bd30ac3681d7ce6, type: 3}
+  - slot: 4
+    tier: 3
+    sprites:
+    - {fileID: 2789189187232549400, guid: 163aa8c9811ca914da6afead46da1d40, type: 3}
+    - {fileID: 8141109791957834614, guid: efae36410e0adb748ab6c01fb874fc73, type: 3}
+  - slot: 2
+    tier: 3
+    sprites:
+    - {fileID: 6136538239842464149, guid: 918b95bbe5304db4ea90aff7b80d77c6, type: 3}
+    - {fileID: 7721174225033097568, guid: b899c795009113740b3f7d82be48bf05, type: 3}
+  - slot: 7
+    tier: 4
+    sprites:
+    - {fileID: 4210671066269420640, guid: 178f18ba66444c34b88849a8f84344db, type: 3}
+    - {fileID: 5061514180557386351, guid: 8952faf2b4312b448a7c7cdfaeaac791, type: 3}
+  - slot: 0
+    tier: 4
+    sprites:
+    - {fileID: 2651360862031748911, guid: 371211fa9d756764cae2561302a4d3fa, type: 3}
+    - {fileID: -4860961608283608692, guid: d18f7e757f858d94e9098c2aab0be246, type: 3}
+  - slot: 5
+    tier: 4
+    sprites:
+    - {fileID: -720459398025482112, guid: 1f8dcae0850e4d24a8a9316126b15f97, type: 3}
+    - {fileID: 2913436442381305354, guid: 771e939c32ed116459c1ae8f711f4fef, type: 3}
+  - slot: 1
+    tier: 4
+    sprites:
+    - {fileID: -190209024386253276, guid: 99973d040987d224b92476686d94e981, type: 3}
+    - {fileID: 146683274839275901, guid: 37ed98e723404464dbee42e7a26c154e, type: 3}
+  - slot: 6
+    tier: 4
+    sprites:
+    - {fileID: 1552420967559173865, guid: 6d490d7f141704c4daafbf7c03b31359, type: 3}
+    - {fileID: -4626001469448782265, guid: 33ec936b6e566f94393ea646e1142967, type: 3}
+  - slot: 3
+    tier: 4
+    sprites:
+    - {fileID: 3736072415620237860, guid: 896b6f01264796546823fdf47d06912e, type: 3}
+    - {fileID: -6964614512523209591, guid: 8c753d2abc4695741aaac0e82bc7c129, type: 3}
+  - slot: 4
+    tier: 4
+    sprites:
+    - {fileID: -1615234773541893514, guid: 113220c1a9a64b240915839cc9460055, type: 3}
+    - {fileID: -6766027062788973319, guid: 52eac686837e7584d9fd864e0a71aa2c, type: 3}
+  - slot: 2
+    tier: 4
+    sprites:
+    - {fileID: -7129573410175281283, guid: d3954da17392f0d4588e291bfe0c444c, type: 3}
+    - {fileID: -3174986673178525805, guid: a0cbd3a51f72b154ca2aeafff47a105b, type: 3}
 --- !u!4 &1717992911
 Transform:
   m_ObjectHideFlags: 0
@@ -37034,7 +37116,7 @@ MonoBehaviour:
   m_ChildAlignment: 1
   m_StartCorner: 0
   m_StartAxis: 0
-  m_CellSize: {x: 443.1334, y: 553.91675}
+  m_CellSize: {x: 461.94913, y: 577.4364}
   m_Spacing: {x: 8, y: 8}
   m_Constraint: 1
   m_ConstraintCount: 3
@@ -38812,7 +38894,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 38.6
+  m_fontSize: 40.45
   m_fontSizeBase: 50
   m_fontWeight: 400
   m_enableAutoSizing: 1

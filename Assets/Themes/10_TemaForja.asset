@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9e3a1b6786ebb53439640fdb32bdb6ea, type: 3}
   m_Name: 10_TemaForja
   m_EditorClassIdentifier: Assembly-CSharp::ZoneTheme
-  background: {fileID: -5034086135159726722, guid: d7b5b569698b47245947411613e9375a, type: 3}
+  background: {fileID: -8227847509751738885, guid: 6c299509af6c4864694991a57904fb47, type: 3}
   ambientMusic: {fileID: 0}
-  themeName: "Angeles Mec\xE1nicos"
-  fromZone: 701
+  themeName: La Forja
+  fromZone: 901
