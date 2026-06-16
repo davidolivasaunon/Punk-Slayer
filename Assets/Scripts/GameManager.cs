@@ -97,6 +97,13 @@ public class GameManager : MonoBehaviour
     public GameObject prefabTextoDaño;       // Aquí arrastraremos el Prefab que acabamos de hacer
     public Transform contenedorTextoDaño;   // El Canvas o el panel donde nacerán los textos
 
+    // Pool de textos flotantes: se reutilizan en vez de Instantiate/Destroy por
+    // golpe (clave en móvil, sobre todo con autoclicker rápido). Tope para no
+    // saturar el Canvas; al llegar al tope se recicla el más antiguo.
+    private const int MAX_TEXTOS_FLOTANTES = 30;
+    private readonly List<TextoFlotante> poolTextosFlotantes = new List<TextoFlotante>();
+    private int indiceReciclajeTexto = 0;
+
     private Vector3 posicionOriginalBicho;
     private bool posicionGuardada = false;
     [Header("Sistema de Guardado")]
@@ -427,9 +434,10 @@ public class GameManager : MonoBehaviour
             EnemigoMuere();
         }
 
-        // Solo la barra de vida va fluida cada frame; el resto se refresca
-        // throttled en Update (oro/piso/estado no cambian entre muertes).
-        ActualizarBarraVida();
+        // Cada frame solo movemos el SLIDER (fluido y barato); el TEXTO de vida se
+        // refresca con el resto de la UI a 10/seg (throttled), evitando reconstruir
+        // strings cada frame.
+        ActualizarSliderVida();
         interfazPendiente = true;
 
         return dañoFinal;
@@ -1841,6 +1849,12 @@ public class GameManager : MonoBehaviour
         if (textoVidaEnemigo != null)
             textoVidaEnemigo.text = $"{FormatearNumero(enemigoVidaActual)} / {FormatearNumero(enemigoVidaMaxima)}";
 
+        ActualizarSliderVida();
+    }
+
+    // Solo el slider (sin reconstruir cadenas): se llama cada frame en combate.
+    private void ActualizarSliderVida()
+    {
         if (sliderVidaEnemigo != null)
         {
             double ratio = enemigoVidaMaxima > 0 ? enemigoVidaActual / enemigoVidaMaxima : 0.0;
@@ -1859,12 +1873,19 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    private int ultimaDecimaJefeMostrada = int.MinValue;
+
     private void ActualizarTextoTemporizador()
     {
-        if (textoTemporizador != null)
-        {
-            textoTemporizador.text = $"Tiempo: <color=#FF3333>{tiempoJefeRestante:F1}s</color>";
-        }
+        if (textoTemporizador == null) return;
+
+        // El texto solo muestra una décima (F1): reconstruimos la cadena únicamente
+        // cuando cambia ese valor, no en cada frame del combate de jefe.
+        int decima = Mathf.RoundToInt(tiempoJefeRestante * 10f);
+        if (decima == ultimaDecimaJefeMostrada) return;
+        ultimaDecimaJefeMostrada = decima;
+
+        textoTemporizador.text = $"Tiempo: <color=#FF3333>{tiempoJefeRestante:F1}s</color>";
     }
 
     private void ComprobarDesbloqueos()
@@ -2054,29 +2075,57 @@ public class GameManager : MonoBehaviour
     {
         if (prefabTextoDaño == null || contenedorTextoDaño == null) return;
 
-        // 1. Instanciamos el número dentro del Canvas
-        GameObject nuevoTexto = Instantiate(prefabTextoDaño, contenedorTextoDaño);
+        // 1. Obtenemos un texto flotante del pool (reutilizado o nuevo).
+        TextoFlotante scriptTexto = ObtenerTextoFlotante();
+        if (scriptTexto == null) return;
 
-        // 🔥 FIJAR ESCALA: Esto evita que Unity lo haga invisible o gigante
-        nuevoTexto.transform.localScale = Vector3.one;
+        Transform t = scriptTexto.transform;
 
-        // 2. Le damos una posición ligeramente aleatoria
+        // 🔥 FIJAR ESCALA: evita que Unity lo haga invisible o gigante.
+        t.localScale = Vector3.one;
+
+        // 2. Posición ligeramente aleatoria.
         float offsetX = UnityEngine.Random.Range(-80f, 80f);
         float offsetY = UnityEngine.Random.Range(-80f, 80f);
-        nuevoTexto.transform.localPosition = new Vector3(offsetX, offsetY, 0);
+        t.localPosition = new Vector3(offsetX, offsetY, 0);
 
-        // 3. Formateamos el número
+        // 3. Lo activamos (si venía reciclado/inactivo) antes de inicializar.
+        if (!scriptTexto.gameObject.activeSelf)
+            scriptTexto.gameObject.SetActive(true);
+
+        // 4. Número y color.
         string textoFinal = "-" + FormatearNumero(cantidadDaño);
-
-        // 4. Elegimos el color
         Color colorElegido = esCritico ? Color.yellow : new Color(1f, 0.4f, 0f);
+        scriptTexto.Inicializar(textoFinal, colorElegido);
+    }
 
-        // 5. Arrancamos el script del texto flotante
-        TextoFlotante scriptTexto = nuevoTexto.GetComponent<TextoFlotante>();
-        if (scriptTexto != null)
+    // Devuelve un texto flotante libre del pool, o crea uno nuevo hasta el tope;
+    // si se alcanza el tope, recicla el más antiguo (round-robin).
+    private TextoFlotante ObtenerTextoFlotante()
+    {
+        // 1. Reutilizar uno inactivo.
+        for (int i = 0; i < poolTextosFlotantes.Count; i++)
         {
-            scriptTexto.Inicializar(textoFinal, colorElegido);
+            TextoFlotante t = poolTextosFlotantes[i];
+            if (t != null && !t.gameObject.activeSelf)
+                return t;
         }
+
+        // 2. Crear uno nuevo si no llegamos al tope.
+        if (poolTextosFlotantes.Count < MAX_TEXTOS_FLOTANTES)
+        {
+            GameObject go = Instantiate(prefabTextoDaño, contenedorTextoDaño);
+            TextoFlotante nuevo = go.GetComponent<TextoFlotante>();
+            if (nuevo != null) poolTextosFlotantes.Add(nuevo);
+            return nuevo;
+        }
+
+        // 3. Tope alcanzado: reciclar el más antiguo.
+        if (poolTextosFlotantes.Count == 0) return null;
+        indiceReciclajeTexto %= poolTextosFlotantes.Count;
+        TextoFlotante reciclado = poolTextosFlotantes[indiceReciclajeTexto];
+        indiceReciclajeTexto = (indiceReciclajeTexto + 1) % poolTextosFlotantes.Count;
+        return reciclado;
     }
     private void PrepararEstadoInicialHeroes()
     {

@@ -10,12 +10,14 @@ public class TextoFlotante : MonoBehaviour
     private Color colorOriginal;
     private float cronometro = 0f;
 
-    // Esta función la llamará el GameManager para configurar el número y el color
+    // Esta función la llamará el GameManager para configurar el número y el color.
+    // Resetea el cronómetro para poder REUTILIZAR el objeto desde un pool.
     public void Inicializar(string texto, Color color)
     {
         textoDaño.text = texto;
         colorOriginal = color;
         textoDaño.color = colorOriginal;
+        cronometro = 0f;
     }
 
     void Update()
@@ -28,10 +30,11 @@ public class TextoFlotante : MonoBehaviour
         float alpha = Mathf.Lerp(1f, 0f, cronometro / tiempoDeVida);
         textoDaño.color = new Color(colorOriginal.r, colorOriginal.g, colorOriginal.b, alpha);
 
-        // 3. Suicidio del objeto cuando se acaba su tiempo
+        // 3. Al acabar su tiempo se DESACTIVA (no se destruye) para reutilizarlo
+        //    desde el pool del GameManager: evita Instantiate/Destroy por golpe.
         if (cronometro >= tiempoDeVida)
         {
-            Destroy(gameObject);
+            gameObject.SetActive(false);
         }
     }
 }
