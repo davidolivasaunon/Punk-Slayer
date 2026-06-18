@@ -4,13 +4,15 @@ using UnityEngine.UI;
 using TMPro;
 
 // ─────────────────────────────────────────────────────────────────────────────
-// UI DE LA ARENA PvP
-// · Cabecera: tu puesto/rating de arena y combates restantes (X/5).
-// · Lista de hasta 4 rivales propuestos (2 por encima + 2 por debajo) con su info
-//   detallada y un botón de pelear por rival.
-// · Panel de resultado tras el combate (victoria/derrota + cambio de puntos).
-// La lógica vive en ControladorArena; aquí solo se pinta y se cablea. Asigna las
-// referencias [SerializeField] en el inspector.
+// UI DE LA ARENA PvP  (dos pantallas)
+// · Pestaña Arena: ranking de arena, combates restantes (X/5), botón "Pelear" y
+//   botón de salir.
+// · Popup de selección de rival (al pulsar "Pelear"): hasta 4 rivales propuestos
+//   (2 por encima + 2 por debajo) con su info, un botón de pelear por rival y
+//   un botón de cerrar.
+// · Panel de resultado tras el combate.
+// La lógica vive en ControladorArena/GestorRankingArena; aquí solo se pinta y se
+// cablea. Asigna las referencias [SerializeField] en el inspector.
 // ─────────────────────────────────────────────────────────────────────────────
 public class UIArena : MonoBehaviour
 {
@@ -18,29 +20,40 @@ public class UIArena : MonoBehaviour
     [SerializeField] private ControladorArena controlador; // si null, se busca
     [SerializeField] private GameManager gameManager;      // para formatear números
 
-    [Header("Cabecera")]
-    [SerializeField] private GameObject panelArena;        // la pantalla en sí
-    [SerializeField] private GameObject popupRaiz;         // todo el popup (cerrar del todo)
-    [SerializeField] private TextMeshProUGUI textoMiPuesto;  // "Tu puesto: #5 · 1023"
+    [Header("Pestaña Arena (pantalla 1)")]
+    [SerializeField] private GameObject panelArena;        // la pestaña en sí
+    [SerializeField] private GameObject popupRaiz;         // todo el popup (botón salir)
+    [SerializeField] private TextMeshProUGUI textoMiPuesto;  // "Tu puesto: #5 · 1023 pts"
     [SerializeField] private TextMeshProUGUI textoCombates;  // "3/5"
-    [SerializeField] private Button botonRefrescar;
-    [SerializeField] private Button botonCerrar;
+    [SerializeField] private Button botonPelear;           // abre el popup de selección
+    [SerializeField] private Button botonRefrescar;        // opcional
+    [SerializeField] private Button botonSalir;            // cierra todo el popup
 
-    [Header("Lista de rivales")]
+    [Header("Ranking de arena")]
+    [SerializeField] private Transform contenedorRanking;  // Content del ScrollView
+    [SerializeField] private UIFilaRanking prefabFilaRanking; // reutiliza el prefab del ranking
+    [SerializeField] private GameObject textoCargandoRanking;
+    [SerializeField] private GameObject textoVacioRanking;
+    [SerializeField] private int cuantosRanking = 20;
+
+    [Header("Selección de rival (pantalla 2)")]
+    [SerializeField] private GameObject panelSeleccionRival;
     [SerializeField] private Transform contenedorRivales;
     [SerializeField] private UIFilaRivalArena prefabFilaRival;
-    [SerializeField] private GameObject textoCargando;
-    [SerializeField] private GameObject textoVacio;
+    [SerializeField] private GameObject textoCargandoRivales;
+    [SerializeField] private GameObject textoVacioRivales;
+    [SerializeField] private Button botonCerrarSeleccion;
 
     [Header("Resultado")]
     [SerializeField] private GameObject panelResultado;
     [SerializeField] private TextMeshProUGUI textoTituloResultado; // "¡VICTORIA!" / "Derrota"
     [SerializeField] private TextMeshProUGUI textoDetalleResultado;
-    [SerializeField] private TextMeshProUGUI textoDelta;           // "+18  (1041)"
+    [SerializeField] private TextMeshProUGUI textoDelta;           // "+18 pts · 1041"
     [SerializeField] private Button botonCerrarResultado;
 
-    private readonly List<UIFilaRivalArena> filas = new List<UIFilaRivalArena>();
-    private int tokenRefresco = 0;
+    private readonly List<UIFilaRivalArena> filasRival = new List<UIFilaRivalArena>();
+    private int tokenRanking = 0;
+    private int tokenRivales = 0;
     private bool peleando = false;
 
     private void Awake()
@@ -48,8 +61,10 @@ public class UIArena : MonoBehaviour
         if (controlador == null) controlador = FindAnyObjectByType<ControladorArena>();
         if (gameManager == null) gameManager = FindAnyObjectByType<GameManager>();
 
+        if (botonPelear != null) botonPelear.onClick.AddListener(AbrirSeleccion);
         if (botonRefrescar != null) botonRefrescar.onClick.AddListener(Refrescar);
-        if (botonCerrar != null) botonCerrar.onClick.AddListener(CerrarPopup);
+        if (botonSalir != null) botonSalir.onClick.AddListener(Salir);
+        if (botonCerrarSeleccion != null) botonCerrarSeleccion.onClick.AddListener(CerrarSeleccion);
         if (botonCerrarResultado != null) botonCerrarResultado.onClick.AddListener(CerrarResultado);
     }
 
@@ -73,15 +88,16 @@ public class UIArena : MonoBehaviour
         }
     }
 
-    // La abre el selector/botón de la pestaña de arena.
+    // ─── Apertura de la pestaña (la llama el botón "Arena" / la barra de pestañas)
     public void Abrir()
     {
         if (panelArena != null) panelArena.SetActive(true);
+        if (panelSeleccionRival != null) panelSeleccionRival.SetActive(false);
         if (panelResultado != null) panelResultado.SetActive(false);
         Refrescar();
     }
 
-    public void CerrarPopup()
+    public void Salir()
     {
         if (popupRaiz != null) popupRaiz.SetActive(false);
         else if (panelArena != null) panelArena.SetActive(false);
@@ -90,7 +106,7 @@ public class UIArena : MonoBehaviour
     public void Refrescar()
     {
         RefrescarCabecera();
-        _ = CargarRivales();
+        _ = CargarRanking();
     }
 
     private void RefrescarCabecera()
@@ -100,6 +116,9 @@ public class UIArena : MonoBehaviour
             int c = controlador != null ? controlador.CombatesRestantes() : 0;
             textoCombates.text = $"{c}/{ControladorArena.MAX_COMBATES_ARENA}";
         }
+        if (botonPelear != null)
+            botonPelear.interactable = controlador != null && controlador.PuedePelear();
+
         _ = RefrescarMiPuesto();
     }
 
@@ -113,58 +132,98 @@ public class UIArena : MonoBehaviour
             textoMiPuesto.text = "Aún no estás en la arena";
     }
 
-    // ─── Carga de rivales propuestos ─────────────────────────────────────────
+    // ─── Ranking de arena (pantalla 1) ───────────────────────────────────────
+    private async System.Threading.Tasks.Task CargarRanking()
+    {
+        if (controlador == null || GestorRankingArena.Instance == null) return;
+
+        int miToken = ++tokenRanking;
+        if (textoCargandoRanking != null) textoCargandoRanking.SetActive(true);
+        if (textoVacioRanking != null) textoVacioRanking.SetActive(false);
+
+        // Me aseguro de existir en el leaderboard (rating base) para aparecer.
+        await controlador.AsegurarEntrada();
+        var top = await GestorRankingArena.Instance.ObtenerTop(cuantosRanking);
+
+        if (miToken != tokenRanking) return; // entró otro refresco
+
+        LimpiarHijos(contenedorRanking);
+        if (textoCargandoRanking != null) textoCargandoRanking.SetActive(false);
+
+        if (contenedorRanking != null && prefabFilaRanking != null)
+        {
+            foreach (var e in top)
+            {
+                UIFilaRanking fila = Instantiate(prefabFilaRanking, contenedorRanking);
+                fila.Configurar(e.puesto, e.nombre, $"{(long)e.rating} pts", e.esYo);
+            }
+        }
+
+        if (textoVacioRanking != null) textoVacioRanking.SetActive(top.Count == 0);
+    }
+
+    // ─── Popup de selección de rival (pantalla 2) ────────────────────────────
+    private void AbrirSeleccion()
+    {
+        if (panelSeleccionRival != null) panelSeleccionRival.SetActive(true);
+        _ = CargarRivales();
+    }
+
+    private void CerrarSeleccion()
+    {
+        if (panelSeleccionRival != null) panelSeleccionRival.SetActive(false);
+    }
+
     private async System.Threading.Tasks.Task CargarRivales()
     {
         if (controlador == null) return;
 
-        int miToken = ++tokenRefresco;
-        if (textoCargando != null) textoCargando.SetActive(true);
-        if (textoVacio != null) textoVacio.SetActive(false);
+        int miToken = ++tokenRivales;
+        if (textoCargandoRivales != null) textoCargandoRivales.SetActive(true);
+        if (textoVacioRivales != null) textoVacioRivales.SetActive(false);
 
         List<GestorRankingArena.EntradaArena> opciones = await controlador.ObtenerOpciones();
 
-        // Si entró otro refresco mientras esperábamos, abortamos.
-        if (miToken != tokenRefresco) return;
+        if (miToken != tokenRivales) return;
 
-        if (textoCargando != null) textoCargando.SetActive(false);
+        if (textoCargandoRivales != null) textoCargandoRivales.SetActive(false);
         PintarRivales(opciones);
     }
 
     private void PintarRivales(List<GestorRankingArena.EntradaArena> opciones)
     {
-        int idx = 0;
-        bool puede = controlador != null && controlador.PuedePelear();
+        bool puede = controlador != null && controlador.PuedePelear() && !peleando;
 
+        int idx = 0;
         for (; idx < opciones.Count; idx++)
         {
-            UIFilaRivalArena fila = ObtenerFila(idx);
+            UIFilaRivalArena fila = ObtenerFilaRival(idx);
             if (fila == null) continue;
 
             GestorRankingArena.EntradaArena rival = opciones[idx]; // captura por valor
             fila.Configurar(rival, gameManager, () => Pelear(rival));
-            fila.SetInteractable(puede && !peleando);
+            fila.SetInteractable(puede);
         }
 
-        for (int i = idx; i < filas.Count; i++)
-            if (filas[i] != null) filas[i].gameObject.SetActive(false);
+        for (int i = idx; i < filasRival.Count; i++)
+            if (filasRival[i] != null) filasRival[i].gameObject.SetActive(false);
 
-        if (textoVacio != null) textoVacio.SetActive(opciones.Count == 0);
+        if (textoVacioRivales != null) textoVacioRivales.SetActive(opciones.Count == 0);
     }
 
-    private UIFilaRivalArena ObtenerFila(int idx)
+    private UIFilaRivalArena ObtenerFilaRival(int idx)
     {
         if (prefabFilaRival == null || contenedorRivales == null) return null;
 
-        if (idx < filas.Count)
+        if (idx < filasRival.Count)
         {
-            filas[idx].gameObject.SetActive(true);
-            return filas[idx];
+            filasRival[idx].gameObject.SetActive(true);
+            return filasRival[idx];
         }
 
         UIFilaRivalArena nueva = Instantiate(prefabFilaRival, contenedorRivales);
         nueva.gameObject.SetActive(true);
-        filas.Add(nueva);
+        filasRival.Add(nueva);
         return nueva;
     }
 
@@ -174,21 +233,21 @@ public class UIArena : MonoBehaviour
         if (controlador == null || peleando) return;
         if (!controlador.PuedePelear()) { AvisarSinCombates(); return; }
 
-        // Bloquea los botones mientras se resuelve (evita doble gasto).
         peleando = true;
-        BloquearBotonesRivales();
+        BloquearBotonesRival();
 
-        await controlador.Pelear(rival); // dispara OnResultado al terminar
+        await controlador.Pelear(rival); // dispara OnResultado
 
         peleando = false;
-        // Tras pelear, recargamos rivales y cabecera (rating/combates cambiaron).
-        Refrescar();
+        RefrescarCabecera();       // combates/rating cambiaron
+        _ = CargarRanking();       // el ranking pudo moverse
+        _ = CargarRivales();       // nuevos rivales / ratings
     }
 
-    private void BloquearBotonesRivales()
+    private void BloquearBotonesRival()
     {
-        for (int i = 0; i < filas.Count; i++)
-            if (filas[i] != null) filas[i].SetInteractable(false);
+        for (int i = 0; i < filasRival.Count; i++)
+            if (filasRival[i] != null) filasRival[i].SetInteractable(false);
     }
 
     // ─── Resultado ───────────────────────────────────────────────────────────
@@ -231,8 +290,16 @@ public class UIArena : MonoBehaviour
         if (panelResultado != null) panelResultado.SetActive(false);
     }
 
+    // ─── Utilidades ──────────────────────────────────────────────────────────
     private string Fmt(double v)
     {
         return gameManager != null ? gameManager.FormatearNumero(v) : v.ToString("0.##");
+    }
+
+    private void LimpiarHijos(Transform t)
+    {
+        if (t == null) return;
+        for (int i = t.childCount - 1; i >= 0; i--)
+            Destroy(t.GetChild(i).gameObject);
     }
 }
