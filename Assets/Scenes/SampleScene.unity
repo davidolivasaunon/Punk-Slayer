@@ -24209,7 +24209,7 @@ MonoBehaviour:
   textoVacioRanking: {fileID: 572099339}
   cuantosRanking: 10
   panelSeleccionRival: {fileID: 755529567}
-  contenedorRivales: {fileID: 1826878679}
+  contenedorRivales: {fileID: 480405379}
   prefabFilaRival: {fileID: 6099218844223121431, guid: f52806839af6e3549b758d139f8b2dcf, type: 3}
   textoCargandoRivales: {fileID: 935096276}
   textoVacioRivales: {fileID: 1242484071}
