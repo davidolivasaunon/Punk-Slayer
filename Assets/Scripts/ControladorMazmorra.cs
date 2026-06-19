@@ -14,6 +14,8 @@ public class ResultadoMazmorra
     public int nivel;                   // nivel jugado
     public ResultadoCombate resultado;  // del motor; null en Barrido
     public List<ItemEquipo> recompensas; // piezas obtenidas; null/vacía si Derrota
+    public StatsCombate statsDios;       // para la reproducción visual (vida máx.)
+    public StatsCombate statsJefe;       // para la reproducción visual (vida máx.)
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -195,6 +197,10 @@ public class ControladorMazmorra : MonoBehaviour
                     recompensas = null
                 };
             }
+
+            // Stats para la reproducción visual del combate (vida máxima, etc.).
+            rm.statsDios = dios;
+            rm.statsJefe = jefe;
         }
         else
         {

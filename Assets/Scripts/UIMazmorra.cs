@@ -51,6 +51,11 @@ public class UIMazmorra : MonoBehaviour
     [SerializeField] private UIFilaBotin prefabFilaBotin;       // prefab de fila
     [SerializeField] private Button botonCerrarBotin;
 
+    [Header("Combate visual (opcional)")]
+    [Tooltip("Panel con la pelea animada. Si está asignado y hubo combate, se reproduce antes del resultado.")]
+    [SerializeField] private GameObject panelCombateVisual;
+    [SerializeField] private ReproductorCombate reproductor;
+
     [Header("Resultado")]
     [SerializeField] private GameObject panelResultado;
     [SerializeField] private TextMeshProUGUI textoTitulo;        // "¡VICTORIA!" / "Derrota" / "Barrido"
@@ -247,12 +252,33 @@ public class UIMazmorra : MonoBehaviour
         return nueva;
     }
 
-    // ─── Panel de resultado ──────────────────────────────────────────────────
+    // ─── Resultado: primero la pelea visual (si la hay), luego el panel ──────
     private void MostrarResultado(ResultadoMazmorra rm)
     {
         // El evento es global: ignora resultados de OTRA mazmorra.
         if (rm == null || rm.id != idMazmorra) return;
 
+        // Si hubo combate (no Barrido) y hay reproductor, reproducimos la pelea y
+        // mostramos el resultado al terminar. Si no, vamos directos al resultado.
+        bool hayVisual = rm.resultado != null && reproductor != null;
+        if (hayVisual)
+        {
+            if (panelResultado != null) panelResultado.SetActive(false);
+            if (panelCombateVisual != null) panelCombateVisual.SetActive(true);
+            reproductor.Reproducir(rm.statsDios, rm.statsJefe, rm.resultado, _ =>
+            {
+                if (panelCombateVisual != null) panelCombateVisual.SetActive(false);
+                MostrarPanelResultado(rm);
+            });
+        }
+        else
+        {
+            MostrarPanelResultado(rm);
+        }
+    }
+
+    private void MostrarPanelResultado(ResultadoMazmorra rm)
+    {
         if (panelResultado != null) panelResultado.SetActive(true);
 
         // Título según el desenlace.
