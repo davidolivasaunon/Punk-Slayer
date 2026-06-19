@@ -52,6 +52,7 @@ public class UIArena : MonoBehaviour
     [SerializeField] private Button botonCerrarResultado;
 
     private readonly List<UIFilaRivalArena> filasRival = new List<UIFilaRivalArena>();
+    private List<GestorRankingArena.EntradaArena> rivalesCacheados = null;
     private int tokenRanking = 0;
     private int tokenRivales = 0;
     private bool peleando = false;
@@ -107,6 +108,14 @@ public class UIArena : MonoBehaviour
     {
         RefrescarCabecera();
         _ = CargarRanking();
+        _ = PrecargarRivales(); // carga rivales en background para que estén listos al pulsar "Pelear"
+    }
+
+    private async System.Threading.Tasks.Task PrecargarRivales()
+    {
+        if (controlador == null) return;
+        var opciones = await controlador.ObtenerOpciones();
+        if (rivalesCacheados == null) rivalesCacheados = opciones; // no sobreescribe si CargarRivales terminó antes
     }
 
     private void RefrescarCabecera()
@@ -141,11 +150,20 @@ public class UIArena : MonoBehaviour
         if (textoCargandoRanking != null) textoCargandoRanking.SetActive(true);
         if (textoVacioRanking != null) textoVacioRanking.SetActive(false);
 
-        // Me aseguro de existir en el leaderboard (rating base) para aparecer.
+        // Me aseguro de existir en el leaderboard y lanzo ambas consultas en paralelo.
         await controlador.AsegurarEntrada();
-        var top = await GestorRankingArena.Instance.ObtenerTop(cuantosRanking);
+        var tareaTop = GestorRankingArena.Instance.ObtenerTop(cuantosRanking);
+        var tareaYo  = GestorRankingArena.Instance.ObtenerMiEntrada();
+        await System.Threading.Tasks.Task.WhenAll(tareaTop, tareaYo);
+        var top       = tareaTop.Result;
+        var miEntrada = tareaYo.Result;
 
         if (miToken != tokenRanking) return; // entró otro refresco
+
+        // Si el jugador local no está dentro del top visible, añade su fila al final.
+        bool yoEnTop = false;
+        foreach (var e in top) { if (e.esYo) { yoEnTop = true; break; } }
+        if (!yoEnTop && miEntrada.HasValue) top.Add(miEntrada.Value);
 
         LimpiarHijos(contenedorRanking);
         if (textoCargandoRanking != null) textoCargandoRanking.SetActive(false);
@@ -166,6 +184,8 @@ public class UIArena : MonoBehaviour
     private void AbrirSeleccion()
     {
         if (panelSeleccionRival != null) panelSeleccionRival.SetActive(true);
+        // Si ya hay datos en caché los muestra de inmediato; CargarRivales actualiza en background.
+        if (rivalesCacheados != null) PintarRivales(rivalesCacheados);
         _ = CargarRivales();
     }
 
@@ -179,13 +199,15 @@ public class UIArena : MonoBehaviour
         if (controlador == null) return;
 
         int miToken = ++tokenRivales;
-        if (textoCargandoRivales != null) textoCargandoRivales.SetActive(true);
+        // Muestra el spinner solo si no hay caché que mostrar mientras se carga.
+        if (textoCargandoRivales != null) textoCargandoRivales.SetActive(rivalesCacheados == null);
         if (textoVacioRivales != null) textoVacioRivales.SetActive(false);
 
         List<GestorRankingArena.EntradaArena> opciones = await controlador.ObtenerOpciones();
 
         if (miToken != tokenRivales) return;
 
+        rivalesCacheados = opciones;
         if (textoCargandoRivales != null) textoCargandoRivales.SetActive(false);
         PintarRivales(opciones);
     }
