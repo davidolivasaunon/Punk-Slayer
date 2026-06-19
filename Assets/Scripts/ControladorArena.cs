@@ -96,13 +96,16 @@ public class ControladorArena : MonoBehaviour
     // ─── Asegurar mi entrada (para ser rankeable y centrar el matchmaking) ───
     public async Task AsegurarEntrada()
     {
-        if (GestorRankingArena.Instance == null || GestorEquipoDios.Instance == null) return;
+        if (GestorRankingArena.Instance == null) return;
 
         var mia = await GestorRankingArena.Instance.ObtenerMiEntrada();
         if (mia == null)
         {
-            // Aún no tengo entrada: subo rating base + snapshot de mi equipo.
-            await GestorRankingArena.Instance.SubirEntrada(ArenaElo.RATING_BASE, ArenaSnapshot.DesdeDios());
+            // Crea la entrada aunque GestorEquipoDios aún no esté listo (race condition al arrancar).
+            ArenaSnapshot snap = GestorEquipoDios.Instance != null
+                ? ArenaSnapshot.DesdeDios()
+                : new ArenaSnapshot();
+            await GestorRankingArena.Instance.SubirEntrada(ArenaElo.RATING_BASE, snap);
         }
         OnEstadoCambiado?.Invoke();
     }
@@ -116,8 +119,12 @@ public class ControladorArena : MonoBehaviour
         // Me aseguro de existir para que GetPlayerRange me centre.
         await AsegurarEntrada();
 
-        var miEntrada = await GestorRankingArena.Instance.ObtenerMiEntrada();
-        var vecinos = await GestorRankingArena.Instance.ObtenerVecinos(RANGO_VECINOS);
+        // Ambas consultas son independientes: las lanzamos en paralelo para reducir latencia.
+        var tareaEntrada = GestorRankingArena.Instance.ObtenerMiEntrada();
+        var tareaVecinos = GestorRankingArena.Instance.ObtenerVecinos(RANGO_VECINOS);
+        await Task.WhenAll(tareaEntrada, tareaVecinos);
+        var miEntrada = tareaEntrada.Result;
+        var vecinos = tareaVecinos.Result;
 
         int miPuesto = miEntrada.HasValue ? miEntrada.Value.puesto : int.MaxValue;
 
