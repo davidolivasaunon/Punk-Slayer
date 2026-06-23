@@ -274,3 +274,108 @@ Bloque de constantes arriba del script:
 
 Cuando tengas un rig montado y quieras integrarlo de verdad (sobre todo si vas por
 la Ruta B), dímelo y seguimos con el posicionamiento en mundo / números.
+
+---
+
+## 9) PILOTO: monstruo por Ruta B (huesos de verdad, paso a paso)
+
+Esta sección es el camino **real y probado** para estrenarte con la Ruta B usando el
+**monstruo** como conejillo de indias (si te gusta, luego migras el héroe igual).
+Lo bueno: el monstruo ya es **una sola imagen**, y el Skinning Editor permite poner
+huesos y malla **sobre un único sprite** — no hace falta recortar el arte en capas.
+La malla deformable es justo lo que hace que se vea "más limpio" que los recortes
+rígidos de UI.
+
+> **Reparto del trabajo.** El puente mundo→UI y el andamiaje ya están en código:
+> `Assets/Scripts/RigMundoEnUI.cs` y el menú
+> `Punk Slayer ▸ Crear set Ruta B (mundo→UI) para Monstruo`. Lo único manual es el
+> **rigging en el Skinning Editor** (pasos 9.2–9.3): eso es una ventana gráfica de
+> Unity y se hace con el ratón. Aquí va con todo detalle.
+
+### 9.1 Preparar el sprite del monstruo para riggear
+1. Elige el PNG del monstruo que quieras usar (p. ej. uno de
+   `Assets/Resources/Enemigos/...` o `Assets/UI/PruebasMazmorra/Monstruo.png`).
+   Para no liarte, **duplica** el PNG a una carpeta de trabajo, p. ej.
+   `Assets/Personajes/Monstruo/Monstruo.png`.
+2. Selecciona el PNG. En el inspector (Import Settings):
+   - **Texture Type:** `Sprite (2D and UI)`.
+   - **Sprite Mode:** `Single`.
+   - **Pixels Per Unit:** 100 (deja el valor por defecto; controla el tamaño en mundo).
+   - **Mesh Type:** `Full Rect`.
+   - Pulsa **Apply**.
+
+> Si en vez de un PNG plano quisieras partes que se solapen bien (como el héroe),
+> usarías un `.psb` con capas y el PSD Importer (`Import Mode: Individual Sprites
+> (Mosaic)` + `Character Rig` ✅). Para el piloto del monstruo **no hace falta**.
+
+### 9.2 Riggear en el Skinning Editor (la parte manual)
+3. Con el sprite seleccionado, pulsa **Sprite Editor** (botón del inspector). Arriba
+   a la izquierda de esa ventana, abre el desplegable y elige **`Skinning Editor`**.
+4. **Crear huesos** (panel izquierdo, grupo *Bone* ▸ `Create Bone`):
+   - Para un bicho sencillo, una cadena corta basta. Ejemplo para algo con "cuerpo y
+     cabeza": pincha en la base (raíz) → arrastra hacia arriba para el cuerpo →
+     suelta → sigue hasta la cabeza. Si tiene brazos/tentáculos, arranca una cadena
+     nueva desde el cuerpo para cada uno.
+   - **Empieza con POCOS huesos** (3–5). Siempre puedes añadir luego.
+5. **Generar la malla** (grupo *Geometry* ▸ `Auto Geometry` ▸ `Generate For All
+   Visible`). Crea la malla deformable. Deja los valores por defecto la primera vez.
+6. **Pesos automáticos** (grupo *Weights* ▸ `Auto Weights` ▸ `Generate For All
+   Visible`). Asocia cada vértice al hueso que lo mueve.
+7. **Comprobar** (botón `Preview Pose`, el del muñeco): mueve los huesos y mira que
+   se doble bien. ⚠️ **Resetea la pose** (Reset Pose) antes de salir, o se guardará
+   torcido. Pulsa **Apply** y cierra la ventana.
+
+### 9.3 Montar el set en la escena (con el atajo de código)
+8. Abre tu escena de combate. En la Hierarchy, selecciona el **RectTransform del
+   panel de combate** (donde antes estaba la imagen del monstruo).
+9. Menú **`Punk Slayer ▸ Crear set Ruta B (mundo→UI) para Monstruo`**. Esto crea:
+   - `CamaraRig_Monstruo` — cámara ortográfica con fondo transparente, apartada en
+     el mundo (en x≈2000) para no captar nada más.
+   - `RigMonstruo (suelta aquí…)` — un objeto vacío en el mundo, junto a la cámara.
+   - `MonstruoRig` — un `RawImage` en tu Canvas con el componente **RigMundoEnUI**
+     ya cableado a la cámara.
+10. **Arrastra tu sprite riggeado** (el PNG del paso 9.2) desde Project a la Hierarchy
+    **como hijo de `RigMonstruo (suelta aquí…)`**. Al soltarlo, Unity crea un
+    `SpriteRenderer` + la jerarquía de huesos + un componente **`Sprite Skin`** (si no
+    aparece el Sprite Skin: selecciónalo ▸ `Add Component ▸ Sprite Skin ▸ Create
+    Bones`). Ponle posición local **(0,0,0)** para centrarlo frente a la cámara.
+11. **Encuadra la cámara:** selecciona `CamaraRig_Monstruo` y baja/sube su
+    **Orthographic Size** hasta que el monstruo llene bien el recuadro. (Verás el
+    encuadre en la vista de cámara o, en Play, dentro del RawImage.)
+
+### 9.4 Animator: clips y triggers
+12. Selecciona el sprite riggeado (el del Sprite Skin) ▸ `Add Component ▸ Animator`.
+13. Crea un Animator Controller (`Project ▸ Create ▸ Animator Controller`,
+    p. ej. `MonstruoAnimator`) y asígnalo al campo *Controller*.
+14. Sigue la **sección 5** de esta guía para crear los clips `Idle/Atacar/Recibir/
+    Morir`, los triggers `Atacar/Recibir/Morir` y las transiciones. **Anima moviendo
+    los HUESOS hijos**, nunca el objeto raíz del sprite (a la raíz la mueve el motor).
+
+### 9.5 Enchufarlo al combate
+15. Selecciona el objeto que tiene el **`AnimadorCombate`** y asigna:
+    - **Monstruo Rect** → `MonstruoRig` (el RawImage). ← el motor lo mueve.
+    - **Monstruo Animator** → el `Animator` del sprite riggeado. ← activa el rig.
+    - **Monstruo Imagen** → **déjalo vacío**. Con rig, el "recibir/morir" lo pone el
+      clip; el destello/desvanecido de la antigua Image ya no se usa.
+16. Dale a **Probar pelea**. El monstruo debería deslizarse al embestir (lo mueve el
+    motor) mientras su clip lo anima, y reaccionar/morir con sus clips. El squash
+    procedural queda desactivado solo en él (lo decide `AnimadorCombate` al ver que
+    tiene Animator).
+17. Si te convence → repite TODO con el héroe (mismos pasos; el menú es para el
+    monstruo, pero puedes duplicar el set a mano o pídeme un menú equivalente para el
+    héroe y te lo añado).
+
+### 9.6 Problemas típicos de la Ruta B
+- **El RawImage sale en negro (no transparente):** es el tema clásico de URP con
+  RenderTextures. Comprueba que `CamaraRig_Monstruo` tiene *Background Type* = `Solid
+  Color` con **alfa 0**. Si aun así el fondo tapa, en el `Universal Renderer Data`
+  desactiva efectos que fuercen opacidad, o avísame y ajustamos el formato del RT.
+- **No veo nada en el RawImage:** ¿el sprite riggeado está **frente** a la cámara
+  (misma x/y que el ancla, z=0) y dentro del *Orthographic Size*? ¿La cámara tiene el
+  *RigMundoEnUI* cableado (campo *Camara Rig*)?
+- **Se ve pixelado/borroso:** sube *Super Muestreo* a 2–3 en el componente
+  `RigMundoEnUI` del RawImage.
+- **El monstruo "tiembla" o no se dobla:** repasa los *Auto Weights*; con un solo
+  sprite a veces conviene repartir pesos a mano en las articulaciones.
+- **"No me sale el botón del menú":** asegúrate de que Unity ha recompilado
+  (`ConstructorRigMundoUI.cs` está en `Assets/Scripts/Editor/`).
