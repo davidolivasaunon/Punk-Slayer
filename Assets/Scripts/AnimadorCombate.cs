@@ -14,6 +14,10 @@ using PrimeTween;
 //                hit-stop (congela el contacto) + retroceso elástico.
 //     objetivo → destello + retroceso (knockback) + aplastado (squash); y si el
 //                golpe lo mata, desplome con desvanecido.
+// · OPCIONAL (rig por huesos): si un combatiente tiene Animator asignado, se
+//   disparan los triggers Atacar/Recibir/Morir en el momento justo y se desactiva
+//   SU deformación procedural (el clip pone la pose; el motor lo sigue moviendo y
+//   empujando). Guía de montaje: Docs/Animacion_Personajes_Huesos.md
 // · NO toca el motor, ni el estado, ni la lógica de arena/mazmorras. Solo LEE el
 //   resultado (clases/struct reales del motor) y lo dibuja.
 // · Robusto: si faltan referencias serializadas, AVISA por consola y sigue (no peta).
@@ -32,6 +36,13 @@ public class AnimadorCombate : MonoBehaviour
     [SerializeField] private RectTransform monstruoRect;
     [Tooltip("Image del monstruo (lado B); se usa para el destello y el desvanecido de muerte.")]
     [SerializeField] private Image monstruoImagen;
+
+    [Header("Animación por huesos (opcional)")]
+    [Tooltip("Animator del rig del héroe. Si se asigna: se disparan los triggers " +
+             "Atacar/Recibir/Morir y se desactiva la deformación procedural del héroe.")]
+    [SerializeField] private Animator heroeAnimator;
+    [Tooltip("Animator del rig del monstruo. Igual que el del héroe.")]
+    [SerializeField] private Animator monstruoAnimator;
 
     [Header("Números de daño")]
     [Tooltip("Contenedor (RectTransform) donde aparecen los números de daño.")]
@@ -53,6 +64,12 @@ public class AnimadorCombate : MonoBehaviour
 
     // ─── Ritmo general ─────────────────────────────────────────────────────────
     private const float RITMO_POR_GOLPE = 0.35f; // pausa fija entre golpe y golpe
+
+    // ─── Triggers del Animator (rig por huesos) ────────────────────────────────
+    // DEBEN existir con ESTE nombre exacto en el Animator Controller del personaje.
+    private const string TRIGGER_ATACAR  = "Atacar";
+    private const string TRIGGER_RECIBIR = "Recibir";
+    private const string TRIGGER_MORIR   = "Morir";
 
     // ─── Embestida del ATACANTE (fases del lunge) ──────────────────────────────
     // ANTICIPACION + EMBESTIDA ≈ 0.18 s de "ida" hasta el impacto.
@@ -222,9 +239,15 @@ public class AnimadorCombate : MonoBehaviour
             Quaternion baseRotAtacante = atacaHeroe ? baseRotHeroe : baseRotMonstruo;
             Image objetivoImagen = atacaHeroe ? monstruoImagen : heroeImagen;
             Color colorBaseObjetivo = atacaHeroe ? colorBaseMonstruo : colorBaseHeroe;
+            Animator atacanteAnim = atacaHeroe ? heroeAnimator : monstruoAnimator;
+            Animator objetivoAnim = atacaHeroe ? monstruoAnimator : heroeAnimator;
+            bool atacanteTieneRig = atacanteAnim != null;
+            bool objetivoTieneRig = objetivoAnim != null;
 
-            // Embestida del atacante (no bloquea la corrutina).
-            Embestir(atacanteRect, baseAtacante, baseObjetivo, baseEscalaAtacante, baseRotAtacante);
+            // Embestida del atacante (no bloquea la corrutina). Con rig, dispara el
+            // clip de ataque y se omite su deformación procedural.
+            DispararTrigger(atacanteAnim, TRIGGER_ATACAR);
+            Embestir(atacanteRect, baseAtacante, baseObjetivo, baseEscalaAtacante, baseRotAtacante, atacanteTieneRig);
 
             // Esperamos a que la "ida" llegue al objetivo: ese es el IMPACTO.
             yield return esperaImpacto;
@@ -234,13 +257,16 @@ public class AnimadorCombate : MonoBehaviour
 
             if (evento.muerte)
             {
-                // El golpe lo mata: desplome con desvanecido (no hay destello/recoil).
-                AnimarMuerte(objetivoRect, objetivoImagen, baseAtacante, baseObjetivo, baseEscalaObjetivo);
+                DispararTrigger(objetivoAnim, TRIGGER_MORIR);
+                // Sin rig: muerte procedural. Con rig la resuelve el clip "Morir".
+                if (!objetivoTieneRig)
+                    AnimarMuerte(objetivoRect, objetivoImagen, baseAtacante, baseObjetivo, baseEscalaObjetivo);
             }
             else
             {
-                Destellar(objetivoImagen, colorBaseObjetivo);
-                Reaccionar(objetivoRect, baseAtacante, baseObjetivo, baseEscalaObjetivo);
+                DispararTrigger(objetivoAnim, TRIGGER_RECIBIR);
+                Destellar(objetivoImagen, colorBaseObjetivo); // no-op si no hay Image
+                Reaccionar(objetivoRect, baseAtacante, baseObjetivo, baseEscalaObjetivo, objetivoTieneRig);
             }
 
             // Ritmo FIJO entre golpes (la vuelta del atacante ocurre en paralelo).
@@ -252,8 +278,11 @@ public class AnimadorCombate : MonoBehaviour
     }
 
     // ─── Embestida del atacante: anticipación → salto → hit-stop → retroceso ───
+    // El MOVIMIENTO (posición + hit-stop) siempre se aplica: empuja el rig entero
+    // hacia el rival y le da peso. La DEFORMACIÓN procedural (escala/inclinación)
+    // solo se añade si NO hay rig; con rig, esa "pose" la pone el clip de ataque.
     private void Embestir(RectTransform rect, Vector2 basePos, Vector2 objetivoPos,
-                          Vector3 baseEscala, Quaternion baseRot)
+                          Vector3 baseEscala, Quaternion baseRot, bool tieneRig)
     {
         if (rect == null) return; // robustez: sin rect no hay embestida
 
@@ -274,24 +303,35 @@ public class AnimadorCombate : MonoBehaviour
         float leanZ = Mathf.Approximately(dx, 0f) ? 0f : -LEAN_GRADOS * Mathf.Sign(dx);
         Quaternion rotLean = baseRot * Quaternion.Euler(0f, 0f, leanZ);
 
-        Sequence.Create()
-            // Anticipación: se agacha y retrocede un pelín.
-            .Chain(Tween.UIAnchoredPosition(rect, anticipaPos, DURACION_ANTICIPACION, Ease.OutQuad))
-            .Group(Tween.Scale(rect, Escalar(baseEscala, ESCALA_ANTICIPA), DURACION_ANTICIPACION, Ease.OutQuad))
-            // Embestida: salto hacia el objetivo, estirándose e inclinándose.
-            .Chain(Tween.UIAnchoredPosition(rect, destino, DURACION_EMBESTIDA, Ease.OutQuad))
-            .Group(Tween.Scale(rect, Escalar(baseEscala, ESCALA_EMBESTIDA), DURACION_EMBESTIDA, Ease.OutQuad))
-            .Group(Tween.LocalRotation(rect, rotLean, DURACION_EMBESTIDA, Ease.OutQuad))
-            // Hit-stop: congela el contacto un instante para darle peso.
-            .ChainDelay(DURACION_HITSTOP)
-            // Retroceso: vuelve a su base con un asentamiento elástico.
-            .Chain(Tween.UIAnchoredPosition(rect, basePos, DURACION_RETROCESO, Ease.OutBack))
-            .Group(Tween.Scale(rect, baseEscala, DURACION_RETROCESO, Ease.OutQuad))
-            .Group(Tween.LocalRotation(rect, baseRot, DURACION_RETROCESO, Ease.OutQuad));
+        // Anticipación: se agacha y retrocede un pelín.
+        Sequence seq = Sequence.Create()
+            .Chain(Tween.UIAnchoredPosition(rect, anticipaPos, DURACION_ANTICIPACION, Ease.OutQuad));
+        if (!tieneRig)
+            seq = seq.Group(Tween.Scale(rect, Escalar(baseEscala, ESCALA_ANTICIPA), DURACION_ANTICIPACION, Ease.OutQuad));
+
+        // Embestida: salto hacia el objetivo, estirándose e inclinándose.
+        seq = seq.Chain(Tween.UIAnchoredPosition(rect, destino, DURACION_EMBESTIDA, Ease.OutQuad));
+        if (!tieneRig)
+        {
+            seq = seq.Group(Tween.Scale(rect, Escalar(baseEscala, ESCALA_EMBESTIDA), DURACION_EMBESTIDA, Ease.OutQuad));
+            seq = seq.Group(Tween.LocalRotation(rect, rotLean, DURACION_EMBESTIDA, Ease.OutQuad));
+        }
+
+        // Hit-stop (congela el contacto) y retroceso elástico a la base.
+        seq = seq.ChainDelay(DURACION_HITSTOP)
+                 .Chain(Tween.UIAnchoredPosition(rect, basePos, DURACION_RETROCESO, Ease.OutBack));
+        if (!tieneRig)
+        {
+            seq = seq.Group(Tween.Scale(rect, baseEscala, DURACION_RETROCESO, Ease.OutQuad));
+            seq = seq.Group(Tween.LocalRotation(rect, baseRot, DURACION_RETROCESO, Ease.OutQuad));
+        }
     }
 
     // ─── Reacción del objetivo: knockback + aplastado, y vuelta elástica ───────
-    private void Reaccionar(RectTransform rect, Vector2 atacantePos, Vector2 basePos, Vector3 baseEscala)
+    // El knockback (posición) siempre se aplica; el aplastado (escala) solo si no
+    // hay rig (con rig, la pose de "recibir" la pone el clip).
+    private void Reaccionar(RectTransform rect, Vector2 atacantePos, Vector2 basePos,
+                            Vector3 baseEscala, bool tieneRig)
     {
         if (rect == null) return; // robustez
 
@@ -305,11 +345,14 @@ public class AnimadorCombate : MonoBehaviour
         if (dir.sqrMagnitude > 0.0001f) dir.Normalize();
         Vector2 recoilPos = basePos + dir * RETROCESO_PX;
 
-        Sequence.Create()
-            .Chain(Tween.UIAnchoredPosition(rect, recoilPos, DURACION_RECOIL_IDA, Ease.OutQuad))
-            .Group(Tween.Scale(rect, Escalar(baseEscala, ESCALA_SQUASH), DURACION_RECOIL_IDA, Ease.OutQuad))
-            .Chain(Tween.UIAnchoredPosition(rect, basePos, DURACION_RECOIL_VUELTA, Ease.OutBack))
-            .Group(Tween.Scale(rect, baseEscala, DURACION_RECOIL_VUELTA, Ease.OutQuad));
+        Sequence seq = Sequence.Create()
+            .Chain(Tween.UIAnchoredPosition(rect, recoilPos, DURACION_RECOIL_IDA, Ease.OutQuad));
+        if (!tieneRig)
+            seq = seq.Group(Tween.Scale(rect, Escalar(baseEscala, ESCALA_SQUASH), DURACION_RECOIL_IDA, Ease.OutQuad));
+
+        seq = seq.Chain(Tween.UIAnchoredPosition(rect, basePos, DURACION_RECOIL_VUELTA, Ease.OutBack));
+        if (!tieneRig)
+            seq = seq.Group(Tween.Scale(rect, baseEscala, DURACION_RECOIL_VUELTA, Ease.OutQuad));
     }
 
     // ─── Muerte del objetivo: se encoge, se desploma y se desvanece ────────────
@@ -427,6 +470,12 @@ public class AnimadorCombate : MonoBehaviour
     private static Vector3 Escalar(Vector3 baseEscala, Vector2 mult)
     {
         return new Vector3(baseEscala.x * mult.x, baseEscala.y * mult.y, baseEscala.z);
+    }
+
+    // Dispara un trigger del Animator si existe y está activo (rig por huesos).
+    private static void DispararTrigger(Animator anim, string trigger)
+    {
+        if (anim != null && anim.isActiveAndEnabled) anim.SetTrigger(trigger);
     }
 
     // ─────────────────────────────────────────────────────────────────────────
