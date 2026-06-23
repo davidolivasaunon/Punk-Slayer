@@ -58,6 +58,24 @@ public class AnimadorCombate : MonoBehaviour
     [Tooltip("Semilla de la pelea de prueba (mismo valor ⇒ misma pelea).")]
     [SerializeField] private int semillaPrueba = 12345;
 
+    [Header("Prueba · Stats del HÉROE (lado A)")]
+    [SerializeField] private double heroeAtaque = 50;
+    [SerializeField] private double heroeVida = 600;
+    [SerializeField] private double heroeDefensa = 15;
+    [SerializeField] private double heroeProbCritico = 0.25; // 0..1
+    [SerializeField] private double heroeDanoCritico = 0.6;  // multiplicador (+60%)
+    [SerializeField] private double heroeVelocidad = 1.3;    // ataques por segundo
+
+    [Header("Prueba · Stats del MONSTRUO (lado B)")]
+    [Tooltip("Para que el HÉROE PIERDA, sube ataque/vida/velocidad del monstruo " +
+             "por encima de los del héroe (la semilla sola no cambia el ganador).")]
+    [SerializeField] private double monstruoAtaque = 40;
+    [SerializeField] private double monstruoVida = 700;
+    [SerializeField] private double monstruoDefensa = 20;
+    [SerializeField] private double monstruoProbCritico = 0.10; // 0..1
+    [SerializeField] private double monstruoDanoCritico = 0.5;  // multiplicador (+50%)
+    [SerializeField] private double monstruoVelocidad = 1.0;    // ataques por segundo
+
     // ═══════════════════════════════════════════════════════════════════════════
     // CONSTANTES DE TIMING / FEEL  (toca aquí para ajustar TODA la animación)
     // ═══════════════════════════════════════════════════════════════════════════
@@ -485,16 +503,23 @@ public class AnimadorCombate : MonoBehaviour
     [ContextMenu("Probar pelea")]
     public void ProbarPelea()
     {
-        // Combatientes de ejemplo (valores fijos, independientes del estado real).
+        // Combatientes de ejemplo (stats editables en el inspector, sin depender
+        // del estado real). Cambia los del monstruo para que el héroe pierda.
         StatsCombate heroe = new StatsCombate(
-            ataque: 50, vida: 600, defensa: 15,
-            probCritico: 0.25, danoCritico: 0.6, velocidadAtaque: 1.3);
+            heroeAtaque, heroeVida, heroeDefensa,
+            heroeProbCritico, heroeDanoCritico, heroeVelocidad);
         StatsCombate monstruo = new StatsCombate(
-            ataque: 40, vida: 700, defensa: 20,
-            probCritico: 0.10, danoCritico: 0.5, velocidadAtaque: 1.0);
+            monstruoAtaque, monstruoVida, monstruoDefensa,
+            monstruoProbCritico, monstruoDanoCritico, monstruoVelocidad);
 
         // Simulación determinista (la animación solo LEE este resultado).
         ResultadoCombate resultado = MotorCombate.Simular(heroe, monstruo, semillaPrueba);
+
+        // Eco en consola del desenlace (útil para la prueba).
+        string ganador = resultado.ganador == LadoCombate.A ? "HÉROE (A)"
+                       : resultado.ganador == LadoCombate.B ? "MONSTRUO (B)"
+                       : "EMPATE";
+        Debug.Log($"[AnimadorCombate] Prueba → ganador: {ganador} · {resultado.eventos.Count} golpes · semilla {semillaPrueba}");
 
         // Activamos el panel de combate (si está asignado) antes de reproducir.
         if (panelCombate != null) panelCombate.SetActive(true);
