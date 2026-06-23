@@ -8,26 +8,27 @@ using UnityEditor;
 // · Con un clic monta TODO el andamiaje para enseñar en el Canvas un personaje
 //   riggeado con huesos 2D (que vive en el mundo):
 //     1) Una CÁMARA ortográfica dedicada, con fondo transparente, apartada del
-//        resto de la escena para que solo "vea" al rig.
-//     2) Un ANCLA en el mundo (objeto vacío) donde soltarás tu monstruo riggeado.
+//        resto de la escena (y de los demás rigs) para que solo "vea" a su rig.
+//     2) Un ANCLA en el mundo (objeto vacío) donde sueltas tu sprite riggeado.
 //     3) Un RAWIMAGE en el Canvas con el componente RigMundoEnUI ya cableado a la
 //        cámara: el motor de combate moverá este RawImage como antes movía la Image.
 // · Lo único que NO puede hacerse por código es el rigging en sí (crear huesos,
-//   malla y pesos en el Skinning Editor): eso es manual. Guía paso a paso en
-//   Docs/Animacion_Personajes_Huesos.md (sección "Piloto: monstruo por Ruta B").
+//   malla y pesos en el Skinning Editor): eso es manual. Guía: Docs/Animacion_
+//   Personajes_Huesos.md (sección "Piloto: monstruo por Ruta B").
 //
-// Uso: selecciona el RectTransform del Canvas (o un panel dentro de él) y menú
-//      «Punk Slayer ▸ Crear set Ruta B (mundo→UI) para Monstruo».
+// Cada personaje se coloca en una ZONA distinta del mundo para que las cámaras
+// no capten rigs ajenos: Monstruo en (0,0), Héroe en (50,0).
 // ─────────────────────────────────────────────────────────────────────────────
 public static class ConstructorRigMundoUI
 {
-    private const string MENU = "Punk Slayer/Crear set Ruta B (mundo→UI) para Monstruo";
+    [MenuItem("Punk Slayer/Crear set Ruta B (mundo→UI) para Monstruo")]
+    public static void CrearMonstruo() => CrearSet("Monstruo", new Vector3(0f, 0f, 0f), 3.3f);
 
-    // Apartamos el set del origen para que la cámara no capte nada de la escena real.
-    private static readonly Vector3 SITIO_MUNDO = new Vector3(2000f, 2000f, 0f);
+    [MenuItem("Punk Slayer/Crear set Ruta B (mundo→UI) para Heroe")]
+    public static void CrearHeroe() => CrearSet("Heroe", new Vector3(50f, 0f, 0f), 3.3f);
 
-    [MenuItem(MENU)]
-    public static void Crear()
+    // Monta cámara + ancla + RawImage para un personaje, en una zona del mundo.
+    private static void CrearSet(string nombre, Vector3 sitio, float orthoSize)
     {
         // ─── Padre en UI: el RectTransform seleccionado o el primer Canvas ─────
         RectTransform padre = null;
@@ -46,15 +47,15 @@ public static class ConstructorRigMundoUI
         }
 
         int grupoUndo = Undo.GetCurrentGroup();
-        Undo.SetCurrentGroupName("Crear set Ruta B (mundo→UI)");
+        Undo.SetCurrentGroupName($"Crear set Ruta B {nombre}");
 
         // ─── 1) Cámara dedicada, ortográfica, fondo transparente ───────────────
-        GameObject camGO = new GameObject("CamaraRig_Monstruo", typeof(Camera));
+        GameObject camGO = new GameObject($"CamaraRig_{nombre}", typeof(Camera));
         Undo.RegisterCreatedObjectUndo(camGO, "Crear set Ruta B");
-        camGO.transform.position = SITIO_MUNDO + new Vector3(0f, 0f, -10f);
+        camGO.transform.position = sitio + new Vector3(0f, 0f, -10f); // detrás del rig (Z negativa)
         Camera cam = camGO.GetComponent<Camera>();
         cam.orthographic = true;
-        cam.orthographicSize = 3f;                       // muestra 6 unidades de alto (~600 px)
+        cam.orthographicSize = orthoSize;
         cam.clearFlags = CameraClearFlags.SolidColor;
         cam.backgroundColor = new Color(0f, 0f, 0f, 0f); // transparente
         cam.nearClipPlane = 0.01f;
@@ -64,12 +65,12 @@ public static class ConstructorRigMundoUI
         // No la marcamos como MainCamera; renderiza a un RenderTexture, no a pantalla.
 
         // ─── 2) Ancla en el mundo donde soltar el rig riggeado ─────────────────
-        GameObject anclaGO = new GameObject("RigMonstruo (suelta aquí tu monstruo riggeado)");
+        GameObject anclaGO = new GameObject($"Rig{nombre} (suelta aquí tu {nombre} riggeado)");
         Undo.RegisterCreatedObjectUndo(anclaGO, "Crear set Ruta B");
-        anclaGO.transform.position = SITIO_MUNDO;
+        anclaGO.transform.position = sitio;
 
         // ─── 3) RawImage en el Canvas con el puente RigMundoEnUI ───────────────
-        GameObject riGO = new GameObject("MonstruoRig",
+        GameObject riGO = new GameObject($"{nombre}Rig",
             typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage), typeof(RigMundoEnUI));
         Undo.RegisterCreatedObjectUndo(riGO, "Crear set Ruta B");
         RectTransform rt = riGO.GetComponent<RectTransform>();
@@ -93,14 +94,13 @@ public static class ConstructorRigMundoUI
         Undo.CollapseUndoOperations(grupoUndo);
         Selection.activeGameObject = riGO;
 
-        Debug.Log("[ConstructorRigMundoUI] ✔ Set Ruta B creado.\n" +
-            "SIGUIENTE (manual, ver Docs/Animacion_Personajes_Huesos.md ▸ 'Piloto: monstruo por Ruta B'):\n" +
-            "1) Importa/riggea el monstruo en el Skinning Editor (huesos + Auto Geometry + Auto Weights).\n" +
-            "2) Arrastra el sprite riggeado como HIJO de 'RigMonstruo…' (el ancla en el mundo) y céntralo.\n" +
-            "3) Añádele un Animator con Idle/Atacar/Recibir/Morir y los triggers Atacar/Recibir/Morir.\n" +
-            "4) Encuadra la cámara 'CamaraRig_Monstruo' (orthographic size) hasta que el monstruo llene el RawImage.\n" +
-            "5) En el AnimadorCombate: 'Monstruo Rect' = MonstruoRig (RawImage) y 'Monstruo Animator' = el Animator del rig.\n" +
-            "   Deja 'Monstruo Imagen' vacío (la reacción la pone el clip 'Recibir'/'Morir').", riGO);
+        Debug.Log($"[ConstructorRigMundoUI] ✔ Set Ruta B de '{nombre}' creado en el mundo en {sitio}.\n" +
+            "SIGUIENTE (manual, ver Docs/Animacion_Personajes_Huesos.md):\n" +
+            $"1) Riggea el sprite en el Skinning Editor (huesos + Auto Geometry + Auto Weights).\n" +
+            $"2) Arrástralo como HIJO de 'Rig{nombre}…' (el ancla) y ponle Position LOCAL (0,0,0).\n" +
+            $"3) Añádele un Animator con su controlador (Idle/Atacar/Recibir/Morir + triggers).\n" +
+            $"4) Ajusta el Orthographic Size de 'CamaraRig_{nombre}' hasta que llene el RawImage.\n" +
+            $"5) En el AnimadorCombate: '{nombre} Rect' = {nombre}Rig (RawImage) y '{nombre} Animator' = su Animator.", riGO);
     }
 }
 #endif
