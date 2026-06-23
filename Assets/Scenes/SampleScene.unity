@@ -2355,8 +2355,8 @@ MonoBehaviour:
   heroeProbCritico: 0.25
   heroeDanoCritico: 0.6
   heroeVelocidad: 1.3
-  monstruoAtaque: 200
-  monstruoVida: 700
+  monstruoAtaque: 10
+  monstruoVida: 10
   monstruoDefensa: 20
   monstruoProbCritico: 0.1
   monstruoDanoCritico: 0.5
@@ -3415,7 +3415,7 @@ Camera:
     serializedVersion: 2
     m_Bits: 4294967295
   m_RenderingPath: -1
-  m_TargetTexture: {fileID: 1912349770}
+  m_TargetTexture: {fileID: 508060594}
   m_TargetDisplay: 0
   m_TargetEye: 3
   m_HDR: 0
@@ -3925,7 +3925,7 @@ Transform:
   m_Children:
   - {fileID: 461721067}
   m_Father: {fileID: 190518139}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -177.1875}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -186.73723}
 --- !u!1 &190518138
 GameObject:
   m_ObjectHideFlags: 0
@@ -3958,7 +3958,7 @@ Transform:
   - {fileID: 189028037}
   - {fileID: 286071182}
   m_Father: {fileID: 1767050263}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 16.687498}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -4.910838}
 --- !u!1 &190733042
 GameObject:
   m_ObjectHideFlags: 0
@@ -6335,7 +6335,7 @@ Transform:
   m_Children:
   - {fileID: 945195574}
   m_Father: {fileID: 190518139}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 119.84375}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 102.869934}
 --- !u!1 &287953559
 GameObject:
   m_ObjectHideFlags: 0
@@ -6367,9 +6367,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ControladorMazmorraPrueba
   botonPelear: {fileID: 0}
   textoResultado: {fileID: 0}
-  jefeAtaque: 60
-  jefeVida: 800
-  jefeDefensa: 25
+  jefeAtaque: 10
+  jefeVida: 10
+  jefeDefensa: 10
   jefeProbCritico: 0.15
   jefeDanoCritico: 0.5
   jefeVelocidadAtaque: 1
@@ -10427,6 +10427,43 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 504389790}
   m_CullTransparentMesh: 1
+--- !u!84 &508060594
+RenderTexture:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RT_MonstruoRig
+  m_ImageContentsHash:
+    serializedVersion: 2
+    Hash: 00000000000000000000000000000000
+  m_IsAlphaChannelOptional: 0
+  serializedVersion: 6
+  m_Width: 1187
+  m_Height: 1469
+  m_AntiAliasing: 1
+  m_MipCount: -1
+  m_DepthStencilFormat: 90
+  m_ColorFormat: 4
+  m_MipMap: 0
+  m_GenerateMips: 1
+  m_SRGB: 1
+  m_UseDynamicScale: 0
+  m_UseDynamicScaleExplicit: 0
+  m_BindMS: 0
+  m_EnableCompatibleFormat: 1
+  m_EnableRandomWrite: 0
+  m_TextureSettings:
+    serializedVersion: 2
+    m_FilterMode: 1
+    m_Aniso: 1
+    m_MipBias: 0
+    m_WrapU: 1
+    m_WrapV: 1
+    m_WrapW: 1
+  m_Dimension: 2
+  m_VolumeDepth: 1
+  m_ShadowSamplingMode: 2
 --- !u!1 &509020961
 GameObject:
   m_ObjectHideFlags: 0
@@ -19756,8 +19793,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 647728498}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.55, y: 0.1}
-  m_AnchorMax: {x: 0.95, y: 0.55}
+  m_AnchorMin: {x: 0.53, y: 0.1}
+  m_AnchorMax: {x: 0.97, y: 0.45}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -19795,7 +19832,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 1912349770}
+  m_Texture: {fileID: 508060594}
   m_UVRect:
     serializedVersion: 2
     x: 0
@@ -21361,7 +21398,7 @@ Transform:
   m_Children:
   - {fileID: 160263412}
   m_Father: {fileID: 286071182}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -67.1875}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -76.7755}
 --- !u!1 &949505470
 GameObject:
   m_ObjectHideFlags: 0
@@ -44975,43 +45012,6 @@ Transform:
   - {fileID: 627541820}
   m_Father: {fileID: 1737365888}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!84 &1912349770
-RenderTexture:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: RT_MonstruoRig
-  m_ImageContentsHash:
-    serializedVersion: 2
-    Hash: 00000000000000000000000000000000
-  m_IsAlphaChannelOptional: 0
-  serializedVersion: 6
-  m_Width: 1079
-  m_Height: 1888
-  m_AntiAliasing: 1
-  m_MipCount: -1
-  m_DepthStencilFormat: 90
-  m_ColorFormat: 4
-  m_MipMap: 0
-  m_GenerateMips: 1
-  m_SRGB: 1
-  m_UseDynamicScale: 0
-  m_UseDynamicScaleExplicit: 0
-  m_BindMS: 0
-  m_EnableCompatibleFormat: 1
-  m_EnableRandomWrite: 0
-  m_TextureSettings:
-    serializedVersion: 2
-    m_FilterMode: 1
-    m_Aniso: 1
-    m_MipBias: 0
-    m_WrapU: 1
-    m_WrapV: 1
-    m_WrapW: 1
-  m_Dimension: 2
-  m_VolumeDepth: 1
-  m_ShadowSamplingMode: 2
 --- !u!1 &1915215137
 GameObject:
   m_ObjectHideFlags: 0
@@ -48106,10 +48106,10 @@ RectTransform:
   - {fileID: 1053473280}
   m_Father: {fileID: 647728498}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -288.3335, y: -396.4586}
-  m_SizeDelta: {x: 320, y: 580}
+  m_AnchorMin: {x: 0.05, y: 0.1}
+  m_AnchorMax: {x: 0.45, y: 0.4}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!95 &2039608386
 Animator:

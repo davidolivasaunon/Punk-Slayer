@@ -265,7 +265,7 @@ public class AnimadorCombate : MonoBehaviour
             // Embestida del atacante (no bloquea la corrutina). Con rig, dispara el
             // clip de ataque y se omite su deformación procedural.
             DispararTrigger(atacanteAnim, TRIGGER_ATACAR);
-            Embestir(atacanteRect, baseAtacante, baseObjetivo, baseEscalaAtacante, baseRotAtacante, atacanteTieneRig);
+            Embestir(atacanteRect, baseAtacante, objetivoRect, baseEscalaAtacante, baseRotAtacante, atacanteTieneRig);
 
             // Esperamos a que la "ida" llegue al objetivo: ese es el IMPACTO.
             yield return esperaImpacto;
@@ -284,7 +284,7 @@ public class AnimadorCombate : MonoBehaviour
             {
                 DispararTrigger(objetivoAnim, TRIGGER_RECIBIR);
                 Destellar(objetivoImagen, colorBaseObjetivo); // no-op si no hay Image
-                Reaccionar(objetivoRect, baseAtacante, baseObjetivo, baseEscalaObjetivo, objetivoTieneRig);
+                Reaccionar(objetivoRect, atacanteRect, baseObjetivo, baseEscalaObjetivo, objetivoTieneRig);
             }
 
             // Ritmo FIJO entre golpes (la vuelta del atacante ocurre en paralelo).
@@ -299,7 +299,7 @@ public class AnimadorCombate : MonoBehaviour
     // El MOVIMIENTO (posición + hit-stop) siempre se aplica: empuja el rig entero
     // hacia el rival y le da peso. La DEFORMACIÓN procedural (escala/inclinación)
     // solo se añade si NO hay rig; con rig, esa "pose" la pone el clip de ataque.
-    private void Embestir(RectTransform rect, Vector2 basePos, Vector2 objetivoPos,
+    private void Embestir(RectTransform rect, Vector2 basePos, RectTransform objetivoRect,
                           Vector3 baseEscala, Quaternion baseRot, bool tieneRig)
     {
         if (rect == null) return; // robustez: sin rect no hay embestida
@@ -310,15 +310,24 @@ public class AnimadorCombate : MonoBehaviour
         rect.localScale = baseEscala;
         rect.localRotation = baseRot;
 
-        // Dirección hacia el objetivo (para retroceder en la anticipación y saltar).
-        Vector2 dir = objetivoPos - basePos;
-        if (dir.sqrMagnitude > 0.0001f) dir.Normalize();
-        Vector2 anticipaPos = basePos - dir * ANTICIPACION_PX;
-        Vector2 destino = Vector2.LerpUnclamped(basePos, objetivoPos, FRACCION_EMBESTIDA);
+        // Embestida SOLO horizontal hacia el rival. Dirección y distancia se calculan
+        // en posición de MUNDO (robusto ante cualquier anclaje/tamaño de la UI); la
+        // distancia es una fracción de la separación real, convertida a px de UI.
+        float dirX = 1f;
+        float recorrido = rect.rect.width * 0.5f; // fallback si no hay objetivo
+        if (objetivoRect != null)
+        {
+            float gapMundo = objetivoRect.position.x - rect.position.x;
+            dirX = gapMundo >= 0f ? 1f : -1f;
+            RectTransform padre = rect.parent as RectTransform;
+            float esc = (padre != null && Mathf.Abs(padre.lossyScale.x) > 0.0001f) ? Mathf.Abs(padre.lossyScale.x) : 1f;
+            recorrido = Mathf.Abs(gapMundo / esc) * FRACCION_EMBESTIDA;
+        }
+        Vector2 anticipaPos = new Vector2(basePos.x - dirX * ANTICIPACION_PX, basePos.y);
+        Vector2 destino = new Vector2(basePos.x + dirX * recorrido, basePos.y);
 
         // Inclinación: el atacante "se lanza" inclinándose hacia el objetivo.
-        float dx = objetivoPos.x - basePos.x;
-        float leanZ = Mathf.Approximately(dx, 0f) ? 0f : -LEAN_GRADOS * Mathf.Sign(dx);
+        float leanZ = -LEAN_GRADOS * dirX;
         Quaternion rotLean = baseRot * Quaternion.Euler(0f, 0f, leanZ);
 
         // Anticipación: se agacha y retrocede un pelín.
@@ -348,7 +357,7 @@ public class AnimadorCombate : MonoBehaviour
     // ─── Reacción del objetivo: knockback + aplastado, y vuelta elástica ───────
     // El knockback (posición) siempre se aplica; el aplastado (escala) solo si no
     // hay rig (con rig, la pose de "recibir" la pone el clip).
-    private void Reaccionar(RectTransform rect, Vector2 atacantePos, Vector2 basePos,
+    private void Reaccionar(RectTransform rect, RectTransform atacanteRect, Vector2 basePos,
                             Vector3 baseEscala, bool tieneRig)
     {
         if (rect == null) return; // robustez
@@ -358,10 +367,12 @@ public class AnimadorCombate : MonoBehaviour
         rect.anchoredPosition = basePos;
         rect.localScale = baseEscala;
 
-        // Sale despedido en la dirección atacante → objetivo.
-        Vector2 dir = basePos - atacantePos;
-        if (dir.sqrMagnitude > 0.0001f) dir.Normalize();
-        Vector2 recoilPos = basePos + dir * RETROCESO_PX;
+        // Knockback SOLO horizontal, alejándose del atacante. Dirección por posición
+        // de MUNDO (robusto ante anclajes/tamaños).
+        float dirX = 1f;
+        if (atacanteRect != null)
+            dirX = (rect.position.x - atacanteRect.position.x) >= 0f ? 1f : -1f;
+        Vector2 recoilPos = new Vector2(basePos.x + dirX * RETROCESO_PX, basePos.y);
 
         Sequence seq = Sequence.Create()
             .Chain(Tween.UIAnchoredPosition(rect, recoilPos, DURACION_RECOIL_IDA, Ease.OutQuad));
