@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b429e5bd9881906478e44af80968dc81, type: 3}
   m_Name: Ficha_Prueba
   m_EditorClassIdentifier: Assembly-CSharp::FichaCombatiente
-  id: javilin
-  nombre: Javilin
-  icono: {fileID: 5599816471379483731, guid: ef4816735a6e8164ea1c2850e5242ef7, type: 3}
+  id: aki
+  nombre: Aki
+  icono: {fileID: 8611055529046371575, guid: f4c3ee920491bd04fa1bc7739b220874, type: 3}
   esHeroeJugable: 1
   prefabRig: {fileID: 0}
   orthoSize: 1.1

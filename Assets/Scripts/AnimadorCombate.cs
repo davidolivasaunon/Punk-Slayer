@@ -37,12 +37,28 @@ public class AnimadorCombate : MonoBehaviour
     [Tooltip("Image del monstruo (lado B); se usa para el destello y el desvanecido de muerte.")]
     [SerializeField] private Image monstruoImagen;
 
-    [Header("Animación por huesos (opcional)")]
-    [Tooltip("Animator del rig del héroe. Si se asigna: se disparan los triggers " +
-             "Atacar/Recibir/Morir y se desactiva la deformación procedural del héroe.")]
-    [SerializeField] private Animator heroeAnimator;
-    [Tooltip("Animator del rig del monstruo. Igual que el del héroe.")]
-    [SerializeField] private Animator monstruoAnimator;
+    [Header("Escenario de rigs (mundo→UI)")]
+    [Tooltip("Ancla en el MUNDO del lado A (héroe): aquí se instancia el rig de su ficha. " +
+             "Su LAYER (RigHeroe) se hereda al rig spawneado.")]
+    [SerializeField] private Transform anclaHeroe;
+    [Tooltip("Ancla en el MUNDO del lado B (monstruo): aquí se instancia el rig de su ficha. " +
+             "Su LAYER (RigCombate) se hereda al rig spawneado.")]
+    [SerializeField] private Transform anclaMonstruo;
+    [Tooltip("Cámara dedicada del héroe (se le aplica el orthoSize de la ficha).")]
+    [SerializeField] private Camera camaraHeroe;
+    [Tooltip("Cámara dedicada del monstruo (se le aplica el orthoSize de la ficha).")]
+    [SerializeField] private Camera camaraMonstruo;
+
+    // Animators del rig: ya NO se cablean a mano. Los asigna Montar() al instanciar
+    // el rig de cada ficha. (Si se llama a Reproducir SIN fichas, quedan como estén.)
+    private Animator heroeAnimator;
+    private Animator monstruoAnimator;
+
+    // Instancias spawneadas (para destruirlas antes del siguiente combate).
+    private GameObject instanciaHeroe;
+    private GameObject instanciaMonstruo;
+    // Callback de un solo uso al terminar la reproducción actual.
+    private System.Action alTerminarReproduccion;
 
     [Header("Números de daño")]
     [Tooltip("Contenedor (RectTransform) donde aparecen los números de daño.")]
@@ -57,6 +73,8 @@ public class AnimadorCombate : MonoBehaviour
     [SerializeField] private Button botonProbar;
     [Tooltip("Semilla de la pelea de prueba (mismo valor ⇒ misma pelea).")]
     [SerializeField] private int semillaPrueba = 12345;
+    [Tooltip("Ficha del ENEMIGO para la pelea de prueba (el héroe sale del avatar elegido).")]
+    [SerializeField] private FichaCombatiente fichaEnemigoPrueba;
 
     [Header("Prueba · Stats del HÉROE (lado A)")]
     [SerializeField] private double heroeAtaque = 50;
@@ -203,6 +221,59 @@ public class AnimadorCombate : MonoBehaviour
         rutinaActual = StartCoroutine(RutinaReproducir(resultado));
     }
 
+    // ─────────────────────────────────────────────────────────────────────────
+    // API PÚBLICA (Fase 2): monta los avatares de dos FICHAS y reproduce.
+    // ladoA = héroe (jugador), ladoB = enemigo (bicho de mazmorra / rival de arena).
+    // 'alTerminar' (opcional) se llama al acabar la animación.
+    // ─────────────────────────────────────────────────────────────────────────
+    public void Reproducir(ResultadoCombate resultado, FichaCombatiente ladoA,
+                           FichaCombatiente ladoB, System.Action alTerminar = null)
+    {
+        Montar(ladoA, ladoB);
+        alTerminarReproduccion = alTerminar;
+        Reproducir(resultado);
+    }
+
+    // Instancia el rig de cada ficha en su ancla, cablea animators y encuadra cámaras.
+    // Reutiliza el escenario (cámaras/RawImages/puente) que ya existe en la escena.
+    public void Montar(FichaCombatiente ladoA, FichaCombatiente ladoB)
+    {
+        heroeAnimator   = SpawnearRig(ladoA, anclaHeroe,   camaraHeroe,   ref instanciaHeroe);
+        monstruoAnimator = SpawnearRig(ladoB, anclaMonstruo, camaraMonstruo, ref instanciaMonstruo);
+    }
+
+    // Destruye el rig anterior, instancia el de la ficha bajo el ancla (con su
+    // encuadre y capa) y devuelve su Animator. Si la ficha no trae prefab, deja el
+    // sitio vacío y devuelve null (cae a la deformación procedural sin rig).
+    private Animator SpawnearRig(FichaCombatiente ficha, Transform ancla, Camera camara,
+                                 ref GameObject instancia)
+    {
+        if (instancia != null) Destroy(instancia);
+        instancia = null;
+
+        if (ficha == null || ficha.prefabRig == null || ancla == null) return null;
+
+        instancia = Instantiate(ficha.prefabRig, ancla);
+        instancia.transform.localPosition = ficha.offsetLocal;
+        instancia.transform.localRotation = Quaternion.Euler(0f, ficha.rotacionY, 0f);
+        // El rig hereda la CAPA del ancla (RigHeroe / RigCombate) para que solo lo
+        // vea su cámara dedicada.
+        AplicarCapaRecursiva(instancia, ancla.gameObject.layer);
+
+        if (camara != null) camara.orthographicSize = ficha.orthoSize;
+
+        Animator anim = instancia.GetComponentInChildren<Animator>(true);
+        if (anim != null) anim.applyRootMotion = false; // nunca derivar la raíz
+        return anim;
+    }
+
+    private static void AplicarCapaRecursiva(GameObject go, int capa)
+    {
+        go.layer = capa;
+        foreach (Transform hijo in go.transform)
+            AplicarCapaRecursiva(hijo.gameObject, capa);
+    }
+
     // Devuelve a héroe y monstruo a su estado base (pos/escala/rotación/color) y
     // detiene cualquier tween en curso sobre ellos.
     private void ResetearEstado()
@@ -308,6 +379,11 @@ public class AnimadorCombate : MonoBehaviour
         }
 
         rutinaActual = null;
+
+        // Callback de un solo uso (lo pasó la sobrecarga con fichas), y luego el evento.
+        System.Action cb = alTerminarReproduccion;
+        alTerminarReproduccion = null;
+        cb?.Invoke();
         OnReproduccionTerminada?.Invoke();
     }
 
@@ -602,6 +678,18 @@ public class AnimadorCombate : MonoBehaviour
         // Activamos el panel de combate (si está asignado) antes de reproducir.
         if (panelCombate != null) panelCombate.SetActive(true);
 
-        Reproducir(resultado);
+        // Lado A = avatar elegido por el jugador; lado B = ficha de enemigo de prueba.
+        FichaCombatiente fichaHeroe = PerfilJugador.Instance != null ? PerfilJugador.Instance.Avatar : null;
+        if (fichaHeroe != null && fichaEnemigoPrueba != null)
+        {
+            Reproducir(resultado, fichaHeroe, fichaEnemigoPrueba);
+        }
+        else
+        {
+            Debug.LogWarning("[AnimadorCombate] Prueba sin fichas (avatar/enemigo). " +
+                "Asigna 'Ficha Enemigo Prueba' y ten un PerfilJugador con avatar. " +
+                "Reproduzco con los rigs que haya en escena.");
+            Reproducir(resultado);
+        }
     }
 }

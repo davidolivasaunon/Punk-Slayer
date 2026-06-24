@@ -16,7 +16,7 @@ MonoBehaviour:
   nombre: Javilin
   icono: {fileID: 5599816471379483731, guid: ef4816735a6e8164ea1c2850e5242ef7, type: 3}
   esHeroeJugable: 1
-  prefabRig: {fileID: 0}
+  prefabRig: {fileID: 6610544497388118227, guid: 35ef1e769bce4254cbd956eb5d5feda4, type: 3}
   orthoSize: 1.1
   rotacionY: 180
   offsetLocal: {x: 0, y: 0, z: 0}

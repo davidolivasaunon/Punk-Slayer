@@ -14,5 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CatalogoCombatientes
   fichas:
   - {fileID: 11400000, guid: 8cd0349dcc3325f42b48ae21913185c9, type: 2}
-  - {fileID: 11400000, guid: 8cd0349dcc3325f42b48ae21913185c9, type: 2}
-  - {fileID: 11400000, guid: 8cd0349dcc3325f42b48ae21913185c9, type: 2}
+  - {fileID: 11400000, guid: 2df9cf7517b2c64478af8a7ba1ddf47f, type: 2}
+  - {fileID: 11400000, guid: 98769d62e5d1cd44da2c2579d55a2bbb, type: 2}
