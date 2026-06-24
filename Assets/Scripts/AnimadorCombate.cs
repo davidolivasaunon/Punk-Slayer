@@ -93,7 +93,7 @@ public class AnimadorCombate : MonoBehaviour
     // ANTICIPACION + EMBESTIDA ≈ 0.18 s de "ida" hasta el impacto.
     private const float DURACION_ANTICIPACION = 0.06f; // se agacha/retrocede antes de saltar
     private const float DURACION_EMBESTIDA    = 0.12f; // salto hacia el objetivo (impacto al final)
-    private const float DURACION_HITSTOP      = 0.05f; // congela el contacto un instante (peso)
+    private const float DURACION_HITSTOP      = 0.60f; // aguanta adelante mientras la animacion remata el golpe (cuadra el puño de Mixamo, más lento)
     private const float DURACION_RETROCESO    = 0.18f; // vuelve a su base con asentamiento elástico
     private const float FRACCION_EMBESTIDA    = 0.75f; // % del camino hacia el objetivo (0..1): carga de verdad
     private const float ANTICIPACION_PX       = 18f;   // px que retrocede en la anticipación

@@ -16,14 +16,14 @@ using UnityEngine;
 // ─────────────────────────────────────────────────────────────────────────────
 public static class ConstructorAnimator3DHeroe
 {
-    private const string CARPETA    = "Assets/3D/";
-    private const string CONTROLLER = CARPETA + "Heroe3D.controller";
+    private const string CARPETA    = "Assets/3D/Javilin/";
+    private const string CONTROLLER = CARPETA + "Javilin3D.controller";
 
-    // FBX → estado. Cambia los nombres si descargaste otras animaciones.
-    private const string FBX_IDLE    = CARPETA + "Breathing Idle.fbx";
+    // FBX → estado. El Idle vive dentro del FBX del personaje riggeado (@Idle).
+    private const string FBX_IDLE    = CARPETA + "Meshy_AI_Punk_Warrior_0624005000_texture_fbx@Idle.fbx";
     private const string FBX_ATACAR  = CARPETA + "Cross Punch.fbx";
     private const string FBX_RECIBIR = CARPETA + "Hit Reaction.fbx";
-    private const string FBX_MORIR   = CARPETA + "Falling Back Death.fbx";
+    private const string FBX_MORIR   = CARPETA + "Death.fbx";
 
     [MenuItem("Punk Slayer/Heroe 3D - Crear Animator")]
     public static void Crear()
