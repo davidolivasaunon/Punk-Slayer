@@ -95,7 +95,7 @@ public class AnimadorCombate : MonoBehaviour
     private const float DURACION_EMBESTIDA    = 0.12f; // salto hacia el objetivo (impacto al final)
     private const float DURACION_HITSTOP      = 0.60f; // aguanta adelante mientras la animacion remata el golpe (cuadra el puño de Mixamo, más lento)
     private const float DURACION_RETROCESO    = 0.18f; // vuelve a su base con asentamiento elástico
-    private const float FRACCION_EMBESTIDA    = 0.75f; // % del camino hacia el objetivo (0..1): carga de verdad
+    private const float FRACCION_EMBESTIDA    = 0.65f; // % del camino hacia el objetivo (0..1): se acerca sin solaparse
     private const float ANTICIPACION_PX       = 18f;   // px que retrocede en la anticipación
     private const float LEAN_GRADOS           = 8f;    // inclinación (skew) hacia el objetivo
     private static readonly Vector2 ESCALA_ANTICIPA  = new Vector2(0.96f, 1.06f); // agachado previo
@@ -262,13 +262,26 @@ public class AnimadorCombate : MonoBehaviour
             bool atacanteTieneRig = atacanteAnim != null;
             bool objetivoTieneRig = objetivoAnim != null;
 
-            // Embestida del atacante (no bloquea la corrutina). Con rig, dispara el
-            // clip de ataque y se omite su deformación procedural.
-            DispararTrigger(atacanteAnim, TRIGGER_ATACAR);
-            Embestir(atacanteRect, baseAtacante, objetivoRect, baseEscalaAtacante, baseRotAtacante, atacanteTieneRig);
+            // ¿El atacante marca su impacto por animación? (Animation Event "Impacto")
+            EventoImpacto eventoAtacante = atacanteAnim != null ? atacanteAnim.GetComponent<EventoImpacto>() : null;
+            bool porEvento = eventoAtacante != null;
 
-            // Esperamos a que la "ida" llegue al objetivo: ese es el IMPACTO.
-            yield return esperaImpacto;
+            DispararTrigger(atacanteAnim, TRIGGER_ATACAR);
+
+            if (porEvento)
+            {
+                // SINCRONIZADO a la animación: se lanza al rival y SE QUEDA; el
+                // impacto se resuelve cuando el clip alcanza su frame de contacto.
+                eventoAtacante.Rearmar();
+                EmbestirIda(atacanteRect, baseAtacante, objetivoRect, baseRotAtacante);
+                yield return EsperarImpacto(eventoAtacante);
+            }
+            else
+            {
+                // Timing FIJO (personajes 2D / deformación procedural sin rig).
+                Embestir(atacanteRect, baseAtacante, objetivoRect, baseEscalaAtacante, baseRotAtacante, atacanteTieneRig);
+                yield return esperaImpacto;
+            }
 
             // En el impacto: número de daño + reacción (o muerte) del objetivo.
             if (hayCapa) MostrarNumeroDano(objetivoRect, baseObjetivo, evento);
@@ -286,6 +299,9 @@ public class AnimadorCombate : MonoBehaviour
                 Destellar(objetivoImagen, colorBaseObjetivo); // no-op si no hay Image
                 Reaccionar(objetivoRect, atacanteRect, baseObjetivo, baseEscalaObjetivo, objetivoTieneRig);
             }
+
+            // Tras el impacto, el atacante sincronizado vuelve a su sitio.
+            if (porEvento) EmbestirVuelta(atacanteRect, baseAtacante);
 
             // Ritmo FIJO entre golpes (la vuelta del atacante ocurre en paralelo).
             yield return esperaRitmo;
@@ -351,6 +367,57 @@ public class AnimadorCombate : MonoBehaviour
         {
             seq = seq.Group(Tween.Scale(rect, baseEscala, DURACION_RETROCESO, Ease.OutQuad));
             seq = seq.Group(Tween.LocalRotation(rect, baseRot, DURACION_RETROCESO, Ease.OutQuad));
+        }
+    }
+
+    // ─── Embestida SINCRONIZADA por Animation Event ────────────────────────────
+    // EmbestirIda: va hacia el rival y SE QUEDA ahí (sin hit-stop fijo ni vuelta).
+    // El impacto y la vuelta los decide el evento "Impacto" del clip de ataque, así
+    // que el atacante permanece pegado al rival hasta que el puño/garra conecta.
+    private void EmbestirIda(RectTransform rect, Vector2 basePos, RectTransform objetivoRect, Quaternion baseRot)
+    {
+        if (rect == null) return;
+        Tween.StopAll(rect);
+        rect.anchoredPosition = basePos;
+        rect.localRotation = baseRot;
+
+        // Dirección + distancia horizontales (igual que Embestir, en mundo).
+        float dirX = 1f;
+        float recorrido = rect.rect.width * 0.5f;
+        if (objetivoRect != null)
+        {
+            float gapMundo = objetivoRect.position.x - rect.position.x;
+            dirX = gapMundo >= 0f ? 1f : -1f;
+            RectTransform padre = rect.parent as RectTransform;
+            float esc = (padre != null && Mathf.Abs(padre.lossyScale.x) > 0.0001f) ? Mathf.Abs(padre.lossyScale.x) : 1f;
+            recorrido = Mathf.Abs(gapMundo / esc) * FRACCION_EMBESTIDA;
+        }
+        Vector2 anticipaPos = new Vector2(basePos.x - dirX * ANTICIPACION_PX, basePos.y);
+        Vector2 destino     = new Vector2(basePos.x + dirX * recorrido, basePos.y);
+
+        Sequence.Create()
+            .Chain(Tween.UIAnchoredPosition(rect, anticipaPos, DURACION_ANTICIPACION, Ease.OutQuad))
+            .Chain(Tween.UIAnchoredPosition(rect, destino, DURACION_EMBESTIDA, Ease.OutQuad));
+    }
+
+    // Vuelta elástica a la base (tras el impacto).
+    private void EmbestirVuelta(RectTransform rect, Vector2 basePos)
+    {
+        if (rect == null) return;
+        Tween.StopAll(rect);
+        Tween.UIAnchoredPosition(rect, basePos, DURACION_RETROCESO, Ease.OutBack);
+    }
+
+    // Espera al evento "Impacto" del atacante. Tope de seguridad por si un clip de
+    // ataque todavía no lleva el evento marcado (así la corrutina nunca se cuelga).
+    private IEnumerator EsperarImpacto(EventoImpacto ev)
+    {
+        const float TOPE_SEGURIDAD = 1.2f;
+        float t = 0f;
+        while (!ev.Disparado && t < TOPE_SEGURIDAD)
+        {
+            t += Time.deltaTime;
+            yield return null;
         }
     }
 
