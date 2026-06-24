@@ -81,7 +81,7 @@ public class AnimadorCombate : MonoBehaviour
     // ═══════════════════════════════════════════════════════════════════════════
 
     // ─── Ritmo general ─────────────────────────────────────────────────────────
-    private const float RITMO_POR_GOLPE = 0.35f; // pausa fija entre golpe y golpe
+    private const float RITMO_POR_GOLPE = 0.85f; // pausa fija entre golpe y golpe (subido para que respiren las animaciones 3D de Mixamo, más largas)
 
     // ─── Triggers del Animator (rig por huesos) ────────────────────────────────
     // DEBEN existir con ESTE nombre exacto en el Animator Controller del personaje.
@@ -95,7 +95,7 @@ public class AnimadorCombate : MonoBehaviour
     private const float DURACION_EMBESTIDA    = 0.12f; // salto hacia el objetivo (impacto al final)
     private const float DURACION_HITSTOP      = 0.05f; // congela el contacto un instante (peso)
     private const float DURACION_RETROCESO    = 0.18f; // vuelve a su base con asentamiento elástico
-    private const float FRACCION_EMBESTIDA    = 0.45f; // % del camino hacia el objetivo (0..1)
+    private const float FRACCION_EMBESTIDA    = 0.75f; // % del camino hacia el objetivo (0..1): carga de verdad
     private const float ANTICIPACION_PX       = 18f;   // px que retrocede en la anticipación
     private const float LEAN_GRADOS           = 8f;    // inclinación (skew) hacia el objetivo
     private static readonly Vector2 ESCALA_ANTICIPA  = new Vector2(0.96f, 1.06f); // agachado previo

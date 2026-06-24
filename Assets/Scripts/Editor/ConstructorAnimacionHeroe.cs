@@ -98,17 +98,18 @@ public static class ConstructorAnimacionHeroe
         EditorUtility.SetDirty(c); return c;
     }
 
-    // ─── ATACAR: puñetazo. Impacto ~0.18 s. Sin loop (0.40 s) ────────────────
+    // ─── ATACAR: GANCHO ASCENDENTE (uppercut). El puño sube desde abajo y el
+    // torso se lanza con fuerza hacia el monstruo. Impacto ~0.18 s. Sin loop. ──
     private static AnimationClip ClipAtacar()
     {
         AnimationClip c = CargarOCrear(CARPETA + "Atacar.anim");
         c.ClearCurves(); c.frameRate = 60;
         float[] t = { 0f, 0.06f, 0.18f, 0.23f, 0.40f };
-        Rot(c, ESPINA,           t, new[] {  91.6f,  97f,   83f,   84f,   91.6f }); // se inclina al golpe
-        Rot(c, BRAZO_GOLPE,      t, new[] { -81.1f, -100f, -12f,  -16f,  -81.1f }); // recoge → lanza puño
-        Rot(c, BRAZO_GOLPE_INF,  t, new[] {  4.81f,  28f,  -18f,  -16f,   4.81f }); // antebrazo extiende
-        Rot(c, BRAZO_GUARDIA,    t, new[] {-105.16f,-98f, -114f, -112f, -105.16f }); // guardia
-        Rot(c, CABEZA,           t, new[] {  0f,     4f,   -6f,   -5f,    0f });
+        Rot(c, ESPINA,           t, new[] {  91.6f,  98f,   76f,   79f,   91.6f }); // coila atrás → se echa HACIA EL ENEMIGO
+        Rot(c, BRAZO_GOLPE,      t, new[] { -81.1f, -102f, -16f,  -20f,  -81.1f }); // cocea atrás → lanza el brazo al frente
+        Rot(c, BRAZO_GOLPE_INF,  t, new[] {  4.81f,  30f,   -8f,   -6f,   4.81f }); // antebrazo SE ESTIRA (jab), no se curva
+        Rot(c, BRAZO_GUARDIA,    t, new[] {-105.16f,-100f,-112f, -110f, -105.16f }); // brazo contrario en guardia
+        Rot(c, CABEZA,           t, new[] {  0f,     5f,   -7f,   -5f,    0f });
         Ajustes(c, loop: false, stopTime: 0.40f);
         EditorUtility.SetDirty(c); return c;
     }
@@ -133,18 +134,20 @@ public static class ConstructorAnimacionHeroe
     {
         AnimationClip c = CargarOCrear(CARPETA + "Morir.anim");
         c.ClearCurves(); c.frameRate = 60;
-        float[] t = { 0f, 0.12f, 0.45f, 0.75f };
-        Rot(c, ESPINA, t, new[] {  91.6f, 100f,  50f,   20f });  // torso se dobla hacia delante/abajo
-        Rot(c, CABEZA, t, new[] {  0f,    -6f,   16f,   28f });  // cabeza cae
-        Rot(c, BRAZO_GOLPE,      t, new[] { -81.1f, -78f, -60f, -45f });  // brazos caen sin vida
-        Rot(c, BRAZO_GOLPE_INF,  t, new[] {  4.81f,  6f,   35f,  60f });
-        Rot(c, BRAZO_GUARDIA,    t, new[] {-105.16f,-103f,-125f,-145f });
-        Rot(c, BRAZO_GUARDIA_INF,t, new[] {  9.48f,  11f,  45f,  72f });
-        Rot(c, PIERNA_L,     t, new[] {-103.4f,-100f,-135f,-158f });  // rodilla izquierda cede
-        Rot(c, PIERNA_L_INF, t, new[] {  7.31f, 10f,  55f,  85f });
-        Rot(c, PIERNA_R,     t, new[] { -85.06f,-82f, -52f, -35f });  // rodilla derecha cede
-        Rot(c, PIERNA_R_INF, t, new[] {  -2.13f,-4f,  -48f, -75f });
-        Ajustes(c, loop: false, stopTime: 1.30f);
+        // Desplome de rodillas: knees ceden, torso cae al frente, cabeza y brazos
+        // cuelgan. Magnitudes contenidas para que NO haga el "puente" hacia atrás.
+        float[] t = { 0f, 0.15f, 0.50f, 0.85f };
+        Rot(c, ESPINA, t, new[] {  91.6f,  96f,   70f,   58f });  // torso se dobla HACIA DELANTE (decrece = al frente)
+        Rot(c, CABEZA, t, new[] {  0f,    -3f,   18f,   32f });   // cabeza cuelga
+        Rot(c, BRAZO_GOLPE,      t, new[] { -81.1f, -80f, -70f, -62f });  // brazos cuelgan sin vida
+        Rot(c, BRAZO_GOLPE_INF,  t, new[] {  4.81f,  5f,   22f,  38f });
+        Rot(c, BRAZO_GUARDIA,    t, new[] {-105.16f,-104f,-116f,-126f });
+        Rot(c, BRAZO_GUARDIA_INF,t, new[] {  9.48f,  10f,  30f,  50f });
+        Rot(c, PIERNA_L,     t, new[] {-103.4f,-103f,-120f,-130f });  // rodilla izquierda se dobla
+        Rot(c, PIERNA_L_INF, t, new[] {  7.31f,  8f,   45f,  65f });
+        Rot(c, PIERNA_R,     t, new[] { -85.06f,-85f, -68f, -58f });  // rodilla derecha se dobla
+        Rot(c, PIERNA_R_INF, t, new[] {  -2.13f,-2f,  -40f, -60f });
+        Ajustes(c, loop: false, stopTime: 1.40f);
         EditorUtility.SetDirty(c); return c;
     }
 
