@@ -17,6 +17,6 @@ MonoBehaviour:
   icono: {fileID: 0}
   esHeroeJugable: 0
   prefabRig: {fileID: 4021717769413206021, guid: 36f2a74c82d7eea4b98483989c49b8cb, type: 3}
-  orthoSize: 1.1
-  rotacionY: 180
-  offsetLocal: {x: 0, y: 0, z: 0}
+  orthoSize: 5
+  rotacionY: 270
+  offsetLocal: {x: 0, y: -4.5, z: 0}

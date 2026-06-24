@@ -18,5 +18,5 @@ MonoBehaviour:
   esHeroeJugable: 1
   prefabRig: {fileID: 6610544497388118227, guid: 35ef1e769bce4254cbd956eb5d5feda4, type: 3}
   orthoSize: 1.1
-  rotacionY: 180
+  rotacionY: 90
   offsetLocal: {x: 0, y: 0, z: 0}

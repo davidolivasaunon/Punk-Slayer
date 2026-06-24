@@ -15,7 +15,7 @@ MonoBehaviour:
   id: aki
   nombre: Aki
   icono: {fileID: 8611055529046371575, guid: f4c3ee920491bd04fa1bc7739b220874, type: 3}
-  esHeroeJugable: 1
+  esHeroeJugable: 0
   prefabRig: {fileID: 0}
   orthoSize: 1.1
   rotacionY: 180
