@@ -32,6 +32,14 @@ public class UIPopupOpciones : MonoBehaviour
     [SerializeField] private UIRanking panelRanking;
     [SerializeField] private GameManager gameManager;
 
+    [Header("Avatar del jugador")]
+    [Tooltip("Imagen del personaje del jugador en el perfil (muestra el avatar elegido).")]
+    [SerializeField] private Image imagenAvatar;
+    [Tooltip("Botón sobre esa imagen: al tocarlo abre el selector de avatar.")]
+    [SerializeField] private Button botonAvatar;
+    [Tooltip("Popup del selector de personaje.")]
+    [SerializeField] private UISelectorAvatar selectorAvatar;
+
     [Header("Cuenta")]
     [SerializeField] private TextMeshProUGUI textoEstadoCuenta;
     [SerializeField] private TextMeshProUGUI textoMensaje;
@@ -66,6 +74,7 @@ public class UIPopupOpciones : MonoBehaviour
         if (botonRanking != null) botonRanking.onClick.AddListener(AbrirRanking);
         if (botonVincularCuenta != null) botonVincularCuenta.onClick.AddListener(OnBotonVincular);
         if (botonRecuperarCuenta != null) botonRecuperarCuenta.onClick.AddListener(OnBotonRecuperar);
+        if (botonAvatar != null) botonAvatar.onClick.AddListener(AbrirSelectorAvatar);
     }
 
     private void OnEnable()
@@ -79,6 +88,8 @@ public class UIPopupOpciones : MonoBehaviour
         }
         if (gameManager != null)
             gameManager.OnNickCambiado += ActualizarNick;
+        if (PerfilJugador.Instance != null)
+            PerfilJugador.Instance.OnAvatarCambiado += ActualizarAvatar;
 
         // Preparar la vista cada vez que se abre.
         LimpiarMensaje();
@@ -94,6 +105,8 @@ public class UIPopupOpciones : MonoBehaviour
         }
         if (gameManager != null)
             gameManager.OnNickCambiado -= ActualizarNick;
+        if (PerfilJugador.Instance != null)
+            PerfilJugador.Instance.OnAvatarCambiado -= ActualizarAvatar;
     }
 
     // ── Abrir / Cerrar ──────────────────────────────────────────────────
@@ -108,6 +121,7 @@ public class UIPopupOpciones : MonoBehaviour
         if (panelOpciones != null) panelOpciones.SetActive(false);
         PintarPestanas(true);
         ActualizarNick();
+        ActualizarAvatar();
     }
 
     public void MostrarAjustes()
@@ -129,6 +143,21 @@ public class UIPopupOpciones : MonoBehaviour
         if (textoNickPerfil == null || gameManager == null) return;
         string nick = gameManager.ObtenerNick();
         textoNickPerfil.text = string.IsNullOrEmpty(nick) ? "Sin nick" : nick;
+    }
+
+    // ── Avatar ──────────────────────────────────────────────────────────
+    // Refresca la imagen del perfil con el icono del avatar elegido.
+    private void ActualizarAvatar()
+    {
+        if (imagenAvatar == null || PerfilJugador.Instance == null) return;
+        FichaCombatiente ficha = PerfilJugador.Instance.Avatar;
+        if (ficha != null && ficha.icono != null) imagenAvatar.sprite = ficha.icono;
+    }
+
+    // Abre el popup del selector de personaje.
+    private void AbrirSelectorAvatar()
+    {
+        if (selectorAvatar != null) selectorAvatar.Abrir();
     }
 
     private void PintarPestanas(bool perfilActiva)

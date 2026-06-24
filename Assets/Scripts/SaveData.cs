@@ -46,6 +46,11 @@ public class SaveData
 
     // Nick del jugador para el ranking (campo nuevo al final, retrocompatible).
     public string nick = "";
+
+    // Avatar/personaje elegido por el jugador (id de FichaCombatiente). Campo nuevo
+    // al final → retrocompatible: un save antiguo lo trae vacío y PerfilJugador cae
+    // al héroe por defecto. NO se resetea con la Purga (es cosmético/identidad).
+    public string avatarSeleccionado = "";
     // Chatarra: moneda obtenida al vender equipo. Servirá para re-rolear SOLO los bonus
     // de las piezas (re-roll futuro, aún no implementado). Campo nuevo, retrocompatible.
     public long chatarra = 0;

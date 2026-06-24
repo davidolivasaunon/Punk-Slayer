@@ -117,6 +117,10 @@ public class GameManager : MonoBehaviour
 
     private string nick = "";
 
+    // Avatar/personaje elegido por el jugador (id de FichaCombatiente). Lo posee el
+    // GameManager (como el nick): se guarda/carga y sobrevive a la Purga.
+    private string avatarSeleccionado = "";
+
     [Header("Prestigio / Purga Sagrada")]
     [SerializeField] private long esquirlasSagradas = 0;
     [SerializeField] private int totalPurgasRealizadas = 0;
@@ -1289,6 +1293,22 @@ public class GameManager : MonoBehaviour
         return nick;
     }
 
+    // ─── Avatar/personaje elegido por el jugador ─────────────────────────────
+    public event System.Action OnAvatarCambiado;
+
+    public string ObtenerAvatarId()
+    {
+        return avatarSeleccionado;
+    }
+
+    // Fija el avatar elegido (lo persiste y avisa a quien escuche).
+    public void EstablecerAvatar(string id)
+    {
+        avatarSeleccionado = id ?? "";
+        GuardarPartida();
+        OnAvatarCambiado?.Invoke();
+    }
+
     // Fija el nick (lo persiste y lo manda al ranking).
     public async System.Threading.Tasks.Task<bool> EstablecerNick(string nuevoNick)
 {
@@ -2155,6 +2175,7 @@ public class GameManager : MonoBehaviour
             : data.playerId;
 
         nick = data.nick ?? "";
+        avatarSeleccionado = data.avatarSeleccionado ?? "";
         // Datos permanentes de prestigio.
         // Estos datos sobreviven a la futura Purga Sagrada.
         esquirlasSagradas = Math.Max(0, data.esquirlasSagradas);
@@ -2477,7 +2498,8 @@ public class GameManager : MonoBehaviour
         SaveData data = new SaveData();
         data.playerId = playerId;
         data.nick = nick;
-        
+        data.avatarSeleccionado = avatarSeleccionado;
+
         // Datos permanentes de prestigio.
         data.esquirlasSagradas = Math.Max(0, esquirlasSagradas);
         data.totalPurgasRealizadas = Mathf.Max(0, totalPurgasRealizadas);
