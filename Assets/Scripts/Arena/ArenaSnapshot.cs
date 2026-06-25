@@ -20,6 +20,11 @@ public class ArenaSnapshot
     public double velocidadAtaque;
     public long poder;   // CalcularPoderEquipo (para mostrar/ordenar)
 
+    // Avatar elegido por el rival (id de FichaCombatiente), para verlo con SU
+    // personaje en el combate animado. Campo nuevo → retrocompatible: snapshots
+    // antiguos lo traen vacío y la UI cae a un avatar por defecto.
+    public string avatarId = "";
+
     public ArenaSnapshot() { }
 
     // Construye el snapshot del Dios LOCAL (mi equipo actual).
@@ -38,7 +43,8 @@ public class ArenaSnapshot
             probCritico = s.probCritico,
             danoCritico = s.danoCritico,
             velocidadAtaque = s.velocidadAtaque,
-            poder = poder
+            poder = poder,
+            avatarId = PerfilJugador.Instance != null ? PerfilJugador.Instance.AvatarId : ""
         };
     }
 

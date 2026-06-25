@@ -51,6 +51,17 @@ public class UIArena : MonoBehaviour
     [SerializeField] private TextMeshProUGUI textoDelta;           // "+18 pts · 1041"
     [SerializeField] private Button botonCerrarResultado;
 
+    [Header("Combate animado")]
+    [Tooltip("Reproductor de combate (AnimadorCombate). Si está, los combates se ven animados.")]
+    [SerializeField] private AnimadorCombate reproductorCombate;
+    [Tooltip("Panel del combate (escenario con cámaras/RawImages) que se muestra durante la pelea.")]
+    [SerializeField] private GameObject panelCombate;
+    [Tooltip("Botón para saltar la animación e ir directo al resultado.")]
+    [SerializeField] private Button botonSaltarCombate;
+    [Tooltip("Avatar por defecto del rival si su snapshot es antiguo y no trae avatarId.")]
+    [SerializeField] private FichaCombatiente fichaRivalPorDefecto;
+
+    private ResultadoArena resultadoPendiente; // resultado a pintar tras la animación
     private readonly List<UIFilaRivalArena> filasRival = new List<UIFilaRivalArena>();
     private List<GestorRankingArena.EntradaArena> rivalesCacheados = null;
     private int tokenRanking = 0;
@@ -67,6 +78,7 @@ public class UIArena : MonoBehaviour
         if (botonSalir != null) botonSalir.onClick.AddListener(Salir);
         if (botonCerrarSeleccion != null) botonCerrarSeleccion.onClick.AddListener(CerrarSeleccion);
         if (botonCerrarResultado != null) botonCerrarResultado.onClick.AddListener(CerrarResultado);
+        if (botonSaltarCombate != null) botonSaltarCombate.onClick.AddListener(SaltarCombate);
     }
 
     private void OnEnable()
@@ -276,6 +288,55 @@ public class UIArena : MonoBehaviour
     private void MostrarResultado(ResultadoArena res)
     {
         if (res == null) return;
+
+        // Ficha del rival = su avatar (resuelto por avatarId del snapshot), o el
+        // por defecto si su snapshot es antiguo / no se encuentra.
+        FichaCombatiente fichaRival = null;
+        if (res.rival.snapshot != null && PerfilJugador.Instance != null && PerfilJugador.Instance.Catalogo != null)
+            fichaRival = PerfilJugador.Instance.Catalogo.Buscar(res.rival.snapshot.avatarId);
+        if (fichaRival == null) fichaRival = fichaRivalPorDefecto;
+
+        bool puedeAnimar = res.resultado != null
+                           && reproductorCombate != null
+                           && fichaRival != null
+                           && PerfilJugador.Instance != null
+                           && PerfilJugador.Instance.Avatar != null;
+
+        if (puedeAnimar) ReproducirCombate(res, fichaRival);
+        else PintarResultado(res);
+    }
+
+    // Abre el panel de combate y reproduce (tu avatar vs el avatar del rival).
+    // Al terminar —o al Saltar— se pinta el panel de resultado.
+    private void ReproducirCombate(ResultadoArena res, FichaCombatiente fichaRival)
+    {
+        resultadoPendiente = res;
+        if (panelResultado != null) panelResultado.SetActive(false);
+        if (panelCombate != null) panelCombate.SetActive(true);
+        if (botonSaltarCombate != null) botonSaltarCombate.gameObject.SetActive(true);
+
+        FichaCombatiente heroe = PerfilJugador.Instance.Avatar;
+        reproductorCombate.Reproducir(res.resultado, heroe, fichaRival, AlTerminarCombate);
+    }
+
+    private void SaltarCombate()
+    {
+        if (reproductorCombate != null) reproductorCombate.Saltar();
+    }
+
+    private void AlTerminarCombate()
+    {
+        if (panelCombate != null) panelCombate.SetActive(false);
+        if (botonSaltarCombate != null) botonSaltarCombate.gameObject.SetActive(false);
+        if (resultadoPendiente != null)
+        {
+            PintarResultado(resultadoPendiente);
+            resultadoPendiente = null;
+        }
+    }
+
+    private void PintarResultado(ResultadoArena res)
+    {
         if (panelResultado != null) panelResultado.SetActive(true);
 
         if (textoTituloResultado != null)

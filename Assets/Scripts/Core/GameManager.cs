@@ -115,6 +115,11 @@ public class GameManager : MonoBehaviour
     private bool puedeGuardar = false;
     private string playerId = "";
 
+    // Fecha (ticks) del último guardado de la NUBE que este dispositivo conoce.
+    // Arranca en 0: hasta que no verifiquemos la nube, NO subimos nada que pueda
+    // pisar un guardado existente (anti multi-dispositivo).
+    private long ticksNubeConocida = 0;
+
     private string nick = "";
 
     // Avatar/personaje elegido por el jugador (id de FichaCombatiente). Lo posee el
@@ -297,6 +302,7 @@ public class GameManager : MonoBehaviour
             // tener una fecha más reciente, así que NO lo comparamos: aplicamos la nube.
             AplicarSaveData(nube);
             SaveManager.Guardar(nube);
+            ticksNubeConocida = nube.ultimaFechaGuardadoUtcTicks;
             ActualizarTodasLasFilasHeroes();
             ActualizarInterfaz();
             GenerarEnemigo();
@@ -330,6 +336,7 @@ public class GameManager : MonoBehaviour
         Debug.Log("[GameManager] Partida recuperada de la nube. Aplicando...");
         AplicarSaveData(nube);
         SaveManager.Guardar(nube);
+        ticksNubeConocida = nube.ultimaFechaGuardadoUtcTicks;
 
         // Refrescar toda la UI del juego.
         ActualizarTodasLasFilasHeroes();
@@ -2294,6 +2301,11 @@ public class GameManager : MonoBehaviour
         if (nubeDisponible)
             nube = await GestorNube.Instancia.DescargarDeNube();
 
+        // Registramos la fecha de la nube que conocemos. Si la nube NO estaba
+        // disponible (timeout), queda en 0 → cualquier subida posterior detectará el
+        // guardado real de la nube como "más nuevo" y lo adoptará en vez de pisarlo.
+        ticksNubeConocida = (nubeDisponible && nube != null) ? nube.ultimaFechaGuardadoUtcTicks : 0;
+
         // Elegimos la fuente con el guardado MÁS RECIENTE.
         SaveData elegido = ElegirMasReciente(local, nube);
 
@@ -2364,6 +2376,7 @@ public class GameManager : MonoBehaviour
         {
             AplicarSaveData(elegido);
             SaveManager.Guardar(elegido);
+            ticksNubeConocida = nube != null ? nube.ultimaFechaGuardadoUtcTicks : 0;
             ActualizarTodasLasFilasHeroes();
             ActualizarInterfaz();
             GenerarEnemigo();
@@ -2591,7 +2604,27 @@ public class GameManager : MonoBehaviour
         if (!puedeGuardar) return;   // ← NUEVO
         if (GestorNube.Instancia == null || !GestorNube.Instancia.EstaListo) return;
 
-        _ = GestorNube.Instancia.SubirANube(ConstruirSaveData());
+        // Subida SEGURA: relee la nube y solo escribe si no es más nueva de lo que
+        // conocemos. Evita que un dispositivo obsoleto pise el progreso de otro.
+        _ = GestorNube.Instancia.SubirANubeSeguro(
+            ConstruirSaveData(),
+            ticksNubeConocida,
+            AdoptarNubeMasNueva,                 // onConflicto: la nube ganó
+            ticks => ticksNubeConocida = ticks); // onSubido: actualiza lo conocido
+    }
+
+    // La nube traía un guardado MÁS NUEVO (otro dispositivo/sesión). Lo ADOPTAMOS
+    // en vez de pisarlo, para no perder el progreso ajeno.
+    private void AdoptarNubeMasNueva(SaveData nube)
+    {
+        if (nube == null) return;
+        Debug.LogWarning("[GameManager] La nube traía un guardado más nuevo de otro dispositivo. " +
+                         "Adoptándolo (no se pisa).");
+        AplicarSaveData(nube);
+        SaveManager.Guardar(nube);
+        ticksNubeConocida = nube.ultimaFechaGuardadoUtcTicks;
+        ActualizarTodasLasFilasHeroes();
+        ActualizarInterfaz();
     }
 
     private void OnApplicationPause(bool pausado)

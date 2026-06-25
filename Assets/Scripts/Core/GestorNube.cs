@@ -189,6 +189,49 @@ public class GestorNube : MonoBehaviour
         }
     }
 
+    // Subida SEGURA contra multi-dispositivo. ANTES de escribir, relee la nube:
+    //  · Si la nube tiene un guardado MÁS NUEVO de lo que este dispositivo conoce
+    //    (ticksConocidos) → NO la pisa: avisa por onConflicto para que el GameManager
+    //    adopte ese guardado (no se pierde el progreso del otro dispositivo).
+    //  · Si NO se puede verificar la nube (lectura falló) → NO sube (no arriesga).
+    //  · Si la nube está vacía o no es más nueva → sube y llama a onSubido(ticks).
+    // 'ticksConocidos' arranca en 0: así un dispositivo que aún no ha verificado la
+    // nube NUNCA puede pisar un guardado existente.
+    public async Task SubirANubeSeguro(SaveData data, long ticksConocidos,
+                                       Action<SaveData> onConflicto, Action<long> onSubido)
+    {
+        if (!EstaListo || _cambiandoCuenta || data == null) return;
+
+        SaveData nubeActual = await DescargarDeNube();
+
+        if (UltimaDescargaFallo)
+        {
+            Debug.LogWarning("[GestorNube] Subida OMITIDA: no se pudo verificar la nube (no arriesgamos a pisar).");
+            return;
+        }
+
+        if (nubeActual != null && nubeActual.ultimaFechaGuardadoUtcTicks > ticksConocidos)
+        {
+            Debug.LogWarning("[GestorNube] Subida ABORTADA: la nube es MÁS NUEVA (otro dispositivo/sesión). " +
+                             "Adoptándola, NO se pisa.");
+            onConflicto?.Invoke(nubeActual);
+            return;
+        }
+
+        try
+        {
+            string json = JsonUtility.ToJson(data);
+            var datos = new Dictionary<string, object> { { CLAVE_GUARDADO, json } };
+            await CloudSaveService.Instance.Data.Player.SaveAsync(datos);
+            Debug.Log("[GestorNube] Partida subida a la nube (verificada).");
+            onSubido?.Invoke(data.ultimaFechaGuardadoUtcTicks);
+        }
+        catch (Exception e)
+        {
+            Debug.LogError($"[GestorNube] Error al subir (seguro): {e.Message}");
+        }
+    }
+
     /// <summary>
     /// Descarga la partida. Devuelve null si no hay nada O si falla.
     /// Usa UltimaDescargaFallo para distinguir ambos casos.
