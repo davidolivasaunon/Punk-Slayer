@@ -61,7 +61,18 @@ public class UIMazmorra : MonoBehaviour
     [SerializeField] private UIItemRecompensa prefabItemRecompensa;
     [SerializeField] private Button botonCerrarResultado;
 
+    [Header("Combate animado")]
+    [Tooltip("Reproductor de combate (AnimadorCombate). Si está, los 'Pelear' se ven animados.")]
+    [SerializeField] private AnimadorCombate reproductorCombate;
+    [Tooltip("Panel del combate (escenario con cámaras/RawImages) que se muestra durante la pelea.")]
+    [SerializeField] private GameObject panelCombate;
+    [Tooltip("Botón para saltar la animación e ir directo al resultado.")]
+    [SerializeField] private Button botonSaltarCombate;
+    [Tooltip("Ficha del enemigo de esta mazmorra (su avatar visual). Si falta, el combate va instantáneo.")]
+    [SerializeField] private FichaCombatiente fichaEnemigo;
+
     private int nivelSeleccionado = 1;
+    private ResultadoMazmorra resultadoPendiente; // resultado a pintar tras la animación
     private readonly List<UIFilaBotin> filasBotin = new List<UIFilaBotin>();
     private readonly List<UIItemRecompensa> itemsRecompensa = new List<UIItemRecompensa>();
     private GameManager gameManager;
@@ -78,6 +89,7 @@ public class UIMazmorra : MonoBehaviour
         if (botonCerrarResultado != null) botonCerrarResultado.onClick.AddListener(CerrarResultado);
         if (botonVolver != null) botonVolver.onClick.AddListener(Volver);
         if (botonCerrarPopup != null) botonCerrarPopup.onClick.AddListener(CerrarPopup);
+        if (botonSaltarCombate != null) botonSaltarCombate.onClick.AddListener(SaltarCombate);
     }
 
     private void Start()
@@ -253,6 +265,51 @@ public class UIMazmorra : MonoBehaviour
         // El evento es global: ignora resultados de OTRA mazmorra.
         if (rm == null || rm.id != idMazmorra) return;
 
+        // ¿Se puede animar? Combate real (Barrido no trae combate) + reproductor +
+        // ficha del bicho + avatar del jugador. Si falta algo, va directo.
+        bool puedeAnimar = rm.resultado != null
+                           && reproductorCombate != null
+                           && fichaEnemigo != null
+                           && PerfilJugador.Instance != null
+                           && PerfilJugador.Instance.Avatar != null;
+
+        if (puedeAnimar) ReproducirCombate(rm);
+        else PintarResultado(rm);
+    }
+
+    // Abre el panel de combate y reproduce la animación (tu avatar vs el bicho).
+    // Al terminar la animación —o al Saltar— se pinta el panel de resultado.
+    private void ReproducirCombate(ResultadoMazmorra rm)
+    {
+        resultadoPendiente = rm;
+        if (panelResultado != null) panelResultado.SetActive(false);
+        if (panelCombate != null) panelCombate.SetActive(true);
+        if (botonSaltarCombate != null) botonSaltarCombate.gameObject.SetActive(true);
+
+        FichaCombatiente heroe = PerfilJugador.Instance.Avatar;
+        reproductorCombate.Reproducir(rm.resultado, heroe, fichaEnemigo, AlTerminarCombate);
+    }
+
+    private void SaltarCombate()
+    {
+        // Saltar() del reproductor invoca el callback → AlTerminarCombate.
+        if (reproductorCombate != null) reproductorCombate.Saltar();
+    }
+
+    private void AlTerminarCombate()
+    {
+        if (panelCombate != null) panelCombate.SetActive(false);
+        if (botonSaltarCombate != null) botonSaltarCombate.gameObject.SetActive(false);
+        if (resultadoPendiente != null)
+        {
+            PintarResultado(resultadoPendiente);
+            resultadoPendiente = null;
+        }
+    }
+
+    // Pinta el panel de resultado (título, resumen y recompensas).
+    private void PintarResultado(ResultadoMazmorra rm)
+    {
         if (panelResultado != null) panelResultado.SetActive(true);
 
         // Título según el desenlace.

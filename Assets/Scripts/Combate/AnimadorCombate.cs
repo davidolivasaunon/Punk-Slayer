@@ -221,6 +221,21 @@ public class AnimadorCombate : MonoBehaviour
         rutinaActual = StartCoroutine(RutinaReproducir(resultado));
     }
 
+    // Corta la animación en curso y salta DIRECTO al final: invoca el callback de
+    // fin y el evento, igual que si hubiera terminado sola. El resultado ya está
+    // calculado por el motor, así que saltar no altera nada de la lógica.
+    public void Saltar()
+    {
+        if (rutinaActual == null) return;
+        StopCoroutine(rutinaActual);
+        rutinaActual = null;
+
+        System.Action cb = alTerminarReproduccion;
+        alTerminarReproduccion = null;
+        cb?.Invoke();
+        OnReproduccionTerminada?.Invoke();
+    }
+
     // ─────────────────────────────────────────────────────────────────────────
     // API PÚBLICA (Fase 2): monta los avatares de dos FICHAS y reproduce.
     // ladoA = héroe (jugador), ladoB = enemigo (bicho de mazmorra / rival de arena).
