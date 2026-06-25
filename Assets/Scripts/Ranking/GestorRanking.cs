@@ -51,7 +51,12 @@ public class GestorRanking : MonoBehaviour
         public string nombre;
         public double score;
         public bool esYo;
+        public string avatarId; // id del avatar elegido por ese jugador (de la metadata)
     }
+
+    // Metadata que adjuntamos a cada score en el leaderboard (hoy solo el avatar).
+    [Serializable]
+    private class MetadatosRanking { public string avatar; }
 
     private bool Listo => GestorNube.Instancia != null && GestorNube.Instancia.EstaListo;
 
@@ -127,18 +132,33 @@ public class GestorRanking : MonoBehaviour
     }
 
     // ─── Subir scores ────────────────────────────────────────────────────────
+    // Adjuntamos el avatar elegido como metadata para poder mostrarlo en la tabla.
+    private AddPlayerScoreOptions OpcionesConAvatar()
+    {
+        string avatar = PerfilJugador.Instance != null ? PerfilJugador.Instance.AvatarId : "";
+        return new AddPlayerScoreOptions { Metadata = new MetadatosRanking { avatar = avatar } };
+    }
+
     public async Task SubirPoder(long poder)
     {
         if (!Listo || string.IsNullOrEmpty(leaderboardPoderId)) return;
-        try { await LeaderboardsService.Instance.AddPlayerScoreAsync(leaderboardPoderId, poder); }
+        try { await LeaderboardsService.Instance.AddPlayerScoreAsync(leaderboardPoderId, poder, OpcionesConAvatar()); }
         catch (Exception e) { Debug.LogWarning("[Ranking] Error subiendo poder: " + e.Message); }
     }
 
     public async Task SubirPiso(int piso)
     {
         if (!Listo || string.IsNullOrEmpty(leaderboardPisoId)) return;
-        try { await LeaderboardsService.Instance.AddPlayerScoreAsync(leaderboardPisoId, piso); }
+        try { await LeaderboardsService.Instance.AddPlayerScoreAsync(leaderboardPisoId, piso, OpcionesConAvatar()); }
         catch (Exception e) { Debug.LogWarning("[Ranking] Error subiendo piso: " + e.Message); }
+    }
+
+    // Extrae el id del avatar de la metadata JSON de una entrada (vacío si no hay).
+    private static string LeerAvatar(string metadata)
+    {
+        if (string.IsNullOrEmpty(metadata)) return "";
+        try { return JsonUtility.FromJson<MetadatosRanking>(metadata)?.avatar ?? ""; }
+        catch { return ""; }
     }
 
     public async Task SubirTodo()
@@ -159,7 +179,7 @@ public class GestorRanking : MonoBehaviour
         try
         {
             var page = await LeaderboardsService.Instance.GetScoresAsync(
-                leaderboardId, new GetScoresOptions { Offset = 0, Limit = cantidad });
+                leaderboardId, new GetScoresOptions { Offset = 0, Limit = cantidad, IncludeMetadata = true });
 
             foreach (var e in page.Results)
             {
@@ -168,7 +188,8 @@ public class GestorRanking : MonoBehaviour
                     puesto = e.Rank + 1,                 // UGS devuelve rango 0-based
                     nombre = LimpiarNombre(e.PlayerName),
                     score = e.Score,
-                    esYo = e.PlayerId == miId
+                    esYo = e.PlayerId == miId,
+                    avatarId = LeerAvatar(e.Metadata)
                 });
             }
         }
@@ -187,13 +208,15 @@ public class GestorRanking : MonoBehaviour
 
         try
         {
-            var e = await LeaderboardsService.Instance.GetPlayerScoreAsync(leaderboardId);
+            var e = await LeaderboardsService.Instance.GetPlayerScoreAsync(
+                leaderboardId, new GetPlayerScoreOptions { IncludeMetadata = true });
             return new EntradaRanking
             {
                 puesto = e.Rank + 1,
                 nombre = LimpiarNombre(e.PlayerName),
                 score = e.Score,
-                esYo = true
+                esYo = true,
+                avatarId = LeerAvatar(e.Metadata)
             };
         }
         catch (Exception ex)

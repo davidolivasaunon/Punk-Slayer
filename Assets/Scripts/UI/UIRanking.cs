@@ -67,6 +67,21 @@ public class UIRanking : MonoBehaviour
     // Botón refrescar.
     public void Refrescar() { _ = RefrescarAsync(); }
 
+    // Id del avatar que lleva el jugador ahora mismo (saneado contra el catálogo).
+    private string AvatarLocalId()
+    {
+        return PerfilJugador.Instance != null ? PerfilJugador.Instance.AvatarId : "";
+    }
+
+    // Resuelve un id de avatar a su sprite usando el catálogo central. Null si no se encuentra.
+    private Sprite ResolverIcono(string avatarId)
+    {
+        if (string.IsNullOrEmpty(avatarId)) return null;
+        if (PerfilJugador.Instance == null || PerfilJugador.Instance.Catalogo == null) return null;
+        FichaCombatiente ficha = PerfilJugador.Instance.Catalogo.Buscar(avatarId);
+        return ficha != null ? ficha.icono : null;
+    }
+
     private string IdActual()
     {
         if (GestorRanking.Instance == null) return null;
@@ -108,8 +123,10 @@ public class UIRanking : MonoBehaviour
             foreach (var e in top)
             {
                 string nombre = (e.esYo && !string.IsNullOrEmpty(miNick)) ? miNick : e.nombre;
+                // Mi fila usa siempre mi avatar local (lo más actual); el resto, el de su metadata.
+                string idAvatar = e.esYo ? AvatarLocalId() : e.avatarId;
                 UIFilaRanking fila = Instantiate(prefabFila, contenedorFilas).GetComponent<UIFilaRanking>();
-                fila.Configurar(e.puesto, nombre, FormatearScore(e.score), e.esYo);
+                fila.Configurar(e.puesto, nombre, FormatearScore(e.score), e.esYo, ResolverIcono(idAvatar));
             }
         }
 

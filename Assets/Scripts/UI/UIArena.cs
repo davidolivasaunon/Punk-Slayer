@@ -184,12 +184,25 @@ public class UIArena : MonoBehaviour
         {
             foreach (var e in top)
             {
+                // Mi fila usa mi avatar local (lo más actual); el resto, el del snapshot.
+                string idAvatar = e.esYo
+                    ? (PerfilJugador.Instance != null ? PerfilJugador.Instance.AvatarId : "")
+                    : (e.snapshot != null ? e.snapshot.avatarId : "");
                 UIFilaRanking fila = Instantiate(prefabFilaRanking, contenedorRanking);
-                fila.Configurar(e.puesto, e.nombre, $"{(long)e.rating} pts", e.esYo);
+                fila.Configurar(e.puesto, e.nombre, $"{(long)e.rating} pts", e.esYo, ResolverIconoAvatar(idAvatar));
             }
         }
 
         if (textoVacioRanking != null) textoVacioRanking.SetActive(top.Count == 0);
+    }
+
+    // Resuelve un id de avatar a su sprite vía el catálogo central. Null si no hay.
+    private Sprite ResolverIconoAvatar(string avatarId)
+    {
+        if (string.IsNullOrEmpty(avatarId)) return null;
+        if (PerfilJugador.Instance == null || PerfilJugador.Instance.Catalogo == null) return null;
+        FichaCombatiente ficha = PerfilJugador.Instance.Catalogo.Buscar(avatarId);
+        return ficha != null ? ficha.icono : null;
     }
 
     // ─── Popup de selección de rival (pantalla 2) ────────────────────────────
