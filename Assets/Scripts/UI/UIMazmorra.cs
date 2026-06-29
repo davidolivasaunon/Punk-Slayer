@@ -323,6 +323,20 @@ public class UIMazmorra : MonoBehaviour
             }
         }
 
+        // Recompensa de NÚCLEOS (mazmorra de moneda): se muestra como texto, sin scroll
+        // de piezas. El combate (si lo hubo) se resume encima.
+        if (rm.nucleosGanados > 0)
+        {
+            if (textoResultado != null)
+            {
+                string detalle = rm.resultado != null ? ResumenCombate(rm.resultado) + "\n\n" : "";
+                textoResultado.text = detalle + $"Recompensa: +{Fmt(rm.nucleosGanados)} Núcleos de Datos";
+            }
+            if (tituloRecompensa != null) tituloRecompensa.SetActive(false);
+            PintarRecompensas(null, false);
+            return;
+        }
+
         // Detalle del combate (vacío en Barrido, que no simula).
         if (textoResultado != null)
         {

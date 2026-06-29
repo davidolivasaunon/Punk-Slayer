@@ -13,7 +13,24 @@ public class ResultadoMazmorra
     public TipoResultadoMazmorra tipo;
     public int nivel;                   // nivel jugado
     public ResultadoCombate resultado;  // del motor; null en Barrido
-    public List<ItemEquipo> recompensas; // piezas obtenidas; null/vacía si Derrota
+    public List<ItemEquipo> recompensas; // piezas obtenidas (mazmorra de equipo); null si no aplica
+    public long nucleosGanados;          // moneda obtenida (mazmorra de Núcleos); 0 si no aplica
+}
+
+// Qué suelta una mazmorra al completar/barrer un nivel.
+public enum TipoRecompensaMazmorra { Equipo, Nucleos }
+
+// Configuración de recompensa POR mazmorra (por id). Si una mazmorra no aparece en
+// la lista del controlador, por defecto suelta Equipo (mazmorra clásica).
+[Serializable]
+public class ConfigRecompensaMazmorra
+{
+    public string id = ControladorMazmorra.ID_NUCLEOS;
+    public TipoRecompensaMazmorra tipo = TipoRecompensaMazmorra.Nucleos;
+    [Tooltip("Núcleos que suelta el nivel 1.")]
+    public long nucleosBase = 50;
+    [Tooltip("Crecimiento de Núcleos por nivel (1.18 = +18%/nivel).")]
+    public double nucleosFactor = 1.18;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -34,8 +51,14 @@ public class ControladorMazmorra : MonoBehaviour
 {
     public static ControladorMazmorra Instance { get; private set; }
 
-    // Id de la (única, por ahora) mazmorra de equipo.
+    // Id de la mazmorra de equipo (recompensa: piezas).
     public const string ID_EQUIPO = "equipo";
+    // Id de la mazmorra de Núcleos (recompensa: moneda de Investigación).
+    public const string ID_NUCLEOS = "nucleos";
+
+    [Header("Recompensa por mazmorra")]
+    [Tooltip("Define qué suelta cada mazmorra. Las que no estén aquí sueltan Equipo por defecto.")]
+    [SerializeField] private List<ConfigRecompensaMazmorra> configsRecompensa = new List<ConfigRecompensaMazmorra>();
 
     // ─── Constantes de balance (todas juntas) ────────────────────────────────
     public const int MAX_INTENTOS_MAZMORRA = 3;   // intentos diarios por mazmorra
@@ -173,16 +196,15 @@ public class ControladorMazmorra : MonoBehaviour
             {
                 if (!intentosInfinitos) estado.intentos = Mathf.Max(0, estado.intentos - 1);
                 estado.nivelSuperado = nivel;             // sube el progreso
-                List<ItemEquipo> piezas = GenerarRecompensa(nivel);
-                GuardarPartida();
 
                 rm = new ResultadoMazmorra
                 {
                     tipo = TipoResultadoMazmorra.Victoria,
                     nivel = nivel,
-                    resultado = r,
-                    recompensas = piezas
+                    resultado = r
                 };
+                AsignarRecompensa(id, nivel, rm);
+                GuardarPartida();
             }
             else
             {
@@ -200,21 +222,67 @@ public class ControladorMazmorra : MonoBehaviour
         {
             // ── BARRIDO: instantáneo, sin simular ──
             if (!intentosInfinitos) estado.intentos = Mathf.Max(0, estado.intentos - 1);
-            List<ItemEquipo> piezas = GenerarRecompensa(nivel);
-            GuardarPartida();
 
             rm = new ResultadoMazmorra
             {
                 tipo = TipoResultadoMazmorra.Barrido,
                 nivel = nivel,
-                resultado = null,
-                recompensas = piezas
+                resultado = null
             };
+            AsignarRecompensa(id, nivel, rm);
+            GuardarPartida();
         }
 
         rm.id = id; // marca de qué mazmorra es este resultado
         OnResultado?.Invoke(rm);
         OnEstadoCambiado?.Invoke();
+    }
+
+    // ─── Recompensa según el tipo de la mazmorra ─────────────────────────────
+    // Rellena rm con la recompensa: equipo (piezas, al inventario) o Núcleos (moneda).
+    private void AsignarRecompensa(string id, int nivel, ResultadoMazmorra rm)
+    {
+        if (TipoRecompensaDe(id) == TipoRecompensaMazmorra.Nucleos)
+        {
+            rm.nucleosGanados = GenerarRecompensaNucleos(id, nivel);
+            rm.recompensas = null;
+        }
+        else
+        {
+            rm.recompensas = GenerarRecompensa(nivel);
+        }
+    }
+
+    // Calcula y entrega los Núcleos del nivel: base * factor^(nivel-1). Suma al GameManager.
+    private long GenerarRecompensaNucleos(string id, int nivel)
+    {
+        ConfigRecompensaMazmorra cfg = ConfigDe(id);
+        long baseN = cfg != null ? Math.Max(1, cfg.nucleosBase) : 50;
+        double factor = cfg != null ? Math.Max(1.0, cfg.nucleosFactor) : 1.18;
+
+        double cantidad = baseN * Math.Pow(factor, Mathf.Max(0, nivel - 1));
+        long ganados = (double.IsInfinity(cantidad) || cantidad >= long.MaxValue)
+            ? long.MaxValue
+            : Math.Max(1, (long)Math.Floor(cantidad));
+
+        if (gameManager != null) gameManager.AnadirNucleos(ganados);
+        return ganados;
+    }
+
+    // Tipo de recompensa de una mazmorra (Equipo por defecto si no está configurada).
+    private TipoRecompensaMazmorra TipoRecompensaDe(string id)
+    {
+        ConfigRecompensaMazmorra cfg = ConfigDe(id);
+        return cfg != null ? cfg.tipo : TipoRecompensaMazmorra.Equipo;
+    }
+
+    private ConfigRecompensaMazmorra ConfigDe(string id)
+    {
+        if (configsRecompensa != null)
+            for (int i = 0; i < configsRecompensa.Count; i++)
+                if (configsRecompensa[i] != null && configsRecompensa[i].id == id)
+                    return configsRecompensa[i];
+        return null;
     }
 
     // ─── Recompensa (equipo) ─────────────────────────────────────────────────

@@ -67,6 +67,29 @@ public class SaveData
     // leaderboard de arena de UGS). Campo nuevo al final → retrocompatible.
     // NO se resetea con la Purga Sagrada.
     public EstadoArena arena = new EstadoArena();
+
+    // ─── Núcleos de Datos ─────────────────────────────────────────────────────
+    // Moneda que sueltan las mazmorras de Núcleos. Se gasta en el árbol de
+    // Investigación. Campo nuevo al final → retrocompatible (save antiguo = 0).
+    // NO se resetea con la Purga (progresión permanente, como las esquirlas).
+    public long nucleosDatos = 0;
+
+    // ─── Investigación (árboles) ──────────────────────────────────────────────
+    // Nivel comprado por nodo (id + nivel). Lista vacía en saves antiguos → todos
+    // los nodos a nivel 0. NO se resetea con la Purga (progresión permanente).
+    public List<InvestigacionSaveData> investigacion = new List<InvestigacionSaveData>();
+}
+
+// Nivel comprado de UN nodo de Investigación (identificado por su id).
+[Serializable]
+public class InvestigacionSaveData
+{
+    public string idNodo;
+    public int nivel;
+    // Marca UTC (ticks) en la que termina la investigación EN CURSO de este nodo.
+    // 0 = no se está investigando. Permite que el progreso corra también offline.
+    // Campo nuevo al final → retrocompatible (saves antiguos lo traen a 0).
+    public long finInvestigacionUtcTicks = 0;
 }
 
 // Estado persistente de UNA mazmorra (identificada por su id de tipo).

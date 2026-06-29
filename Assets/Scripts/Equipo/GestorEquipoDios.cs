@@ -15,6 +15,23 @@ public class GestorEquipoDios : MonoBehaviour
 {
     public static GestorEquipoDios Instance { get; private set; }
 
+    // ANTI-WIPE: true cuando el estado en memoria del equipo es AUTORITATIVO, es
+    // decir, o se cargó de un save (ImportarEstado) o se confirmó "jugador nuevo"
+    // (ConfirmarEstadoCargado). Mientras sea false, el estado actual NO refleja el
+    // guardado bueno (timing de arranque, singleton aún sin poblar) y NO debe
+    // persistirse encima del save: lo machacaría con vacío. Lo consulta
+    // GameManager.ConstruirSaveData antes de volcar el equipo.
+    public bool EstadoCargado { get; private set; }
+
+    // Estado pendiente de aplicar/confirmar si el singleton todavía no existía
+    // cuando el GameManager cargó la partida. Estáticos para sobrevivir al hueco
+    // temporal entre AplicarSaveData y el Awake de este gestor.
+    private static List<ItemEquipo> _pendienteInventario;
+    private static List<ItemEquipo> _pendientePiezas;
+    private static List<int> _pendientePosiciones;
+    private static bool _hayCargaPendiente;
+    private static bool _hayConfirmacionPendiente;
+
     public event Action OnEquipoCambiado;
     public event Action<ItemEquipo> OnItemDropeado;
     public event Action OnDropsNuevosCambiado; // para el botón/badge de "botín nuevo"
@@ -35,6 +52,62 @@ public class GestorEquipoDios : MonoBehaviour
         Instance = this;
 
         equipado = new ItemEquipo[EquipoUtils.NumPosiciones()];
+
+        // Consumimos cualquier carga/confirmación que llegara ANTES de que este
+        // singleton existiera (el GameManager cargó la partida con Instance==null).
+        if (_hayCargaPendiente)
+        {
+            ImportarEstado(_pendienteInventario, _pendientePiezas, _pendientePosiciones);
+            _pendienteInventario = null; _pendientePiezas = null; _pendientePosiciones = null;
+            _hayCargaPendiente = false;
+            _hayConfirmacionPendiente = false;
+        }
+        else if (_hayConfirmacionPendiente)
+        {
+            EstadoCargado = true;
+            _hayConfirmacionPendiente = false;
+        }
+
+        if (GameManager.LogEquipo)
+            Debug.Log($"[EquipoDebug] GestorEquipoDios.Awake  inventario={inventario.Count}  EstadoCargado={EstadoCargado}");
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance != this) return;
+        if (GameManager.LogEquipo)
+            Debug.Log($"[EquipoDebug] GestorEquipoDios.OnDestroy  inventario={inventario.Count}");
+        Instance = null;
+    }
+
+    // ─── API estática anti-wipe (no depende de que Instance exista ahora) ─────
+    // Aplica un estado de equipo CARGADO de un save. Si el singleton aún no existe
+    // (timing de arranque), lo ALMACENA y se aplicará en su Awake, en vez de
+    // descartarlo en silencio. Marca el estado como autoritativo (EstadoCargado).
+    public static void AplicarEstadoCargado(List<ItemEquipo> inv, List<ItemEquipo> piezas, List<int> posiciones)
+    {
+        if (Instance != null)
+        {
+            Instance.ImportarEstado(inv, piezas, posiciones);
+        }
+        else
+        {
+            _pendienteInventario = inv;
+            _pendientePiezas = piezas;
+            _pendientePosiciones = posiciones;
+            _hayCargaPendiente = true;
+            _hayConfirmacionPendiente = false;
+        }
+    }
+
+    // Confirma que el estado ACTUAL en memoria es autoritativo (caso "jugador
+    // nuevo" o "cuenta sin partida previa": no había nada que cargar y el equipo
+    // actual —vacío o no— es el real). No borra nada; solo habilita persistirlo.
+    // Si el singleton aún no existe, se confirma en su Awake.
+    public static void ConfirmarEstadoCargado()
+    {
+        if (Instance != null) Instance.EstadoCargado = true;
+        else if (!_hayCargaPendiente) _hayConfirmacionPendiente = true;
     }
 
     // Avisa de un cambio externo en un item (p. ej. un reroll de sus bonus) para
@@ -236,8 +309,14 @@ public class GestorEquipoDios : MonoBehaviour
 
     public void ImportarEstado(List<ItemEquipo> inv, List<ItemEquipo> piezas, List<int> posiciones)
     {
+        if (GameManager.LogEquipo)
+            Debug.Log($"[EquipoDebug] ImportarEstado  inv={(inv?.Count ?? 0)}  piezas={(piezas?.Count ?? 0)}");
+
         equipado = new ItemEquipo[EquipoUtils.NumPosiciones()];
         inventario = inv != null ? new List<ItemEquipo>(inv) : new List<ItemEquipo>();
+
+        // El estado en memoria pasa a ser AUTORITATIVO: ya se puede persistir.
+        EstadoCargado = true;
 
         if (piezas != null)
         {

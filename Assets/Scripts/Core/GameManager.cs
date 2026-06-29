@@ -115,6 +115,11 @@ public class GameManager : MonoBehaviour
     private bool puedeGuardar = false;
     private string playerId = "";
 
+    // ── DEBUG TEMPORAL: trazas del ciclo de guardado del EQUIPAMIENTO ──────────
+    // Sirve para reproducir/confirmar el bug del wipe de equipo. Ponlo en false
+    // cuando esté verificado resuelto (las salvaguardas anti-wipe quedan activas).
+    public static bool LogEquipo = true;
+
     // Fecha (ticks) del último guardado de la NUBE que este dispositivo conoce.
     // Arranca en 0: hasta que no verifiquemos la nube, NO subimos nada que pueda
     // pisar un guardado existente (anti multi-dispositivo).
@@ -134,6 +139,13 @@ public class GameManager : MonoBehaviour
     [Header("Monedas UI")]
     public TMPro.TextMeshProUGUI textoChatarra;
     [SerializeField] private long chatarra = 0;
+
+    [Header("Núcleos de Datos UI")]
+    public TMPro.TextMeshProUGUI textoNucleos;
+    // Moneda de la mazmorra de Núcleos. Se gasta en el árbol de Investigación.
+    // La posee el GameManager (como Chatarra/Esquirlas): se guarda/carga y SOBREVIVE
+    // a la Purga (ResetearRunPorPurga no la toca).
+    [SerializeField] private long nucleosDatos = 0;
 
     // ─── Progreso de Mazmorras PvE ───────────────────────────────────────────
     // El GameManager es el "dueño" de estos datos persistentes (como las
@@ -313,6 +325,10 @@ public class GameManager : MonoBehaviour
         }
         else if (!GestorNube.Instancia.UltimaDescargaFallo)
         {
+            // El estado ACTUAL (sesión anónima) se conserva y pasa a ser el de la
+            // cuenta. Confirmamos el equipo en memoria como autoritativo: sin esto,
+            // ConstruirSaveData lo trataría como "no fiable" y no lo guardaría.
+            GestorEquipoDios.ConfirmarEstadoCargado();
             puedeGuardar = true;
             Debug.Log("[GameManager] Cuenta sin partida previa. Guardado ACTIVADO con estado actual.");
         }
@@ -720,6 +736,8 @@ public class GameManager : MonoBehaviour
         oroGanado *= multiplicadorOroGlobal;
         // Bonus permanente de Amuletos de Prestigio.
         oroGanado *= ObtenerMultiplicadorOroAmuletosPrestigio();
+        // Bonus permanente del árbol de Investigación (Global).
+        oroGanado *= ObtenerMultiplicadorOroInvestigacion();
 
 
         // Marca de Recompensa.
@@ -925,7 +943,8 @@ public class GameManager : MonoBehaviour
         }
 
         double multiplicadorPrestigio = ObtenerMultiplicadorDpsAmuletosPrestigio();
-        return dañoBase * multiplicadorDpsGlobal * multiplicadorPrestigio;
+        return dañoBase * multiplicadorDpsGlobal * multiplicadorPrestigio
+               * ObtenerMultiplicadorDpsInvestigacion();
     }
     
     public long ObtenerEsquirlasSagradas()
@@ -1263,6 +1282,38 @@ public class GameManager : MonoBehaviour
             textoChatarra.text = "Chatarra: " + FormatearNumero(chatarra);
     }
 
+    // ─── Núcleos de Datos (moneda de Investigación) ───────────────────────────
+    public long ObtenerNucleos()
+    {
+        return nucleosDatos;
+    }
+
+    // Suma Núcleos con saturación (lo usa la recompensa de la mazmorra de Núcleos).
+    public void AnadirNucleos(long cantidad)
+    {
+        if (cantidad <= 0) return;
+        if (long.MaxValue - nucleosDatos < cantidad) nucleosDatos = long.MaxValue;
+        else nucleosDatos += cantidad;
+        RefrescarTextoNucleos();
+    }
+
+    // Gasta Núcleos si hay suficientes. Devuelve true si se pudo cobrar.
+    public bool GastarNucleos(long cantidad)
+    {
+        if (cantidad <= 0) return true;
+        if (nucleosDatos < cantidad) return false;
+        nucleosDatos -= cantidad;
+        RefrescarTextoNucleos();
+        return true;
+    }
+
+    // Refresca el texto de Núcleos del panel (si está asignado).
+    public void RefrescarTextoNucleos()
+    {
+        if (textoNucleos != null)
+            textoNucleos.text = "Núcleos: " + FormatearNumero(nucleosDatos);
+    }
+
     // Vende un item del equipo por esquirlas.
     // Vende un item del equipo por Chatarra.
     public long VenderItemEquipo(ItemEquipo item)
@@ -1362,6 +1413,14 @@ public class GameManager : MonoBehaviour
             }
         }
 
+        // Suma la reducción de CD del árbol de Investigación (Habilidades), filtrada
+        // por la habilidad concreta.
+        if (GestorInvestigacion.Instance != null)
+        {
+            reduccion += GestorInvestigacion.Instance.ObtenerReduccion(
+                TipoEfectoInvestigacion.ReduccionCooldownHabilidades, habilidad, filtrarHabilidad: true);
+        }
+
         reduccion = Math.Min(reduccion, 0.9); // seguridad: nunca reducir más del 90%
         return (float)(1.0 - reduccion);
     }
@@ -1389,17 +1448,29 @@ public class GameManager : MonoBehaviour
         return reduccion;
     }
 
+    // Reducción aditiva acumulada de un efecto del árbol de Investigación (0 si no hay gestor).
+    private double ObtenerReduccionInvestigacion(TipoEfectoInvestigacion tipo)
+    {
+        return GestorInvestigacion.Instance != null
+            ? GestorInvestigacion.Instance.ObtenerReduccion(tipo)
+            : 0.0;
+    }
+
     // Factor de vida máxima de jefes (0.25..1.0). Máx -75% con tope de 75 niveles.
     public double ObtenerFactorVidaJefe()
     {
-        double reduccion = Math.Min(ObtenerReduccionAmuletos(TipoEfectoAmuletoPrestigio.ReduccionVidaMaximaJefe), 0.9);
+        double reduccion = Math.Min(
+            ObtenerReduccionAmuletos(TipoEfectoAmuletoPrestigio.ReduccionVidaMaximaJefe)
+            + ObtenerReduccionInvestigacion(TipoEfectoInvestigacion.ReduccionVidaJefe), 0.9);
         return 1.0 - reduccion;
     }
 
     // Factor de coste de héroes (0.01..1.0). Máx -99% con tope de 99 niveles.
     public double ObtenerFactorCosteHeroes()
     {
-        double reduccion = Math.Min(ObtenerReduccionAmuletos(TipoEfectoAmuletoPrestigio.ReduccionCosteHeroes), 0.99);
+        double reduccion = Math.Min(
+            ObtenerReduccionAmuletos(TipoEfectoAmuletoPrestigio.ReduccionCosteHeroes)
+            + ObtenerReduccionInvestigacion(TipoEfectoInvestigacion.ReduccionCosteHeroes), 0.99);
         return 1.0 - reduccion;
     }
     public double ObtenerMultiplicadorDpcAmuletosPrestigio()
@@ -1415,6 +1486,27 @@ public class GameManager : MonoBehaviour
     public double ObtenerMultiplicadorOroAmuletosPrestigio()
     {
         return ObtenerMultiplicadorAmuletosPrestigio(TipoEfectoAmuletoPrestigio.MultiplicadorOro);
+    }
+
+    // ─── Efectos de Investigación (factores que aplican a la run) ──────────────
+    // Combina el árbol Global (DPS) y el de Héroe (DPS de héroes) sobre el DPS pasivo.
+    public double ObtenerMultiplicadorDpsInvestigacion()
+    {
+        if (GestorInvestigacion.Instance == null) return 1.0;
+        return GestorInvestigacion.Instance.ObtenerFactor(TipoEfectoInvestigacion.MultiplicadorDpsGlobal)
+             * GestorInvestigacion.Instance.ObtenerFactor(TipoEfectoInvestigacion.MultiplicadorDpsHeroes);
+    }
+
+    public double ObtenerMultiplicadorDpcInvestigacion()
+    {
+        if (GestorInvestigacion.Instance == null) return 1.0;
+        return GestorInvestigacion.Instance.ObtenerFactor(TipoEfectoInvestigacion.MultiplicadorDpcGlobal);
+    }
+
+    public double ObtenerMultiplicadorOroInvestigacion()
+    {
+        if (GestorInvestigacion.Instance == null) return 1.0;
+        return GestorInvestigacion.Instance.ObtenerFactor(TipoEfectoInvestigacion.MultiplicadorOroGlobal);
     }
 
     public bool AmuletoPrestigioEstaAlMaximo(string idAmuleto)
@@ -1655,7 +1747,8 @@ public class GameManager : MonoBehaviour
 
         double multiplicadorDpsPrestigio = ObtenerMultiplicadorDpsAmuletosPrestigio();
 
-        dpsPasivoHeroes = dañoPasivoSuma * multiplicadorDpsGlobal * multiplicadorDpsPrestigio;
+        dpsPasivoHeroes = dañoPasivoSuma * multiplicadorDpsGlobal * multiplicadorDpsPrestigio
+                          * ObtenerMultiplicadorDpsInvestigacion();
 
         // El clic gana una parte del DPS pasivo.
         // Importante: usamos dpsPasivoHeroes, no dañoPorSegundoTotal, para evitar bucles con autoclick.
@@ -1666,7 +1759,8 @@ public class GameManager : MonoBehaviour
 
         dañoPorClick = (1 + dañoHeroeClick + bonusClickPorDps) *
                     multiplicadorClickGlobal *
-                    multiplicadorDpcPrestigio;
+                    multiplicadorDpcPrestigio *
+                    ObtenerMultiplicadorDpcInvestigacion();
 
         // El autoclick ya no se convierte en DPS.
         // Ahora ejecuta clicks reales desde ActualizarAutoclicker().
@@ -1871,6 +1965,8 @@ public class GameManager : MonoBehaviour
 
         if (textoChatarra != null)
             textoChatarra.text = "Chatarra: " + FormatearNumero(chatarra);
+
+        RefrescarTextoNucleos();
 
         ActualizarUIControlPisos();
     }
@@ -2191,6 +2287,14 @@ public class GameManager : MonoBehaviour
         
         chatarra = Math.Max(0, data.chatarra);
 
+        // Núcleos de Datos (sobreviven a la Purga). Retrocompatible: save antiguo = 0.
+        nucleosDatos = Math.Max(0, data.nucleosDatos);
+
+        // Investigación: niveles por nodo. Lo aplica el gestor (sobrevive a la Purga).
+        // Retrocompatible: save antiguo trae la lista vacía → todos los nodos a nivel 0.
+        if (GestorInvestigacion.Instance != null)
+            GestorInvestigacion.Instance.ImportarEstado(data.investigacion);
+
         // Progreso de Mazmorras. Retrocompatible: un save antiguo trae la lista
         // vacía y los estados se crean al vuelo al entrar (nivel 0 / 3 intentos).
         mazmorras = data.mazmorras != null
@@ -2221,11 +2325,13 @@ public class GameManager : MonoBehaviour
                 });
             }
         }
-        // Equipamiento del héroe-dios (un solo loadout)
-        if (GestorEquipoDios.Instance != null)
-        {
-            GestorEquipoDios.Instance.ImportarEstado(data.equipoInventario, data.equipoEquipado, data.equipoPosiciones);
-        }
+        // Equipamiento del héroe-dios (un solo loadout).
+        // Vía estática que ALMACENA el estado si el singleton aún no existe (timing
+        // de arranque) en lugar de descartarlo en silencio → garantiza que el equipo
+        // SÍ acaba cargado en memoria y marcado como autoritativo (EstadoCargado).
+        if (LogEquipo)
+            Debug.Log($"[EquipoDebug] AplicarSaveData  invEntrante={(data.equipoInventario?.Count ?? 0)}  eqEntrante={(data.equipoEquipado?.Count ?? 0)}  Instance={(GestorEquipoDios.Instance != null)}");
+        GestorEquipoDios.AplicarEstadoCargado(data.equipoInventario, data.equipoEquipado, data.equipoPosiciones);
         oroActual = data.oroActual;
         nivelActual = Mathf.Max(1, data.nivelActual);
         punksDerrotados = Mathf.Clamp(data.punksDerrotados, 0, PUNKS_PARA_JEFE - 1);
@@ -2323,6 +2429,8 @@ public class GameManager : MonoBehaviour
         {
             // La nube respondió y está vacía => jugador nuevo de verdad.
             playerId = Guid.NewGuid().ToString();
+            // Equipo vacío de un jugador nuevo: es el estado REAL → autoritativo.
+            GestorEquipoDios.ConfirmarEstadoCargado();
             puedeGuardar = true;
             Debug.Log("[GameManager] Jugador nuevo confirmado. Guardado ACTIVADO.");
         }
@@ -2389,6 +2497,8 @@ public class GameManager : MonoBehaviour
             // Nube accesible y vacía: jugador nuevo confirmado.
             if (string.IsNullOrEmpty(playerId))
                 playerId = Guid.NewGuid().ToString();
+            // Equipo actual (vacío) es el real → autoritativo.
+            GestorEquipoDios.ConfirmarEstadoCargado();
             puedeGuardar = true;
             Debug.Log("[GameManager] Reverificación: jugador nuevo. Guardado ACTIVADO.");
         }
@@ -2520,6 +2630,14 @@ public class GameManager : MonoBehaviour
 
         data.chatarra = Math.Max(0, chatarra);
 
+        // Núcleos de Datos (sobreviven a la Purga).
+        data.nucleosDatos = Math.Max(0, nucleosDatos);
+
+        // Investigación: niveles por nodo (sobrevive a la Purga).
+        data.investigacion = GestorInvestigacion.Instance != null
+            ? GestorInvestigacion.Instance.ExportarEstado()
+            : new List<InvestigacionSaveData>();
+
         // Progreso de Mazmorras (sobrevive a la Purga). Copia de la lista de estados.
         data.mazmorras = mazmorras != null
             ? new List<EstadoMazmorra>(mazmorras)
@@ -2546,13 +2664,52 @@ public class GameManager : MonoBehaviour
                 nivel = Mathf.Max(0, amuleto.nivel)
             });
         }
-        // Equipamiento del héroe-dios (un solo loadout)
-        if (GestorEquipoDios.Instance != null)
+        // Equipamiento del héroe-dios (un solo loadout).
+        // ── SALVAGUARDA ANTI-WIPE ─────────────────────────────────────────────
+        // El equipo vive en un singleton de escena APARTE (GestorEquipoDios), no en
+        // campos de este GameManager. Si ese singleton no está presente (destruido en
+        // el teardown de salir de Play / OnApplicationQuit/Pause; en Unity, para un
+        // objeto destruido `Instance != null` es false) o todavía no ha cargado su
+        // estado (EstadoCargado==false), volcar aquí sus listas escribiría VACÍO y
+        // machacaría el equipo bueno ya guardado (local y, peor, nube → permanente).
+        // En ese caso PRESERVAMOS el equipo del guardado local previo en lugar de
+        // borrarlo. Este es el único chokepoint de escritura (lo usan el guardado
+        // local y la subida a nube), así que arreglarlo aquí cubre ambas vías.
+        GestorEquipoDios ge = GestorEquipoDios.Instance;
+        bool equipoFiable = ge != null && ge.EstadoCargado;
+        if (equipoFiable)
         {
-            data.equipoInventario = new List<ItemEquipo>(GestorEquipoDios.Instance.inventario);
-            data.equipoEquipado = GestorEquipoDios.Instance.ExportarEquipado();
-            data.equipoPosiciones = GestorEquipoDios.Instance.ExportarPosiciones();
+            // El estado en memoria es la verdad, incluido un "vacío" legítimo (vender
+            // todo). Tripwire: avisamos si vamos a guardar vacío sobre algo no vacío.
+            data.equipoInventario = new List<ItemEquipo>(ge.inventario);
+            data.equipoEquipado = ge.ExportarEquipado();
+            data.equipoPosiciones = ge.ExportarPosiciones();
+
+            if (LogEquipo && data.equipoInventario.Count == 0)
+            {
+                SaveData prevTrip = SaveManager.Cargar();
+                if (prevTrip != null && prevTrip.equipoInventario != null && prevTrip.equipoInventario.Count > 0)
+                    Debug.LogWarning($"[Anti-wipe] Guardando equipo VACÍO (fiable) sobre {prevTrip.equipoInventario.Count} piezas previas. " +
+                                     "Si NO vendiste todo, hay un vaciado en memoria que investigar.");
+            }
         }
+        else
+        {
+            // Estado de equipo NO fiable: conservamos lo último guardado para no borrarlo.
+            SaveData previo = SaveManager.Cargar();
+            if (previo != null)
+            {
+                data.equipoInventario = previo.equipoInventario ?? new List<ItemEquipo>();
+                data.equipoEquipado = previo.equipoEquipado ?? new List<ItemEquipo>();
+                data.equipoPosiciones = previo.equipoPosiciones ?? new List<int>();
+            }
+            Debug.LogWarning($"[Anti-wipe] Equipo NO fiable al guardar (Instance={(ge != null)}, " +
+                             $"EstadoCargado={(ge != null && ge.EstadoCargado)}). " +
+                             $"Preservadas {data.equipoInventario.Count} piezas del guardado previo en vez de escribir vacío.");
+        }
+
+        if (LogEquipo)
+            Debug.Log($"[EquipoDebug] ConstruirSaveData  escribe inv={data.equipoInventario.Count} eq={data.equipoEquipado.Count}  fiable={equipoFiable}  puedeGuardar={puedeGuardar}");
 
         data.oroActual = oroActual;
         data.nivelActual = nivelActual;

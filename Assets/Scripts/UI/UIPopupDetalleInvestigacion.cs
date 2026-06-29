@@ -1,0 +1,170 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+// ─────────────────────────────────────────────────────────────────────────────
+// POPUP DE DETALLE DE UNA INVESTIGACIÓN
+// · Lo abre un nodo al pulsarlo (UIPanelInvestigacion.AbrirDetalle → Mostrar).
+// · Enseña icono, nombre, descripción, nivel, efecto, coste y DURACIÓN.
+// · Botón "Investigar/Mejorar": inicia la investigación temporizada (cobra Núcleos
+//   y arranca el reloj). Mientras corre, muestra la cuenta atrás; opcionalmente un
+//   botón "Cancelar" (reembolsa). Botón "Cerrar" solo oculta el popup.
+// Puede ser ÚNICO y compartido por todos los paneles de categoría.
+// ─────────────────────────────────────────────────────────────────────────────
+public class UIPopupDetalleInvestigacion : MonoBehaviour
+{
+    [Header("Referencias")]
+    [SerializeField] private GameManager gameManager;
+
+    [Header("Datos")]
+    [SerializeField] private Image imagenIcono;
+    [SerializeField] private TextMeshProUGUI textoNombre;
+    [SerializeField] private TextMeshProUGUI textoDescripcion;
+    [SerializeField] private TextMeshProUGUI textoNivel;
+    [SerializeField] private TextMeshProUGUI textoEfecto;
+    [SerializeField] private TextMeshProUGUI textoCoste;
+    [SerializeField] private TextMeshProUGUI textoDuracion;
+    [Tooltip("Estado: 'Disponible' / 'Investigando 04:59' / 'Bloqueado' / 'Otra en curso' / 'MAX'.")]
+    [SerializeField] private TextMeshProUGUI textoEstado;
+
+    [Header("Botones")]
+    [SerializeField] private Button botonInvestigar;
+    [SerializeField] private TextMeshProUGUI textoBotonInvestigar;
+    [Tooltip("Opcional: solo se muestra mientras hay investigación en curso de este nodo.")]
+    [SerializeField] private Button botonCancelar;
+    [SerializeField] private Button botonCerrar;
+
+    private NodoInvestigacion nodo;
+
+    private void Awake()
+    {
+        if (gameManager == null) gameManager = FindAnyObjectByType<GameManager>();
+        if (botonInvestigar != null) botonInvestigar.onClick.AddListener(Investigar);
+        if (botonCancelar != null) botonCancelar.onClick.AddListener(Cancelar);
+        if (botonCerrar != null) botonCerrar.onClick.AddListener(Cerrar);
+        gameObject.SetActive(false); // arranca oculto
+    }
+
+    private void OnEnable()
+    {
+        if (GestorInvestigacion.Instance != null)
+            GestorInvestigacion.Instance.OnCambiado += Refrescar;
+    }
+
+    private void OnDisable()
+    {
+        if (GestorInvestigacion.Instance != null)
+            GestorInvestigacion.Instance.OnCambiado -= Refrescar;
+    }
+
+    // Refresca la cuenta atrás mientras el popup está abierto y hay algo en curso.
+    private void Update()
+    {
+        if (nodo == null || GestorInvestigacion.Instance == null) return;
+        if (GestorInvestigacion.Instance.EstaInvestigando(nodo.id)) RefrescarEstadoYBoton();
+    }
+
+    public void Mostrar(NodoInvestigacion nuevoNodo)
+    {
+        nodo = nuevoNodo;
+        gameObject.SetActive(true);
+        Refrescar();
+    }
+
+    public void Cerrar() { gameObject.SetActive(false); }
+
+    private void Investigar()
+    {
+        if (nodo == null || GestorInvestigacion.Instance == null) return;
+        GestorInvestigacion.Instance.IniciarInvestigacion(nodo.id);
+        Refrescar();
+    }
+
+    private void Cancelar()
+    {
+        if (nodo == null || GestorInvestigacion.Instance == null) return;
+        GestorInvestigacion.Instance.CancelarInvestigacion(nodo.id);
+        Refrescar();
+    }
+
+    private void Refrescar()
+    {
+        GestorInvestigacion g = GestorInvestigacion.Instance;
+        if (g == null || nodo == null) return;
+
+        int nivel = g.ObtenerNivel(nodo.id);
+        bool maximo = g.EstaAlMaximo(nodo.id);
+        long coste = g.CalcularCosteSiguiente(nodo.id);
+        double dur = g.DuracionSiguienteSegundos(nodo.id);
+
+        if (imagenIcono != null && nodo.icono != null) imagenIcono.sprite = nodo.icono;
+        if (textoNombre != null) textoNombre.text = nodo.nombre;
+        if (textoDescripcion != null) textoDescripcion.text = nodo.descripcion;
+        if (textoNivel != null)
+            textoNivel.text = nodo.sinTope ? $"Nivel {nivel}" : $"Nivel {nivel}/{nodo.nivelMaximo}";
+        if (textoEfecto != null) textoEfecto.text = DescribirEfecto(nivel);
+        if (textoCoste != null) textoCoste.text = maximo ? "Coste: MAX" : $"Coste: {coste} Núcleos";
+        if (textoDuracion != null) textoDuracion.text = maximo ? "" : $"Duración: {FormatearTiempo(dur)}";
+
+        RefrescarEstadoYBoton();
+    }
+
+    private void RefrescarEstadoYBoton()
+    {
+        GestorInvestigacion g = GestorInvestigacion.Instance;
+        if (g == null || nodo == null) return;
+
+        int nivel = g.ObtenerNivel(nodo.id);
+        bool desbloqueado = g.EstaDesbloqueado(nodo.id);
+        bool maximo = g.EstaAlMaximo(nodo.id);
+        bool investigando = g.EstaInvestigando(nodo.id);
+        bool otraEnCurso = g.HayInvestigacionEnCurso() && !investigando;
+        bool puede = g.PuedeIniciar(nodo.id);
+
+        if (textoEstado != null)
+        {
+            if (!desbloqueado) textoEstado.text = "Bloqueado";
+            else if (maximo) textoEstado.text = "Nivel máximo";
+            else if (investigando) textoEstado.text = $"Investigando… {FormatearTiempo(g.SegundosRestantes(nodo.id))}";
+            else if (otraEnCurso) textoEstado.text = "Otra investigación en curso";
+            else textoEstado.text = "Disponible";
+        }
+
+        if (botonInvestigar != null) botonInvestigar.interactable = puede;
+        if (textoBotonInvestigar != null)
+            textoBotonInvestigar.text = investigando ? "En curso…" : (nivel <= 0 ? "Investigar" : "Mejorar");
+
+        if (botonCancelar != null) botonCancelar.gameObject.SetActive(investigando);
+    }
+
+    // Texto del efecto acumulado: "+15% (+5%/nivel)" o "×1.44 (×1.20/nivel)".
+    private string DescribirEfecto(int nivel)
+    {
+        if (nodo.tipoEfecto == TipoEfectoInvestigacion.Ninguno) return "";
+
+        if (nodo.modoEfecto == ModoEfectoInvestigacion.Multiplicativo)
+        {
+            double factor = System.Math.Pow(nodo.valorPorNivel, nivel);
+            return $"×{factor:0.##} (×{nodo.valorPorNivel:0.##}/nivel)";
+        }
+
+        bool reductor = nodo.tipoEfecto == TipoEfectoInvestigacion.ReduccionVidaJefe
+                     || nodo.tipoEfecto == TipoEfectoInvestigacion.ReduccionCosteHeroes
+                     || nodo.tipoEfecto == TipoEfectoInvestigacion.ReduccionCooldownHabilidades;
+        string signo = reductor ? "−" : "+";
+        double porNivel = nodo.valorPorNivel * 100.0;
+        double total = nivel * porNivel;
+        return $"{signo}{total:0.#}% ({signo}{porNivel:0.#}%/nivel)";
+    }
+
+    // Duración legible: "45s", "12m 30s", "2h 05m".
+    private static string FormatearTiempo(double seg)
+    {
+        if (seg <= 0) return "instantánea";
+        int s = Mathf.CeilToInt((float)seg);
+        int h = s / 3600, m = (s % 3600) / 60, sec = s % 60;
+        if (h > 0) return $"{h}h {m:00}m";
+        if (m > 0) return $"{m}m {sec:00}s";
+        return $"{sec}s";
+    }
+}
