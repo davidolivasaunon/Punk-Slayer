@@ -42,6 +42,10 @@ public class FichaCombatiente : ScriptableObject
     public float rotacionY = 180f;
     [Tooltip("Desplazamiento local fino dentro del ancla (para centrar pies/torso).")]
     public Vector3 offsetLocal = Vector3.zero;
+    [Tooltip("Ajuste EXTRA de posición SOLO cuando este héroe se usa como rival (lado B, " +
+             "p. ej. en la arena), sumado a offsetLocal. Sirve para bajarlo/centrarlo en el " +
+             "lado del rival sin mover su colocación como héroe. Ignorado en enemigos.")]
+    public Vector3 offsetExtraComoRival = Vector3.zero;
 
     // Hueco a futuro (sin usar aún): habilidades, stats especiales del personaje, etc.
     // Se añadirán aquí cuando toque, sin romper las fichas existentes.

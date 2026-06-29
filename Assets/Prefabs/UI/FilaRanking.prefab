@@ -57,6 +57,7 @@ MonoBehaviour:
   textoPuesto: {fileID: 7526038037986373358}
   textoNombre: {fileID: 7518130263911080826}
   textoScore: {fileID: 152185105095950095}
+  avatar: {fileID: 7140989068974002568}
   fondo: {fileID: 8109449498658604784}
   colorNormal: {r: 1, g: 1, b: 1, a: 0}
   colorEsYo: {r: 1, g: 1, b: 1, a: 0}

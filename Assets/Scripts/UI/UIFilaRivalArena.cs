@@ -9,6 +9,7 @@ using TMPro;
 // ─────────────────────────────────────────────────────────────────────────────
 public class UIFilaRivalArena : MonoBehaviour
 {
+    [SerializeField] private Image avatar;                  // retrato del rival (su avatar elegido)
     [SerializeField] private TextMeshProUGUI textoNombre;   // nick
     [SerializeField] private TextMeshProUGUI textoPuesto;   // "#12"
     [SerializeField] private TextMeshProUGUI textoPoder;    // "Poder: 1.2M"
@@ -31,6 +32,13 @@ public class UIFilaRivalArena : MonoBehaviour
         if (textoPuesto != null) textoPuesto.text = "#" + rival.puesto;
 
         ArenaSnapshot s = rival.snapshot;
+
+        if (avatar != null)
+        {
+            Sprite sp = ResolverIcono(s != null ? s.avatarId : null);
+            avatar.sprite = sp;
+            avatar.enabled = sp != null;
+        }
         if (textoPoder != null)
             textoPoder.text = "Poder: " + Fmt(gm, s != null ? s.poder : 0);
 
@@ -57,5 +65,14 @@ public class UIFilaRivalArena : MonoBehaviour
     private static string Fmt(GameManager gm, double v)
     {
         return gm != null ? gm.FormatearNumero(v) : v.ToString("0.##");
+    }
+
+    // Resuelve un id de avatar a su sprite vía el catálogo central. Null si no hay.
+    private static Sprite ResolverIcono(string avatarId)
+    {
+        if (string.IsNullOrEmpty(avatarId)) return null;
+        if (PerfilJugador.Instance == null || PerfilJugador.Instance.Catalogo == null) return null;
+        FichaCombatiente ficha = PerfilJugador.Instance.Catalogo.Buscar(avatarId);
+        return ficha != null ? ficha.icono : null;
     }
 }
