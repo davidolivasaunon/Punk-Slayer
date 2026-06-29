@@ -66,6 +66,16 @@ public class AnimadorCombate : MonoBehaviour
     [Tooltip("Prefab OPCIONAL del número de daño (TextMeshProUGUI). Si es null, se crea por código.")]
     [SerializeField] private TextMeshProUGUI prefabNumero;
 
+    [Header("Barras de vida")]
+    [Tooltip("Si está activo, se dibuja una barra de vida sobre cada combatiente (se " +
+             "construyen por código bajo 'capaNumeros'; no hay que montar nada en la escena).")]
+    [SerializeField] private bool mostrarBarrasVida = true;
+    [Tooltip("Tamaño (px de UI) de la barra de vida: ancho x alto.")]
+    [SerializeField] private Vector2 tamanoBarraVida = new Vector2(140f, 16f);
+    [Tooltip("Píxeles por ENCIMA del combatiente donde flota su barra (la cabeza queda " +
+             "más arriba que el pivote, sube este valor si la barra tapa al personaje).")]
+    [SerializeField] private float offsetBarraVidaY = 175f;
+
     [Header("Prueba aislada")]
     [Tooltip("Panel de combate que se activa al lanzar la pelea de prueba (opcional).")]
     [SerializeField] private GameObject panelCombate;
@@ -143,6 +153,13 @@ public class AnimadorCombate : MonoBehaviour
     private static readonly Color COLOR_NUMERO_CRITICO = new Color(1f, 0.78f, 0.2f); // ámbar
     private static readonly Color COLOR_DESTELLO       = new Color(1f, 0.5f, 0.5f);  // rojizo
 
+    // ─── Barras de vida ────────────────────────────────────────────────────────
+    private const float DURACION_BARRA = 0.30f; // tiempo que tarda el relleno en bajar hasta su nuevo valor
+    private const float MARGEN_BARRA    = 3f;    // px de marco entre el fondo y el relleno
+    private static readonly Color COLOR_BARRA_FONDO    = new Color(0f, 0f, 0f, 0.65f);     // marco oscuro
+    private static readonly Color COLOR_BARRA_LLENA    = new Color(0.30f, 0.85f, 0.35f);   // verde a vida alta
+    private static readonly Color COLOR_BARRA_VACIA    = new Color(0.90f, 0.22f, 0.22f);   // rojo a vida baja
+
     // Se dispara cuando termina de reproducirse la lista COMPLETA de eventos.
     public event System.Action OnReproduccionTerminada;
 
@@ -161,6 +178,16 @@ public class AnimadorCombate : MonoBehaviour
 
     // Corrutina de reproducción en curso (para no solapar dos peleas).
     private Coroutine rutinaActual;
+
+    // ─── Barras de vida (se construyen una vez por código y se reutilizan) ──────
+    private RectTransform barraHeroeRect;     // raíz (fondo) de la barra del héroe
+    private RectTransform barraMonstruoRect;  // raíz (fondo) de la barra del monstruo
+    private Image rellenoBarraHeroe;          // relleno (fillAmount) del héroe
+    private Image rellenoBarraMonstruo;       // relleno (fillAmount) del monstruo
+    private double vidaMaxHeroe = 1.0;        // base para el % de la barra del héroe (lado A)
+    private double vidaMaxMonstruo = 1.0;     // base para el % de la barra del monstruo (lado B)
+    private bool barrasActivas;               // true mientras se reproduce un combate
+    private Sprite spriteBarra;               // sprite blanco compartido por fondo y relleno
 
     // Esperas cacheadas (evitan generar basura por golpe).
     private WaitForSeconds esperaImpacto;
@@ -201,6 +228,15 @@ public class AnimadorCombate : MonoBehaviour
         gameManager = FindAnyObjectByType<GameManager>();
     }
 
+    // Las barras de vida "cuelgan" sobre cada combatiente: tras mover los rects en
+    // los tweens, reposicionamos las barras para que sigan a su personaje.
+    private void LateUpdate()
+    {
+        if (!barrasActivas) return;
+        ColocarBarraSobre(barraHeroeRect, heroeRect);
+        ColocarBarraSobre(barraMonstruoRect, monstruoRect);
+    }
+
     // ─────────────────────────────────────────────────────────────────────────
     // API PÚBLICA: reproduce visualmente un resultado ya calculado por el motor.
     // ─────────────────────────────────────────────────────────────────────────
@@ -229,6 +265,7 @@ public class AnimadorCombate : MonoBehaviour
         if (rutinaActual == null) return;
         StopCoroutine(rutinaActual);
         rutinaActual = null;
+        OcultarBarrasVida();
 
         System.Action cb = alTerminarReproduccion;
         alTerminarReproduccion = null;
@@ -253,15 +290,19 @@ public class AnimadorCombate : MonoBehaviour
     // Reutiliza el escenario (cámaras/RawImages/puente) que ya existe en la escena.
     public void Montar(FichaCombatiente ladoA, FichaCombatiente ladoB)
     {
-        heroeAnimator   = SpawnearRig(ladoA, anclaHeroe,   camaraHeroe,   ref instanciaHeroe);
-        monstruoAnimator = SpawnearRig(ladoB, anclaMonstruo, camaraMonstruo, ref instanciaMonstruo);
+        heroeAnimator   = SpawnearRig(ladoA, anclaHeroe,   camaraHeroe,   ref instanciaHeroe, false);
+        monstruoAnimator = SpawnearRig(ladoB, anclaMonstruo, camaraMonstruo, ref instanciaMonstruo, true);
     }
 
     // Destruye el rig anterior, instancia el de la ficha bajo el ancla (con su
     // encuadre y capa) y devuelve su Animator. Si la ficha no trae prefab, deja el
     // sitio vacío y devuelve null (cae a la deformación procedural sin rig).
+    // 'esLadoRival': el lado B (derecha). Las fichas de HÉROE están orientadas para
+    // el lado del jugador (miran a cámara); si una se reutiliza como rival (arena),
+    // se voltea 180° en Y para que mire al oponente. Las fichas de enemigo (mazmorra)
+    // ya traen su propia rotación y no se tocan.
     private Animator SpawnearRig(FichaCombatiente ficha, Transform ancla, Camera camara,
-                                 ref GameObject instancia)
+                                 ref GameObject instancia, bool esLadoRival)
     {
         if (instancia != null) Destroy(instancia);
         instancia = null;
@@ -269,8 +310,15 @@ public class AnimadorCombate : MonoBehaviour
         if (ficha == null || ficha.prefabRig == null || ancla == null) return null;
 
         instancia = Instantiate(ficha.prefabRig, ancla);
-        instancia.transform.localPosition = ficha.offsetLocal;
-        instancia.transform.localRotation = Quaternion.Euler(0f, ficha.rotacionY, 0f);
+        Vector3 pos = ficha.offsetLocal;
+        float rotY = ficha.rotacionY;
+        if (esLadoRival && ficha.esHeroeJugable)
+        {
+            rotY += 180f;                       // héroe usado como rival → de cara al oponente
+            pos += ficha.offsetExtraComoRival;  // y ajuste fino de su altura/posición en el lado B
+        }
+        instancia.transform.localPosition = pos;
+        instancia.transform.localRotation = Quaternion.Euler(0f, rotY, 0f);
         // El rig hereda la CAPA del ancla (RigHeroe / RigCombate) para que solo lo
         // vea su cámara dedicada.
         AplicarCapaRecursiva(instancia, ancla.gameObject.layer);
@@ -328,6 +376,14 @@ public class AnimadorCombate : MonoBehaviour
                 "→ se anima lo posible sin reventar.");
         }
 
+        // Números y barras se dibujan POR DELANTE de los personajes: capaNumeros es
+        // hermano de heroeRect/monstruoRect en el panel y, por orden de UI, el último
+        // hermano queda ENCIMA (sin esto, los rects de los rigs tapaban los números).
+        if (capaNumeros != null) capaNumeros.SetAsLastSibling();
+
+        // Barras de vida: arrancan llenas y siguen a cada combatiente desde arriba.
+        PrepararBarrasVida(resultado);
+
         for (int i = 0; i < resultado.eventos.Count; i++)
         {
             EventoCombate evento = resultado.eventos[i];
@@ -369,8 +425,10 @@ public class AnimadorCombate : MonoBehaviour
                 yield return esperaImpacto;
             }
 
-            // En el impacto: número de daño + reacción (o muerte) del objetivo.
+            // En el impacto: número de daño + barra de vida + reacción/muerte del objetivo.
             if (hayCapa) MostrarNumeroDano(objetivoRect, baseObjetivo, evento);
+            // El objetivo es el lado contrario al que ataca: si pega el héroe, baja la del monstruo.
+            ActualizarBarraVida(!atacaHeroe, evento.vidaRestanteObjetivo);
 
             if (evento.muerte)
             {
@@ -394,6 +452,7 @@ public class AnimadorCombate : MonoBehaviour
         }
 
         rutinaActual = null;
+        OcultarBarrasVida();
 
         // Callback de un solo uso (lo pasó la sobrecarga con fichas), y luego el evento.
         System.Action cb = alTerminarReproduccion;
@@ -651,6 +710,134 @@ public class AnimadorCombate : MonoBehaviour
     private string FormatearDano(double dano)
     {
         return gameManager != null ? gameManager.FormatearNumero(dano) : dano.ToString("0.##");
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // BARRAS DE VIDA  (una sobre el héroe, otra sobre el monstruo)
+    // · Se construyen UNA vez por código bajo capaNumeros y se reutilizan entre
+    //   peleas (no hay que montar nada en la escena: vale con capaNumeros).
+    // · Arrancan llenas; en cada impacto el relleno del objetivo baja a su % real
+    //   (vidaRestante/vidaMax) con un tween, y el color va de verde a rojo.
+    // · LateUpdate las mantiene flotando sobre su combatiente.
+    // ─────────────────────────────────────────────────────────────────────────
+    private void PrepararBarrasVida(ResultadoCombate resultado)
+    {
+        // Respeta el flag y la dependencia de capaNumeros (igual que los números).
+        if (!mostrarBarrasVida || capaNumeros == null)
+        {
+            OcultarBarrasVida();
+            return;
+        }
+
+        // Vida máxima de cada lado (A = héroe, B = monstruo). Sin /0 (mín. 1).
+        vidaMaxHeroe    = resultado.vidaMaxA > 0.0 ? resultado.vidaMaxA : 1.0;
+        vidaMaxMonstruo = resultado.vidaMaxB > 0.0 ? resultado.vidaMaxB : 1.0;
+
+        // Construcción perezosa: solo la primera vez.
+        if (rellenoBarraHeroe == null)
+            ConstruirBarraVida("BarraVidaHeroe", out barraHeroeRect, out rellenoBarraHeroe);
+        if (rellenoBarraMonstruo == null)
+            ConstruirBarraVida("BarraVidaMonstruo", out barraMonstruoRect, out rellenoBarraMonstruo);
+
+        // Arrancan llenas (cancelando cualquier tween de la pelea anterior).
+        ResetearBarra(rellenoBarraHeroe);
+        ResetearBarra(rellenoBarraMonstruo);
+
+        // Solo mostramos la barra de un lado si tenemos su rect (su personaje).
+        if (barraHeroeRect != null) barraHeroeRect.gameObject.SetActive(heroeRect != null);
+        if (barraMonstruoRect != null) barraMonstruoRect.gameObject.SetActive(monstruoRect != null);
+
+        barrasActivas = true;
+        // Colocación inicial inmediata (antes del primer LateUpdate).
+        ColocarBarraSobre(barraHeroeRect, heroeRect);
+        ColocarBarraSobre(barraMonstruoRect, monstruoRect);
+    }
+
+    // Baja la barra del objetivo golpeado a su vida real, con tween y tinte verde→rojo.
+    private void ActualizarBarraVida(bool objetivoEsHeroe, double vidaRestante)
+    {
+        if (!barrasActivas) return;
+        Image relleno = objetivoEsHeroe ? rellenoBarraHeroe : rellenoBarraMonstruo;
+        double vidaMax = objetivoEsHeroe ? vidaMaxHeroe : vidaMaxMonstruo;
+        if (relleno == null || vidaMax <= 0.0) return;
+
+        float destino = Mathf.Clamp01((float)(vidaRestante / vidaMax));
+        Tween.StopAll(relleno);
+        Tween.Custom(relleno, relleno.fillAmount, destino, DURACION_BARRA, (img, v) =>
+        {
+            if (img == null) return;
+            img.fillAmount = v;
+            img.color = Color.Lerp(COLOR_BARRA_VACIA, COLOR_BARRA_LLENA, v);
+        }, Ease.OutQuad);
+    }
+
+    private void OcultarBarrasVida()
+    {
+        barrasActivas = false;
+        if (barraHeroeRect != null) barraHeroeRect.gameObject.SetActive(false);
+        if (barraMonstruoRect != null) barraMonstruoRect.gameObject.SetActive(false);
+    }
+
+    // Deja un relleno lleno (100%, verde) y sin tweens pendientes.
+    private void ResetearBarra(Image relleno)
+    {
+        if (relleno == null) return;
+        Tween.StopAll(relleno);
+        relleno.fillAmount = 1f;
+        relleno.color = COLOR_BARRA_LLENA;
+    }
+
+    // Mantiene la barra flotando sobre su combatiente (misma X/Y en mundo + offset).
+    private void ColocarBarraSobre(RectTransform barra, RectTransform combatiente)
+    {
+        if (barra == null || combatiente == null || !barra.gameObject.activeSelf) return;
+        barra.position = combatiente.position;
+        barra.anchoredPosition += Vector2.up * offsetBarraVidaY;
+    }
+
+    // Construye una barra (fondo oscuro + relleno tipo Filled) bajo capaNumeros.
+    private void ConstruirBarraVida(string nombre, out RectTransform raiz, out Image relleno)
+    {
+        // Fondo / marco.
+        GameObject goFondo = new GameObject(nombre, typeof(RectTransform), typeof(Image));
+        raiz = goFondo.GetComponent<RectTransform>();
+        raiz.SetParent(capaNumeros, false);
+        raiz.sizeDelta = tamanoBarraVida;
+        Image fondo = goFondo.GetComponent<Image>();
+        fondo.sprite = SpriteBarra();
+        fondo.type = Image.Type.Simple; // color plano (el sprite 1x1 hace de marco oscuro)
+        fondo.color = COLOR_BARRA_FONDO;
+        fondo.raycastTarget = false;
+
+        // Relleno (hijo que estira a todo el fondo menos un pequeño marco).
+        GameObject goRelleno = new GameObject("Relleno", typeof(RectTransform), typeof(Image));
+        RectTransform rtRelleno = goRelleno.GetComponent<RectTransform>();
+        rtRelleno.SetParent(raiz, false);
+        rtRelleno.anchorMin = Vector2.zero;
+        rtRelleno.anchorMax = Vector2.one;
+        rtRelleno.offsetMin = new Vector2(MARGEN_BARRA, MARGEN_BARRA);
+        rtRelleno.offsetMax = new Vector2(-MARGEN_BARRA, -MARGEN_BARRA);
+        relleno = goRelleno.GetComponent<Image>();
+        relleno.sprite = SpriteBarra();
+        relleno.type = Image.Type.Filled;
+        relleno.fillMethod = Image.FillMethod.Horizontal;
+        relleno.fillOrigin = (int)Image.OriginHorizontal.Left;
+        relleno.fillAmount = 1f;
+        relleno.color = COLOR_BARRA_LLENA;
+        relleno.raycastTarget = false;
+    }
+
+    // Sprite blanco 1x1 compartido por todas las barras (el Image tipo Filled necesita
+    // un sprite para rellenarse). Se crea una sola vez.
+    private Sprite SpriteBarra()
+    {
+        if (spriteBarra == null)
+        {
+            Texture2D tex = Texture2D.whiteTexture;
+            spriteBarra = Sprite.Create(tex, new Rect(0f, 0f, tex.width, tex.height),
+                                        new Vector2(0.5f, 0.5f));
+        }
+        return spriteBarra;
     }
 
     // Aplica un multiplicador (x,y) a la escala base conservando su componente Z.

@@ -30,6 +30,8 @@ public struct EventoCombate
 public class ResultadoCombate
 {
     public LadoCombate ganador;
+    public double vidaMaxA;         // vida máxima (inicial) de A; base del % de su barra
+    public double vidaMaxB;         // vida máxima (inicial) de B; base del % de su barra
     public double vidaRestanteA;
     public double vidaRestanteB;
     public double porcentajeVidaA;  // 0..1 respecto a su vida máxima
@@ -147,6 +149,8 @@ public static class MotorCombate
         }
 
         // ─── Resolución del ganador ──────────────────────────────────────────
+        resultado.vidaMaxA = a.vida;       // StatsCombate garantiza vida ≥ 1
+        resultado.vidaMaxB = b.vida;
         resultado.vidaRestanteA = vidaA;
         resultado.vidaRestanteB = vidaB;
         resultado.porcentajeVidaA = vidaA / a.vida; // a.vida ≥ 1 (sin /0)
