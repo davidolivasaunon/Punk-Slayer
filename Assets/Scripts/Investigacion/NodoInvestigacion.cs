@@ -43,7 +43,20 @@ public enum TipoEfectoInvestigacion
     MultiplicadorDanoHabilidades,
     // PvP               (reservado a futuro)
     MultiplicadorAtaquePvp,
-    MultiplicadorVidaPvp
+    MultiplicadorVidaPvp,
+    // ── Global "La Red" ──  (añadidos AL FINAL para no descuadrar índices)
+    // CABLEADOS (cimientos):
+    ProbCriticoClic,              // + prob. de crítico de CLIC (solo afecta al DPC)
+    DanoCriticoClic,              // + daño de crítico de CLIC (solo afecta al DPC)
+    AutoClickPasivo,              // + autoclicks por segundo
+    ClicPorcentajeDpsPasivo,      // el clic gana un % del DPS pasivo
+    HorasOfflineExtra,            // + horas máximas de acumulación offline
+    ReduccionCosteInvestigacion,  // - coste de investigar (cap 0.5; excluye su propio nodo)
+    ReduccionTiempoInvestigacion, // - tiempo de investigar (cap 0.5; excluye su propio nodo)
+    // CABLEADOS (2ª pasada):
+    MultiplicadorGananciaOffline, // + ganancia offline (multiplica el oro offline)
+    ReduccionPunksParaJefe,       // - enemigos por oleada (PUNKS_PARA_JEFE, mín 2)
+    IntentosMazmorraExtra         // + intentos de mazmorra (MAX_INTENTOS, máx 5)
 }
 
 // Cómo se aplica el efecto al subir de nivel (mismo concepto que los Amuletos):
@@ -70,6 +83,8 @@ public class NodoInvestigacion
     [Tooltip("Ids de nodos que deben estar en nivel >= nivelRequeridoPrereq para que ESTE nodo se pueda comprar. Vacío = nodo raíz (siempre disponible).")]
     public List<string> prerequisitos = new List<string>();
     public int nivelRequeridoPrereq = 1;
+    [Tooltip("Si está activo, IGNORA nivelRequeridoPrereq y exige que CADA prerrequisito esté a SU propio nivel máximo. Lo usan las puertas Overclock (anillo entero maxeado).")]
+    public bool requierePrereqsAlMaximo = false;
 
     [Header("Efecto")]
     public TipoEfectoInvestigacion tipoEfecto = TipoEfectoInvestigacion.MultiplicadorDpsGlobal;

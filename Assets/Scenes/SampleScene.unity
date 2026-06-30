@@ -4450,7 +4450,7 @@ Camera:
     serializedVersion: 2
     m_Bits: 64
   m_RenderingPath: -1
-  m_TargetTexture: {fileID: 1316125250}
+  m_TargetTexture: {fileID: 1731515871}
   m_TargetDisplay: 0
   m_TargetEye: 3
   m_HDR: 0
@@ -9364,7 +9364,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2055627093}
+  m_Texture: {fileID: 1953952571}
   m_UVRect:
     serializedVersion: 2
     x: 0
@@ -25710,7 +25710,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 1316125250}
+  m_Texture: {fileID: 1731515871}
   m_UVRect:
     serializedVersion: 2
     x: 0
@@ -32147,132 +32147,1727 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GestorInvestigacion
   nodos:
-  - id: raiz
-    nombre: "N\xFAcleo Central"
-    descripcion: "Aumenta el DPS global de la campa\xF1a."
-    icono: {fileID: 0}
+  - id: g_dps_1
+    nombre: "Sobrecarga de Da\xF1o I"
+    descripcion: Multiplica el DPS global.
+    icono: {fileID: 3335455842561316579, guid: e50aa01cd25030b4b8d17b380d590d1f, type: 3}
     categoria: 0
     prerequisitos: []
     nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
     tipoEfecto: 1
-    modoEfecto: 0
-    valorPorNivel: 0.1
+    modoEfecto: 1
+    valorPorNivel: 1.148698354997035
     habilidadObjetivo: 0
     sinTope: 0
-    nivelMaximo: 10
-    modoCoste: 0
-    costeBase: 10
-    factorCoste: 1.5
-    exponenteCoste: 1.35
-    duracionBaseSegundos: 300
-    factorDuracion: 3
-    posicion: {x: 0, y: 0}
-  - id: izq_arriba
-    nombre: "Bot\xEDn Ampliado"
-    descripcion: Aumenta el oro que sueltan los enemigos.
-    icono: {fileID: 0}
-    categoria: 0
-    prerequisitos:
-    - raiz
-    nivelRequeridoPrereq: 1
-    tipoEfecto: 3
-    modoEfecto: 0
-    valorPorNivel: 0.08
-    habilidadObjetivo: 0
-    sinTope: 0
-    nivelMaximo: 10
+    nivelMaximo: 5
     modoCoste: 0
     costeBase: 12
     factorCoste: 1.5
     exponenteCoste: 1.35
-    duracionBaseSegundos: 300
-    factorDuracion: 3
-    posicion: {x: -1, y: 1}
-  - id: der_arriba
-    nombre: "Golpe Cr\xEDtico"
-    descripcion: "Aumenta el da\xF1o por clic."
-    icono: {fileID: 0}
+    duracionBaseSegundos: 150
+    factorDuracion: 1.6
+    posicion: {x: 0, y: 1}
+  - id: g_dps_2
+    nombre: "Sobrecarga de Da\xF1o II"
+    descripcion: Multiplica el DPS global.
+    icono: {fileID: 3335455842561316579, guid: e50aa01cd25030b4b8d17b380d590d1f, type: 3}
     categoria: 0
     prerequisitos:
-    - raiz
+    - g_oc_1
     nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 1
+    modoEfecto: 1
+    valorPorNivel: 1.2011244339814313
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 30
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 330
+    factorDuracion: 1.6
+    posicion: {x: 0, y: 3}
+  - id: g_dps_3
+    nombre: "Sobrecarga de Da\xF1o III"
+    descripcion: Multiplica el DPS global.
+    icono: {fileID: 3335455842561316579, guid: e50aa01cd25030b4b8d17b380d590d1f, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_2
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 1
+    modoEfecto: 1
+    valorPorNivel: 1.2457309396155174
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 75
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 726.0000000000001
+    factorDuracion: 1.6
+    posicion: {x: 0, y: 5}
+  - id: g_dps_4
+    nombre: "Sobrecarga de Da\xF1o IV"
+    descripcion: Multiplica el DPS global.
+    icono: {fileID: 3335455842561316579, guid: e50aa01cd25030b4b8d17b380d590d1f, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_3
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 1
+    modoEfecto: 1
+    valorPorNivel: 1.2847351571234393
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 188
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 1597.2000000000005
+    factorDuracion: 1.6
+    posicion: {x: 0, y: 7}
+  - id: g_dps_5
+    nombre: "Sobrecarga de Da\xF1o V"
+    descripcion: Multiplica el DPS global.
+    icono: {fileID: 3335455842561316579, guid: e50aa01cd25030b4b8d17b380d590d1f, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_4
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 1
+    modoEfecto: 1
+    valorPorNivel: 1.3195079107728942
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 469
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 3513.840000000001
+    factorDuracion: 1.6
+    posicion: {x: 0, y: 9}
+  - id: g_dps_6
+    nombre: "Sobrecarga de Da\xF1o VI"
+    descripcion: Multiplica el DPS global.
+    icono: {fileID: 3335455842561316579, guid: e50aa01cd25030b4b8d17b380d590d1f, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_5
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 1
+    modoEfecto: 1
+    valorPorNivel: 1.3509600385206135
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 1172
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 7730.448000000003
+    factorDuracion: 1.6
+    posicion: {x: 0, y: 11}
+  - id: g_dps_7
+    nombre: "Sobrecarga de Da\xF1o VII"
+    descripcion: Multiplica el DPS global.
+    icono: {fileID: 3335455842561316579, guid: e50aa01cd25030b4b8d17b380d590d1f, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_6
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 1
+    modoEfecto: 1
+    valorPorNivel: 1.379729661461215
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 2930
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 17006.985600000007
+    factorDuracion: 1.6
+    posicion: {x: 0, y: 13}
+  - id: g_dps_8
+    nombre: "Sobrecarga de Da\xF1o VIII"
+    descripcion: Multiplica el DPS global.
+    icono: {fileID: 3335455842561316579, guid: e50aa01cd25030b4b8d17b380d590d1f, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_7
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 1
+    modoEfecto: 1
+    valorPorNivel: 1.4062823883876352
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 7324
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 37415.36832000002
+    factorDuracion: 1.6
+    posicion: {x: 0, y: 15}
+  - id: g_dpc_1
+    nombre: Pulso de Clic I
+    descripcion: "Multiplica el da\xF1o por clic."
+    icono: {fileID: 8480611269177620632, guid: a5cb7ae721f5d4f43a0f7d62376afbc5, type: 3}
+    categoria: 0
+    prerequisitos: []
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
     tipoEfecto: 2
-    modoEfecto: 0
-    valorPorNivel: 0.12
+    modoEfecto: 1
+    valorPorNivel: 1.148698354997035
     habilidadObjetivo: 0
     sinTope: 0
-    nivelMaximo: 10
+    nivelMaximo: 5
     modoCoste: 0
     costeBase: 12
     factorCoste: 1.5
     exponenteCoste: 1.35
-    duracionBaseSegundos: 300
-    factorDuracion: 3
+    duracionBaseSegundos: 150
+    factorDuracion: 1.6
     posicion: {x: 1, y: 1}
-  - id: izq_abajo
-    nombre: Reclutamiento
-    descripcion: "Reduce el coste de los h\xE9roes."
-    icono: {fileID: 0}
+  - id: g_dpc_2
+    nombre: Pulso de Clic II
+    descripcion: "Multiplica el da\xF1o por clic."
+    icono: {fileID: 8480611269177620632, guid: a5cb7ae721f5d4f43a0f7d62376afbc5, type: 3}
     categoria: 0
     prerequisitos:
-    - izq_arriba
+    - g_oc_1
     nivelRequeridoPrereq: 1
-    tipoEfecto: 6
-    modoEfecto: 0
-    valorPorNivel: 0.02
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 2
+    modoEfecto: 1
+    valorPorNivel: 1.2011244339814313
     habilidadObjetivo: 0
     sinTope: 0
-    nivelMaximo: 10
+    nivelMaximo: 5
     modoCoste: 0
-    costeBase: 20
-    factorCoste: 1.6
+    costeBase: 30
+    factorCoste: 1.5
     exponenteCoste: 1.35
-    duracionBaseSegundos: 300
-    factorDuracion: 3
-    posicion: {x: -1, y: 2}
-  - id: der_abajo
-    nombre: Caza de Jefes
-    descripcion: "Reduce la vida m\xE1xima de los jefes."
-    icono: {fileID: 0}
+    duracionBaseSegundos: 330
+    factorDuracion: 1.6
+    posicion: {x: 1, y: 3}
+  - id: g_dpc_3
+    nombre: Pulso de Clic III
+    descripcion: "Multiplica el da\xF1o por clic."
+    icono: {fileID: 8480611269177620632, guid: a5cb7ae721f5d4f43a0f7d62376afbc5, type: 3}
     categoria: 0
     prerequisitos:
-    - der_arriba
+    - g_oc_2
     nivelRequeridoPrereq: 1
-    tipoEfecto: 4
-    modoEfecto: 0
-    valorPorNivel: 0.02
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 2
+    modoEfecto: 1
+    valorPorNivel: 1.2457309396155174
     habilidadObjetivo: 0
     sinTope: 0
-    nivelMaximo: 10
+    nivelMaximo: 5
     modoCoste: 0
-    costeBase: 20
-    factorCoste: 1.6
+    costeBase: 75
+    factorCoste: 1.5
     exponenteCoste: 1.35
-    duracionBaseSegundos: 300
-    factorDuracion: 3
-    posicion: {x: 1, y: 2}
-  - id: inferior
-    nombre: Sobrecarga
-    descripcion: Gran impulso al DPS global (rama final).
-    icono: {fileID: 0}
+    duracionBaseSegundos: 726.0000000000001
+    factorDuracion: 1.6
+    posicion: {x: 1, y: 5}
+  - id: g_dpc_4
+    nombre: Pulso de Clic IV
+    descripcion: "Multiplica el da\xF1o por clic."
+    icono: {fileID: 8480611269177620632, guid: a5cb7ae721f5d4f43a0f7d62376afbc5, type: 3}
     categoria: 0
     prerequisitos:
-    - izq_abajo
-    - der_abajo
+    - g_oc_3
     nivelRequeridoPrereq: 1
-    tipoEfecto: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 2
+    modoEfecto: 1
+    valorPorNivel: 1.2847351571234393
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 188
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 1597.2000000000005
+    factorDuracion: 1.6
+    posicion: {x: 1, y: 7}
+  - id: g_dpc_5
+    nombre: Pulso de Clic V
+    descripcion: "Multiplica el da\xF1o por clic."
+    icono: {fileID: 8480611269177620632, guid: a5cb7ae721f5d4f43a0f7d62376afbc5, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_4
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 2
+    modoEfecto: 1
+    valorPorNivel: 1.3195079107728942
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 469
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 3513.840000000001
+    factorDuracion: 1.6
+    posicion: {x: 1, y: 9}
+  - id: g_dpc_6
+    nombre: Pulso de Clic VI
+    descripcion: "Multiplica el da\xF1o por clic."
+    icono: {fileID: 8480611269177620632, guid: a5cb7ae721f5d4f43a0f7d62376afbc5, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_5
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 2
+    modoEfecto: 1
+    valorPorNivel: 1.3509600385206135
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 1172
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 7730.448000000003
+    factorDuracion: 1.6
+    posicion: {x: 1, y: 11}
+  - id: g_dpc_7
+    nombre: Pulso de Clic VII
+    descripcion: "Multiplica el da\xF1o por clic."
+    icono: {fileID: 8480611269177620632, guid: a5cb7ae721f5d4f43a0f7d62376afbc5, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_6
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 2
+    modoEfecto: 1
+    valorPorNivel: 1.379729661461215
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 2930
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 17006.985600000007
+    factorDuracion: 1.6
+    posicion: {x: 1, y: 13}
+  - id: g_dpc_8
+    nombre: Pulso de Clic VIII
+    descripcion: "Multiplica el da\xF1o por clic."
+    icono: {fileID: 8480611269177620632, guid: a5cb7ae721f5d4f43a0f7d62376afbc5, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_7
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 2
+    modoEfecto: 1
+    valorPorNivel: 1.4062823883876352
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 7324
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 37415.36832000002
+    factorDuracion: 1.6
+    posicion: {x: 1, y: 15}
+  - id: g_critp_1
+    nombre: "Algoritmo Cr\xEDtico I"
+    descripcion: "+ probabilidad de cr\xEDtico de clic."
+    icono: {fileID: 8185231595996217499, guid: c5174634f146e60428d462e658446967, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_1
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 11
+    modoEfecto: 0
+    valorPorNivel: 0.015
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 40
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 880.0000000000001
+    factorDuracion: 1.6
+    posicion: {x: 2, y: 3}
+  - id: g_critp_2
+    nombre: "Algoritmo Cr\xEDtico II"
+    descripcion: "+ probabilidad de cr\xEDtico de clic."
+    icono: {fileID: 8185231595996217499, guid: c5174634f146e60428d462e658446967, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_3
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 11
+    modoEfecto: 0
+    valorPorNivel: 0.015
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 250
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 4259.200000000002
+    factorDuracion: 1.6
+    posicion: {x: 2, y: 7}
+  - id: g_critp_3
+    nombre: "Algoritmo Cr\xEDtico III"
+    descripcion: "+ probabilidad de cr\xEDtico de clic."
+    icono: {fileID: 8185231595996217499, guid: c5174634f146e60428d462e658446967, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_5
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 11
+    modoEfecto: 0
+    valorPorNivel: 0.015
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 1562
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 20614.528000000006
+    factorDuracion: 1.6
+    posicion: {x: 2, y: 11}
+  - id: g_critp_4
+    nombre: "Algoritmo Cr\xEDtico IV"
+    descripcion: "+ probabilidad de cr\xEDtico de clic."
+    icono: {fileID: 8185231595996217499, guid: c5174634f146e60428d462e658446967, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_7
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 11
+    modoEfecto: 0
+    valorPorNivel: 0.015
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 9766
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 99774.31552000006
+    factorDuracion: 1.6
+    posicion: {x: 2, y: 15}
+  - id: g_critd_1
+    nombre: "Da\xF1o Cr\xEDtico I"
+    descripcion: "+ da\xF1o de cr\xEDtico de clic."
+    icono: {fileID: 2139356465197002976, guid: 07c4a314ec6b99244982e0e95d500421, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_2
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 12
+    modoEfecto: 0
+    valorPorNivel: 0.15
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 100
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 1936.0000000000002
+    factorDuracion: 1.6
+    posicion: {x: 3, y: 5}
+  - id: g_critd_2
+    nombre: "Da\xF1o Cr\xEDtico II"
+    descripcion: "+ da\xF1o de cr\xEDtico de clic."
+    icono: {fileID: 2139356465197002976, guid: 07c4a314ec6b99244982e0e95d500421, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_4
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 12
+    modoEfecto: 0
+    valorPorNivel: 0.15
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 625
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 9370.240000000003
+    factorDuracion: 1.6
+    posicion: {x: 3, y: 9}
+  - id: g_critd_3
+    nombre: "Da\xF1o Cr\xEDtico III"
+    descripcion: "+ da\xF1o de cr\xEDtico de clic."
+    icono: {fileID: 2139356465197002976, guid: 07c4a314ec6b99244982e0e95d500421, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_6
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 12
+    modoEfecto: 0
+    valorPorNivel: 0.15
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 3906
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 45351.961600000024
+    factorDuracion: 1.6
+    posicion: {x: 3, y: 13}
+  - id: g_auto_1
+    nombre: "Macro Autom\xE1tica I"
+    descripcion: + autoclicks por segundo.
+    icono: {fileID: 8043091600683127539, guid: 8d0afe9ed835afd4286c12785781e616, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_1
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 13
     modoEfecto: 0
     valorPorNivel: 0.2
     habilidadObjetivo: 0
     sinTope: 0
     nivelMaximo: 5
     modoCoste: 0
-    costeBase: 50
-    factorCoste: 1.7
+    costeBase: 45
+    factorCoste: 1.5
     exponenteCoste: 1.35
-    duracionBaseSegundos: 300
-    factorDuracion: 3
-    posicion: {x: 0, y: 3}
+    duracionBaseSegundos: 990.0000000000001
+    factorDuracion: 1.6
+    posicion: {x: 4, y: 3}
+  - id: g_auto_2
+    nombre: "Macro Autom\xE1tica II"
+    descripcion: + autoclicks por segundo.
+    icono: {fileID: 8043091600683127539, guid: 8d0afe9ed835afd4286c12785781e616, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_3
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 13
+    modoEfecto: 0
+    valorPorNivel: 0.2
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 281
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 4791.600000000001
+    factorDuracion: 1.6
+    posicion: {x: 4, y: 7}
+  - id: g_auto_3
+    nombre: "Macro Autom\xE1tica III"
+    descripcion: + autoclicks por segundo.
+    icono: {fileID: 8043091600683127539, guid: 8d0afe9ed835afd4286c12785781e616, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_5
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 13
+    modoEfecto: 0
+    valorPorNivel: 0.2
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 1758
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 23191.34400000001
+    factorDuracion: 1.6
+    posicion: {x: 4, y: 11}
+  - id: g_auto_4
+    nombre: "Macro Autom\xE1tica IV"
+    descripcion: + autoclicks por segundo.
+    icono: {fileID: 8043091600683127539, guid: 8d0afe9ed835afd4286c12785781e616, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_7
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 13
+    modoEfecto: 0
+    valorPorNivel: 0.2
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 10986
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 112246.10496000007
+    factorDuracion: 1.6
+    posicion: {x: 4, y: 15}
+  - id: g_clicdps_1
+    nombre: Sinapsis de Clic I
+    descripcion: El clic gana un % del DPS pasivo.
+    icono: {fileID: 5301835122561111258, guid: 2e8d2c29b94337944b7ac14c692d3aac, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_3
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 14
+    modoEfecto: 0
+    valorPorNivel: 0.02
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 344
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 5324.000000000002
+    factorDuracion: 1.6
+    posicion: {x: 5, y: 7}
+  - id: g_clicdps_2
+    nombre: Sinapsis de Clic II
+    descripcion: El clic gana un % del DPS pasivo.
+    icono: {fileID: 5301835122561111258, guid: 2e8d2c29b94337944b7ac14c692d3aac, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_6
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 14
+    modoEfecto: 0
+    valorPorNivel: 0.02
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 5371
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 56689.95200000003
+    factorDuracion: 1.6
+    posicion: {x: 5, y: 13}
+  - id: g_oro_1
+    nombre: Saqueo de Datos I
+    descripcion: Multiplica el oro de enemigos.
+    icono: {fileID: 5909509093825157906, guid: b7f9e576f08ac074cb0a5bc5a74ddeb0, type: 3}
+    categoria: 0
+    prerequisitos: []
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 3
+    modoEfecto: 1
+    valorPorNivel: 1.148698354997035
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 10
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 120
+    factorDuracion: 1.6
+    posicion: {x: 6, y: 1}
+  - id: g_oro_2
+    nombre: Saqueo de Datos II
+    descripcion: Multiplica el oro de enemigos.
+    icono: {fileID: 5909509093825157906, guid: b7f9e576f08ac074cb0a5bc5a74ddeb0, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_1
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 3
+    modoEfecto: 1
+    valorPorNivel: 1.2011244339814313
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 25
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 264
+    factorDuracion: 1.6
+    posicion: {x: 6, y: 3}
+  - id: g_oro_3
+    nombre: Saqueo de Datos III
+    descripcion: Multiplica el oro de enemigos.
+    icono: {fileID: 5909509093825157906, guid: b7f9e576f08ac074cb0a5bc5a74ddeb0, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_2
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 3
+    modoEfecto: 1
+    valorPorNivel: 1.2457309396155174
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 62
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 580.8000000000001
+    factorDuracion: 1.6
+    posicion: {x: 6, y: 5}
+  - id: g_oro_4
+    nombre: Saqueo de Datos IV
+    descripcion: Multiplica el oro de enemigos.
+    icono: {fileID: 5909509093825157906, guid: b7f9e576f08ac074cb0a5bc5a74ddeb0, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_3
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 3
+    modoEfecto: 1
+    valorPorNivel: 1.2847351571234393
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 156
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 1277.7600000000004
+    factorDuracion: 1.6
+    posicion: {x: 6, y: 7}
+  - id: g_oro_5
+    nombre: Saqueo de Datos V
+    descripcion: Multiplica el oro de enemigos.
+    icono: {fileID: 5909509093825157906, guid: b7f9e576f08ac074cb0a5bc5a74ddeb0, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_4
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 3
+    modoEfecto: 1
+    valorPorNivel: 1.3195079107728942
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 391
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 2811.0720000000006
+    factorDuracion: 1.6
+    posicion: {x: 6, y: 9}
+  - id: g_oro_6
+    nombre: Saqueo de Datos VI
+    descripcion: Multiplica el oro de enemigos.
+    icono: {fileID: 5909509093825157906, guid: b7f9e576f08ac074cb0a5bc5a74ddeb0, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_5
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 3
+    modoEfecto: 1
+    valorPorNivel: 1.3509600385206135
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 977
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 6184.358400000002
+    factorDuracion: 1.6
+    posicion: {x: 6, y: 11}
+  - id: g_oro_7
+    nombre: Saqueo de Datos VII
+    descripcion: Multiplica el oro de enemigos.
+    icono: {fileID: 5909509093825157906, guid: b7f9e576f08ac074cb0a5bc5a74ddeb0, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_6
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 3
+    modoEfecto: 1
+    valorPorNivel: 1.379729661461215
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 2441
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 13605.588480000006
+    factorDuracion: 1.6
+    posicion: {x: 6, y: 13}
+  - id: g_oro_8
+    nombre: Saqueo de Datos VIII
+    descripcion: Multiplica el oro de enemigos.
+    icono: {fileID: 5909509093825157906, guid: b7f9e576f08ac074cb0a5bc5a74ddeb0, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_7
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 3
+    modoEfecto: 1
+    valorPorNivel: 1.4062823883876352
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 6104
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 29932.29465600002
+    factorDuracion: 1.6
+    posicion: {x: 6, y: 15}
+  - id: g_heroe_1
+    nombre: Reclutamiento Optimizado I
+    descripcion: "Reduce el coste de los h\xE9roes."
+    icono: {fileID: -4473818463356163282, guid: 490eef0cd300b9542a33ecf68a206d02, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_2
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 6
+    modoEfecto: 0
+    valorPorNivel: 0.01
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 125
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 1742.4000000000003
+    factorDuracion: 1.6
+    posicion: {x: 7, y: 5}
+  - id: g_heroe_2
+    nombre: Reclutamiento Optimizado II
+    descripcion: "Reduce el coste de los h\xE9roes."
+    icono: {fileID: -4473818463356163282, guid: 490eef0cd300b9542a33ecf68a206d02, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_4
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 6
+    modoEfecto: 0
+    valorPorNivel: 0.01
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 781
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 8433.216000000002
+    factorDuracion: 1.6
+    posicion: {x: 7, y: 9}
+  - id: g_heroe_3
+    nombre: Reclutamiento Optimizado III
+    descripcion: "Reduce el coste de los h\xE9roes."
+    icono: {fileID: -4473818463356163282, guid: 490eef0cd300b9542a33ecf68a206d02, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_6
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 6
+    modoEfecto: 0
+    valorPorNivel: 0.01
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 4883
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 40816.76544000002
+    factorDuracion: 1.6
+    posicion: {x: 7, y: 13}
+  - id: g_cinv_1
+    nombre: Compilador Eficiente I
+    descripcion: "Reduce el coste de investigar (m\xE1x -50%)."
+    icono: {fileID: 165733841322239048, guid: 4e0f00ce3762a3744b673fa81dcdc576, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_2
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 16
+    modoEfecto: 0
+    valorPorNivel: 0.02
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 150
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 2904.0000000000005
+    factorDuracion: 1.6
+    posicion: {x: 8, y: 5}
+  - id: g_cinv_2
+    nombre: Compilador Eficiente II
+    descripcion: "Reduce el coste de investigar (m\xE1x -50%)."
+    icono: {fileID: 165733841322239048, guid: 4e0f00ce3762a3744b673fa81dcdc576, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_3
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 16
+    modoEfecto: 0
+    valorPorNivel: 0.02
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 375
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 6388.800000000002
+    factorDuracion: 1.6
+    posicion: {x: 8, y: 7}
+  - id: g_cinv_3
+    nombre: Compilador Eficiente III
+    descripcion: "Reduce el coste de investigar (m\xE1x -50%)."
+    icono: {fileID: 165733841322239048, guid: 4e0f00ce3762a3744b673fa81dcdc576, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_4
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 16
+    modoEfecto: 0
+    valorPorNivel: 0.02
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 938
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 14055.360000000004
+    factorDuracion: 1.6
+    posicion: {x: 8, y: 9}
+  - id: g_cinv_4
+    nombre: Compilador Eficiente IV
+    descripcion: "Reduce el coste de investigar (m\xE1x -50%)."
+    icono: {fileID: 165733841322239048, guid: 4e0f00ce3762a3744b673fa81dcdc576, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_5
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 16
+    modoEfecto: 0
+    valorPorNivel: 0.02
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 2344
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 30921.792000000012
+    factorDuracion: 1.6
+    posicion: {x: 8, y: 11}
+  - id: g_cinv_5
+    nombre: Compilador Eficiente V
+    descripcion: "Reduce el coste de investigar (m\xE1x -50%)."
+    icono: {fileID: 165733841322239048, guid: 4e0f00ce3762a3744b673fa81dcdc576, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_6
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 16
+    modoEfecto: 0
+    valorPorNivel: 0.02
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 5859
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 68027.94240000003
+    factorDuracion: 1.6
+    posicion: {x: 8, y: 13}
+  - id: g_tinv_1
+    nombre: "Overclock de C\xF3mputo I"
+    descripcion: "Reduce el tiempo de investigar (m\xE1x -50%)."
+    icono: {fileID: 2929661600923081203, guid: d0fbe141901fc50478ec4b48bd365e3f, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_3
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 17
+    modoEfecto: 0
+    valorPorNivel: 0.02
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 469
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 7453.600000000002
+    factorDuracion: 1.6
+    posicion: {x: 9, y: 7}
+  - id: g_tinv_2
+    nombre: "Overclock de C\xF3mputo II"
+    descripcion: "Reduce el tiempo de investigar (m\xE1x -50%)."
+    icono: {fileID: 2929661600923081203, guid: d0fbe141901fc50478ec4b48bd365e3f, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_4
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 17
+    modoEfecto: 0
+    valorPorNivel: 0.02
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 1172
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 16397.920000000006
+    factorDuracion: 1.6
+    posicion: {x: 9, y: 9}
+  - id: g_tinv_3
+    nombre: "Overclock de C\xF3mputo III"
+    descripcion: "Reduce el tiempo de investigar (m\xE1x -50%)."
+    icono: {fileID: 2929661600923081203, guid: d0fbe141901fc50478ec4b48bd365e3f, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_5
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 17
+    modoEfecto: 0
+    valorPorNivel: 0.02
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 2930
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 36075.42400000001
+    factorDuracion: 1.6
+    posicion: {x: 9, y: 11}
+  - id: g_tinv_4
+    nombre: "Overclock de C\xF3mputo IV"
+    descripcion: "Reduce el tiempo de investigar (m\xE1x -50%)."
+    icono: {fileID: 2929661600923081203, guid: d0fbe141901fc50478ec4b48bd365e3f, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_6
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 17
+    modoEfecto: 0
+    valorPorNivel: 0.02
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 7324
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 79365.93280000004
+    factorDuracion: 1.6
+    posicion: {x: 9, y: 13}
+  - id: g_tinv_5
+    nombre: "Overclock de C\xF3mputo V"
+    descripcion: "Reduce el tiempo de investigar (m\xE1x -50%)."
+    icono: {fileID: 2929661600923081203, guid: d0fbe141901fc50478ec4b48bd365e3f, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_7
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 17
+    modoEfecto: 0
+    valorPorNivel: 0.02
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 18311
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 174605.0521600001
+    factorDuracion: 1.6
+    posicion: {x: 9, y: 15}
+  - id: g_vboss_1
+    nombre: Rompe-Firewalls I
+    descripcion: "Reduce la vida de los jefes (factor propio, m\xE1x -50%)."
+    icono: {fileID: 6248738748297747769, guid: c7342a7332fd73f4980c6e2f97870394, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_1
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 4
+    modoEfecto: 0
+    valorPorNivel: 0.02
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 50
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 660
+    factorDuracion: 1.6
+    posicion: {x: 10, y: 3}
+  - id: g_vboss_2
+    nombre: Rompe-Firewalls II
+    descripcion: "Reduce la vida de los jefes (factor propio, m\xE1x -50%)."
+    icono: {fileID: 6248738748297747769, guid: c7342a7332fd73f4980c6e2f97870394, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_2
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 4
+    modoEfecto: 0
+    valorPorNivel: 0.02
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 125
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 1452.0000000000002
+    factorDuracion: 1.6
+    posicion: {x: 10, y: 5}
+  - id: g_vboss_3
+    nombre: Rompe-Firewalls III
+    descripcion: "Reduce la vida de los jefes (factor propio, m\xE1x -50%)."
+    icono: {fileID: 6248738748297747769, guid: c7342a7332fd73f4980c6e2f97870394, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_3
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 4
+    modoEfecto: 0
+    valorPorNivel: 0.02
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 312
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 3194.400000000001
+    factorDuracion: 1.6
+    posicion: {x: 10, y: 7}
+  - id: g_vboss_4
+    nombre: Rompe-Firewalls IV
+    descripcion: "Reduce la vida de los jefes (factor propio, m\xE1x -50%)."
+    icono: {fileID: 6248738748297747769, guid: c7342a7332fd73f4980c6e2f97870394, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_4
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 4
+    modoEfecto: 0
+    valorPorNivel: 0.02
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 781
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 7027.680000000002
+    factorDuracion: 1.6
+    posicion: {x: 10, y: 9}
+  - id: g_vboss_5
+    nombre: Rompe-Firewalls V
+    descripcion: "Reduce la vida de los jefes (factor propio, m\xE1x -50%)."
+    icono: {fileID: 6248738748297747769, guid: c7342a7332fd73f4980c6e2f97870394, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_5
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 4
+    modoEfecto: 0
+    valorPorNivel: 0.02
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 1953
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 15460.896000000006
+    factorDuracion: 1.6
+    posicion: {x: 10, y: 11}
+  - id: g_enem_1
+    nombre: Cribado de Punks I
+    descripcion: "Reduce los enemigos por oleada (m\xEDn 2)."
+    icono: {fileID: 7366633950587261907, guid: 487d259955c254245be011ae941721e2, type: 3}
+    categoria: 0
+    prerequisitos: []
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 19
+    modoEfecto: 0
+    valorPorNivel: 1
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 1
+    modoCoste: 0
+    costeBase: 100
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 1200
+    factorDuracion: 1.6
+    posicion: {x: 11, y: 1}
+  - id: g_enem_2
+    nombre: Cribado de Punks II
+    descripcion: "Reduce los enemigos por oleada (m\xEDn 2)."
+    icono: {fileID: 7366633950587261907, guid: 487d259955c254245be011ae941721e2, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_1
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 19
+    modoEfecto: 0
+    valorPorNivel: 1
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 1
+    modoCoste: 0
+    costeBase: 250
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 2640
+    factorDuracion: 1.6
+    posicion: {x: 11, y: 3}
+  - id: g_enem_3
+    nombre: Cribado de Punks III
+    descripcion: "Reduce los enemigos por oleada (m\xEDn 2)."
+    icono: {fileID: 7366633950587261907, guid: 487d259955c254245be011ae941721e2, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_2
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 19
+    modoEfecto: 0
+    valorPorNivel: 1
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 1
+    modoCoste: 0
+    costeBase: 625
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 5808.000000000001
+    factorDuracion: 1.6
+    posicion: {x: 11, y: 5}
+  - id: g_enem_4
+    nombre: Cribado de Punks IV
+    descripcion: "Reduce los enemigos por oleada (m\xEDn 2)."
+    icono: {fileID: 7366633950587261907, guid: 487d259955c254245be011ae941721e2, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_3
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 19
+    modoEfecto: 0
+    valorPorNivel: 1
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 1
+    modoCoste: 0
+    costeBase: 1562
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 12777.600000000004
+    factorDuracion: 1.6
+    posicion: {x: 11, y: 7}
+  - id: g_enem_5
+    nombre: Cribado de Punks V
+    descripcion: "Reduce los enemigos por oleada (m\xEDn 2)."
+    icono: {fileID: 7366633950587261907, guid: 487d259955c254245be011ae941721e2, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_4
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 19
+    modoEfecto: 0
+    valorPorNivel: 1
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 1
+    modoCoste: 0
+    costeBase: 3906
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 28110.72000000001
+    factorDuracion: 1.6
+    posicion: {x: 11, y: 9}
+  - id: g_enem_6
+    nombre: Cribado de Punks VI
+    descripcion: "Reduce los enemigos por oleada (m\xEDn 2)."
+    icono: {fileID: 7366633950587261907, guid: 487d259955c254245be011ae941721e2, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_5
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 19
+    modoEfecto: 0
+    valorPorNivel: 1
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 1
+    modoCoste: 0
+    costeBase: 9766
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 61843.584000000024
+    factorDuracion: 1.6
+    posicion: {x: 11, y: 11}
+  - id: g_enem_7
+    nombre: Cribado de Punks VII
+    descripcion: "Reduce los enemigos por oleada (m\xEDn 2)."
+    icono: {fileID: 7366633950587261907, guid: 487d259955c254245be011ae941721e2, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_6
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 19
+    modoEfecto: 0
+    valorPorNivel: 1
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 1
+    modoCoste: 0
+    costeBase: 24414
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 136055.88480000006
+    factorDuracion: 1.6
+    posicion: {x: 11, y: 13}
+  - id: g_enem_8
+    nombre: Cribado de Punks VIII
+    descripcion: "Reduce los enemigos por oleada (m\xEDn 2)."
+    icono: {fileID: 7366633950587261907, guid: 487d259955c254245be011ae941721e2, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_7
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 19
+    modoEfecto: 0
+    valorPorNivel: 1
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 1
+    modoCoste: 0
+    costeBase: 61035
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 299322.9465600002
+    factorDuracion: 1.6
+    posicion: {x: 11, y: 15}
+  - id: g_offh_1
+    nombre: "B\xFAfer Persistente I"
+    descripcion: "+ horas m\xE1ximas de acumulaci\xF3n offline."
+    icono: {fileID: -526117879582892647, guid: 0ebdacaa94ae0d64d9ff424f49e529af, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_4
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 15
+    modoEfecto: 0
+    valorPorNivel: 1
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 781
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 11712.800000000003
+    factorDuracion: 1.6
+    posicion: {x: 12, y: 9}
+  - id: g_offh_2
+    nombre: "B\xFAfer Persistente II"
+    descripcion: "+ horas m\xE1ximas de acumulaci\xF3n offline."
+    icono: {fileID: -526117879582892647, guid: 0ebdacaa94ae0d64d9ff424f49e529af, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_6
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 15
+    modoEfecto: 0
+    valorPorNivel: 1
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 4883
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 56689.95200000003
+    factorDuracion: 1.6
+    posicion: {x: 12, y: 13}
+  - id: g_offm_1
+    nombre: "Miner\xEDa Latente I"
+    descripcion: + ganancia offline.
+    icono: {fileID: 7453348410718839598, guid: 52c47cf8656dd4b4cbda7dcc997f33a9, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_5
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 18
+    modoEfecto: 0
+    valorPorNivel: 0.05
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 2539
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 30921.792000000012
+    factorDuracion: 1.6
+    posicion: {x: 13, y: 11}
+  - id: g_offm_2
+    nombre: "Miner\xEDa Latente II"
+    descripcion: + ganancia offline.
+    icono: {fileID: 7453348410718839598, guid: 52c47cf8656dd4b4cbda7dcc997f33a9, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_7
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 18
+    modoEfecto: 0
+    valorPorNivel: 0.05
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 5
+    modoCoste: 0
+    costeBase: 15869
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 149661.4732800001
+    factorDuracion: 1.6
+    posicion: {x: 13, y: 15}
+  - id: g_try_1
+    nombre: Acceso Prioritario I
+    descripcion: "+ intentos de mazmorra (m\xE1x 5)."
+    icono: {fileID: -3256628914240278144, guid: b71a24e3b79743142a4d9c228193b73f, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_5
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 20
+    modoEfecto: 0
+    valorPorNivel: 1
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 1
+    modoCoste: 0
+    costeBase: 7812
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 6184.358400000002
+    factorDuracion: 1.6
+    posicion: {x: 14, y: 11}
+  - id: g_try_2
+    nombre: Acceso Prioritario II
+    descripcion: "+ intentos de mazmorra (m\xE1x 5)."
+    icono: {fileID: -3256628914240278144, guid: b71a24e3b79743142a4d9c228193b73f, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_oc_7
+    nivelRequeridoPrereq: 1
+    requierePrereqsAlMaximo: 0
+    tipoEfecto: 20
+    modoEfecto: 0
+    valorPorNivel: 1
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 1
+    modoCoste: 0
+    costeBase: 48828
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 29932.29465600002
+    factorDuracion: 1.6
+    posicion: {x: 14, y: 15}
+  - id: g_oc_1
+    nombre: Overclock v2.0
+    descripcion: "Abre el siguiente anillo. Requiere TODO el anillo 1 al m\xE1ximo."
+    icono: {fileID: 2699292116151530409, guid: 98d4ea32834d04a45be543fd9aa58f7a, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_dps_1
+    - g_dpc_1
+    - g_oro_1
+    - g_enem_1
+    nivelRequeridoPrereq: 5
+    requierePrereqsAlMaximo: 1
+    tipoEfecto: 0
+    modoEfecto: 0
+    valorPorNivel: 0
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 1
+    modoCoste: 0
+    costeBase: 150
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 1800
+    factorDuracion: 1
+    posicion: {x: 0, y: 2}
+  - id: g_oc_2
+    nombre: Overclock v3.0
+    descripcion: "Abre el siguiente anillo. Requiere TODO el anillo 2 al m\xE1ximo."
+    icono: {fileID: 2699292116151530409, guid: 98d4ea32834d04a45be543fd9aa58f7a, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_dps_2
+    - g_dpc_2
+    - g_critp_1
+    - g_auto_1
+    - g_oro_2
+    - g_vboss_1
+    - g_enem_2
+    nivelRequeridoPrereq: 5
+    requierePrereqsAlMaximo: 1
+    tipoEfecto: 0
+    modoEfecto: 0
+    valorPorNivel: 0
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 1
+    modoCoste: 0
+    costeBase: 375
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 3960.0000000000005
+    factorDuracion: 1
+    posicion: {x: 0, y: 4}
+  - id: g_oc_3
+    nombre: Overclock v4.0
+    descripcion: "Abre el siguiente anillo. Requiere TODO el anillo 3 al m\xE1ximo."
+    icono: {fileID: 2699292116151530409, guid: 98d4ea32834d04a45be543fd9aa58f7a, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_dps_3
+    - g_dpc_3
+    - g_critd_1
+    - g_oro_3
+    - g_heroe_1
+    - g_cinv_1
+    - g_vboss_2
+    - g_enem_3
+    nivelRequeridoPrereq: 5
+    requierePrereqsAlMaximo: 1
+    tipoEfecto: 0
+    modoEfecto: 0
+    valorPorNivel: 0
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 1
+    modoCoste: 0
+    costeBase: 938
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 8712.000000000002
+    factorDuracion: 1
+    posicion: {x: 0, y: 6}
+  - id: g_oc_4
+    nombre: Overclock v5.0
+    descripcion: "Abre el siguiente anillo. Requiere TODO el anillo 4 al m\xE1ximo."
+    icono: {fileID: 2699292116151530409, guid: 98d4ea32834d04a45be543fd9aa58f7a, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_dps_4
+    - g_dpc_4
+    - g_critp_2
+    - g_auto_2
+    - g_clicdps_1
+    - g_oro_4
+    - g_cinv_2
+    - g_tinv_1
+    - g_vboss_3
+    - g_enem_4
+    nivelRequeridoPrereq: 5
+    requierePrereqsAlMaximo: 1
+    tipoEfecto: 0
+    modoEfecto: 0
+    valorPorNivel: 0
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 1
+    modoCoste: 0
+    costeBase: 2344
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 19166.400000000005
+    factorDuracion: 1
+    posicion: {x: 0, y: 8}
+  - id: g_oc_5
+    nombre: Overclock v6.0
+    descripcion: "Abre el siguiente anillo. Requiere TODO el anillo 5 al m\xE1ximo."
+    icono: {fileID: 2699292116151530409, guid: 98d4ea32834d04a45be543fd9aa58f7a, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_dps_5
+    - g_dpc_5
+    - g_critd_2
+    - g_oro_5
+    - g_heroe_2
+    - g_cinv_3
+    - g_tinv_2
+    - g_vboss_4
+    - g_enem_5
+    - g_offh_1
+    nivelRequeridoPrereq: 5
+    requierePrereqsAlMaximo: 1
+    tipoEfecto: 0
+    modoEfecto: 0
+    valorPorNivel: 0
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 1
+    modoCoste: 0
+    costeBase: 5859
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 42166.08000000001
+    factorDuracion: 1
+    posicion: {x: 0, y: 10}
+  - id: g_oc_6
+    nombre: Overclock v7.0
+    descripcion: "Abre el siguiente anillo. Requiere TODO el anillo 6 al m\xE1ximo."
+    icono: {fileID: 2699292116151530409, guid: 98d4ea32834d04a45be543fd9aa58f7a, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_dps_6
+    - g_dpc_6
+    - g_critp_3
+    - g_auto_3
+    - g_oro_6
+    - g_cinv_4
+    - g_tinv_3
+    - g_vboss_5
+    - g_enem_6
+    - g_offm_1
+    - g_try_1
+    nivelRequeridoPrereq: 5
+    requierePrereqsAlMaximo: 1
+    tipoEfecto: 0
+    modoEfecto: 0
+    valorPorNivel: 0
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 1
+    modoCoste: 0
+    costeBase: 14648
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 92765.37600000003
+    factorDuracion: 1
+    posicion: {x: 0, y: 12}
+  - id: g_oc_7
+    nombre: Overclock v8.0
+    descripcion: "Abre el siguiente anillo. Requiere TODO el anillo 7 al m\xE1ximo."
+    icono: {fileID: 2699292116151530409, guid: 98d4ea32834d04a45be543fd9aa58f7a, type: 3}
+    categoria: 0
+    prerequisitos:
+    - g_dps_7
+    - g_dpc_7
+    - g_critd_3
+    - g_clicdps_2
+    - g_oro_7
+    - g_heroe_3
+    - g_cinv_5
+    - g_tinv_4
+    - g_enem_7
+    - g_offh_2
+    nivelRequeridoPrereq: 5
+    requierePrereqsAlMaximo: 1
+    tipoEfecto: 0
+    modoEfecto: 0
+    valorPorNivel: 0
+    habilidadObjetivo: 0
+    sinTope: 0
+    nivelMaximo: 1
+    modoCoste: 0
+    costeBase: 36621
+    factorCoste: 1.5
+    exponenteCoste: 1.35
+    duracionBaseSegundos: 204083.8272000001
+    factorDuracion: 1
+    posicion: {x: 0, y: 14}
   unaInvestigacionALaVez: 1
   multiplicadorDuracionDebug: 1
 --- !u!4 &1009672905
@@ -33286,7 +34881,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1058698300
 RectTransform:
   m_ObjectHideFlags: 0
@@ -41194,43 +42789,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1303322664}
   m_CullTransparentMesh: 1
---- !u!84 &1316125250
-RenderTexture:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: RT_MonstruoRig
-  m_ImageContentsHash:
-    serializedVersion: 2
-    Hash: 00000000000000000000000000000000
-  m_IsAlphaChannelOptional: 0
-  serializedVersion: 6
-  m_Width: 833
-  m_Height: 1055
-  m_AntiAliasing: 1
-  m_MipCount: -1
-  m_DepthStencilFormat: 90
-  m_ColorFormat: 4
-  m_MipMap: 0
-  m_GenerateMips: 1
-  m_SRGB: 1
-  m_UseDynamicScale: 0
-  m_UseDynamicScaleExplicit: 0
-  m_BindMS: 0
-  m_EnableCompatibleFormat: 1
-  m_EnableRandomWrite: 0
-  m_TextureSettings:
-    serializedVersion: 2
-    m_FilterMode: 1
-    m_Aniso: 1
-    m_MipBias: 0
-    m_WrapU: 1
-    m_WrapV: 1
-    m_WrapW: 1
-  m_Dimension: 2
-  m_VolumeDepth: 1
-  m_ShadowSamplingMode: 2
 --- !u!1 &1321718914
 GameObject:
   m_ObjectHideFlags: 0
@@ -46437,12 +47995,24 @@ MonoBehaviour:
   prefabNodo: {fileID: 7056327168325544002, guid: 12dc26594cff01543ba7d5140500e77f, type: 3}
   prefabLinea: {fileID: 4830567707028042382, guid: 0a0954c7716e68d439cc335fedde1e5e, type: 3}
   popupDetalle: {fileID: 797577198}
-  espaciado: {x: 400, y: 400}
-  tamanoNodo: {x: 360, y: 360}
-  margen: {x: 300, y: 300}
+  espaciado: {x: 120, y: 120}
+  tamanoNodo: {x: 200, y: 200}
+  margen: {x: 150, y: 150}
   grosorLinea: 6
   colorLineaDesbloqueada: {r: 0.31, g: 0.78, b: 1, a: 1}
   colorLineaBloqueada: {r: 1, g: 1, b: 1, a: 0.18}
+  scrollRect: {fileID: 0}
+  empezarArribaIzquierda: 1
+  permitirZoom: 1
+  zoomMin: 0.5
+  zoomMax: 1.5
+  zoomInicial: 1
+  velocidadZoomRueda: 0.1
+  velocidadZoomPellizco: 0.005
+  alturaBarra: 54
+  colorBarraBloqueada: {r: 0.12, g: 0.14, b: 0.2, a: 0.96}
+  colorBarraDisponible: {r: 0.2, g: 0.5, b: 0.8, a: 1}
+  colorBarraAplicada: {r: 0.16, g: 0.42, b: 0.3, a: 1}
 --- !u!1 &1480145904
 GameObject:
   m_ObjectHideFlags: 0
@@ -50148,7 +51718,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1621653408
 RectTransform:
   m_ObjectHideFlags: 0
@@ -50903,7 +52473,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1aa08ab6e0800fa44ae55d278d1423e3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.ScrollRect
-  m_Content: {fileID: 0}
+  m_Content: {fileID: 1135614776}
   m_Horizontal: 1
   m_Vertical: 1
   m_MovementType: 1
@@ -51913,9 +53483,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 3335455842561316579, guid: e50aa01cd25030b4b8d17b380d590d1f, type: 3}
   m_Type: 0
-  m_PreserveAspect: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
@@ -53599,6 +55169,43 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1728538918}
   m_CullTransparentMesh: 1
+--- !u!84 &1731515871
+RenderTexture:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RT_MonstruoRig
+  m_ImageContentsHash:
+    serializedVersion: 2
+    Hash: 00000000000000000000000000000000
+  m_IsAlphaChannelOptional: 0
+  serializedVersion: 6
+  m_Width: 833
+  m_Height: 1055
+  m_AntiAliasing: 1
+  m_MipCount: -1
+  m_DepthStencilFormat: 90
+  m_ColorFormat: 4
+  m_MipMap: 0
+  m_GenerateMips: 1
+  m_SRGB: 1
+  m_UseDynamicScale: 0
+  m_UseDynamicScaleExplicit: 0
+  m_BindMS: 0
+  m_EnableCompatibleFormat: 1
+  m_EnableRandomWrite: 0
+  m_TextureSettings:
+    serializedVersion: 2
+    m_FilterMode: 1
+    m_Aniso: 1
+    m_MipBias: 0
+    m_WrapU: 1
+    m_WrapV: 1
+    m_WrapW: 1
+  m_Dimension: 2
+  m_VolumeDepth: 1
+  m_ShadowSamplingMode: 2
 --- !u!1 &1733089849
 GameObject:
   m_ObjectHideFlags: 0
@@ -60885,6 +62492,43 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!84 &1953952571
+RenderTexture:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RT_HeroeRig
+  m_ImageContentsHash:
+    serializedVersion: 2
+    Hash: 00000000000000000000000000000000
+  m_IsAlphaChannelOptional: 0
+  serializedVersion: 6
+  m_Width: 833
+  m_Height: 1055
+  m_AntiAliasing: 1
+  m_MipCount: -1
+  m_DepthStencilFormat: 90
+  m_ColorFormat: 4
+  m_MipMap: 0
+  m_GenerateMips: 1
+  m_SRGB: 1
+  m_UseDynamicScale: 0
+  m_UseDynamicScaleExplicit: 0
+  m_BindMS: 0
+  m_EnableCompatibleFormat: 1
+  m_EnableRandomWrite: 0
+  m_TextureSettings:
+    serializedVersion: 2
+    m_FilterMode: 1
+    m_Aniso: 1
+    m_MipBias: 0
+    m_WrapU: 1
+    m_WrapV: 1
+    m_WrapW: 1
+  m_Dimension: 2
+  m_VolumeDepth: 1
+  m_ShadowSamplingMode: 2
 --- !u!1 &1956046460
 GameObject:
   m_ObjectHideFlags: 0
@@ -62421,12 +64065,24 @@ MonoBehaviour:
   prefabNodo: {fileID: 7056327168325544002, guid: 12dc26594cff01543ba7d5140500e77f, type: 3}
   prefabLinea: {fileID: 4830567707028042382, guid: 0a0954c7716e68d439cc335fedde1e5e, type: 3}
   popupDetalle: {fileID: 797577198}
-  espaciado: {x: 400, y: 400}
-  tamanoNodo: {x: 300, y: 300}
-  margen: {x: 300, y: 300}
+  espaciado: {x: 240, y: 240}
+  tamanoNodo: {x: 200, y: 200}
+  margen: {x: 150, y: 150}
   grosorLinea: 6
   colorLineaDesbloqueada: {r: 0.56896484, g: 0.13665895, b: 0.7830189, a: 1}
   colorLineaBloqueada: {r: 1, g: 1, b: 1, a: 0.18}
+  scrollRect: {fileID: 0}
+  empezarArribaIzquierda: 1
+  permitirZoom: 1
+  zoomMin: 0.5
+  zoomMax: 1.5
+  zoomInicial: 1
+  velocidadZoomRueda: 0.1
+  velocidadZoomPellizco: 0.005
+  alturaBarra: 54
+  colorBarraBloqueada: {r: 0.12, g: 0.14, b: 0.2, a: 0.96}
+  colorBarraDisponible: {r: 0.2, g: 0.5, b: 0.8, a: 1}
+  colorBarraAplicada: {r: 0.16, g: 0.42, b: 0.3, a: 1}
 --- !u!1 &2007158618
 GameObject:
   m_ObjectHideFlags: 0
@@ -62825,7 +64481,7 @@ Camera:
     serializedVersion: 2
     m_Bits: 128
   m_RenderingPath: -1
-  m_TargetTexture: {fileID: 2055627093}
+  m_TargetTexture: {fileID: 1953952571}
   m_TargetDisplay: 0
   m_TargetEye: 3
   m_HDR: 0
@@ -63714,43 +65370,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2048259940}
   m_CullTransparentMesh: 1
---- !u!84 &2055627093
-RenderTexture:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: RT_HeroeRig
-  m_ImageContentsHash:
-    serializedVersion: 2
-    Hash: 00000000000000000000000000000000
-  m_IsAlphaChannelOptional: 0
-  serializedVersion: 6
-  m_Width: 833
-  m_Height: 1055
-  m_AntiAliasing: 1
-  m_MipCount: -1
-  m_DepthStencilFormat: 90
-  m_ColorFormat: 4
-  m_MipMap: 0
-  m_GenerateMips: 1
-  m_SRGB: 1
-  m_UseDynamicScale: 0
-  m_UseDynamicScaleExplicit: 0
-  m_BindMS: 0
-  m_EnableCompatibleFormat: 1
-  m_EnableRandomWrite: 0
-  m_TextureSettings:
-    serializedVersion: 2
-    m_FilterMode: 1
-    m_Aniso: 1
-    m_MipBias: 0
-    m_WrapU: 1
-    m_WrapV: 1
-    m_WrapW: 1
-  m_Dimension: 2
-  m_VolumeDepth: 1
-  m_ShadowSamplingMode: 2
 --- !u!1 &2064856586
 GameObject:
   m_ObjectHideFlags: 0

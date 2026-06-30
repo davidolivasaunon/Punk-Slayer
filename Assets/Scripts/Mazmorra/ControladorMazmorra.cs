@@ -104,7 +104,7 @@ public class ControladorMazmorra : MonoBehaviour
             {
                 id = id,
                 nivelSuperado = 0,
-                intentos = MAX_INTENTOS_MAZMORRA,
+                intentos = IntentosMaximos(),
                 fechaReset = ""
             };
             gameManager.Mazmorras.Add(estado);
@@ -112,7 +112,7 @@ public class ControladorMazmorra : MonoBehaviour
 
         // Sanea valores por si vinieran corruptos de un save manipulado.
         estado.nivelSuperado = Mathf.Max(0, estado.nivelSuperado);
-        estado.intentos = Mathf.Clamp(estado.intentos, 0, MAX_INTENTOS_MAZMORRA);
+        estado.intentos = Mathf.Clamp(estado.intentos, 0, IntentosMaximos());
 
         if (ComprobarResetDiario(estado))
             GuardarPartida();
@@ -130,6 +130,16 @@ public class ControladorMazmorra : MonoBehaviour
     {
         EstadoMazmorra e = ObtenerEstado(id);
         return e != null ? e.intentos : 0;
+    }
+
+    // Intentos diarios MÁXIMOS efectivos: base + extra del árbol de Investigación,
+    // con tope duro en 5 (rama "Acceso Prioritario"). Es lo que rellena el reset diario.
+    public int IntentosMaximos()
+    {
+        int extra = 0;
+        if (GestorInvestigacion.Instance != null)
+            extra = (int)System.Math.Round(GestorInvestigacion.Instance.ObtenerReduccion(TipoEfectoInvestigacion.IntentosMazmorraExtra));
+        return Mathf.Clamp(MAX_INTENTOS_MAZMORRA + extra, MAX_INTENTOS_MAZMORRA, 5);
     }
 
     // Si se puede jugar AHORA (respeta el flag de test intentosInfinitos).
@@ -319,7 +329,7 @@ public class ControladorMazmorra : MonoBehaviour
         string hoy = System.DateTime.UtcNow.ToString("yyyy-MM-dd");
         if (estado.fechaReset != hoy)
         {
-            estado.intentos = MAX_INTENTOS_MAZMORRA;
+            estado.intentos = IntentosMaximos();
             estado.fechaReset = hoy;
             return true;
         }

@@ -60,7 +60,8 @@ public class GameManager : MonoBehaviour
     [Header("Sistema Punk Slayer")]
     public int nivelActual = 1;
     public int punksDerrotados = 0;
-    public const int PUNKS_PARA_JEFE = 10;
+    public const int PUNKS_PARA_JEFE = 10;                 // base; la Investigación lo reduce
+    private int punksParaJefeActual = PUNKS_PARA_JEFE;     // valor efectivo (recalculado en AplicarMejorasGlobalesCompradas)
 
     [Header("Balance Vida Enemigos")]
     [SerializeField] private double vidaBaseEnemigo = 10;
@@ -583,7 +584,7 @@ public class GameManager : MonoBehaviour
         // Si estás en el piso máximo, sí estás progresando
         punksDerrotados++;
 
-        if (punksDerrotados >= PUNKS_PARA_JEFE)
+        if (punksDerrotados >= punksParaJefeActual)
         {
             punksDerrotados = 0;
 
@@ -698,7 +699,8 @@ public class GameManager : MonoBehaviour
         if (esJefe)
         {
             vida *= multiplicadorVidaBoss;
-            vida *= ObtenerFactorVidaJefe();   // ← NUEVO: reducción por amuleto
+            vida *= ObtenerFactorVidaJefe();                // amuleto (cap -90%)
+            vida *= ObtenerFactorVidaJefeInvestigacion();   // investigación (factor propio, cap -50%)
         }
 
         if (double.IsNaN(vida) || double.IsInfinity(vida) || vida < 1)
@@ -1456,12 +1458,20 @@ public class GameManager : MonoBehaviour
             : 0.0;
     }
 
-    // Factor de vida máxima de jefes (0.25..1.0). Máx -75% con tope de 75 niveles.
+    // Factor de vida máxima de jefes por AMULETOS (cap -90%). La Investigación va aparte.
     public double ObtenerFactorVidaJefe()
     {
         double reduccion = Math.Min(
-            ObtenerReduccionAmuletos(TipoEfectoAmuletoPrestigio.ReduccionVidaMaximaJefe)
-            + ObtenerReduccionInvestigacion(TipoEfectoInvestigacion.ReduccionVidaJefe), 0.9);
+            ObtenerReduccionAmuletos(TipoEfectoAmuletoPrestigio.ReduccionVidaMaximaJefe), 0.9);
+        return 1.0 - reduccion;
+    }
+
+    // Factor multiplicativo SEPARADO de la Investigación (1.0..0.5). Se aplica ENCIMA
+    // del amuleto: vida = base * factorAmuleto * factorInvestigacion. Cap propio -50%.
+    public double ObtenerFactorVidaJefeInvestigacion()
+    {
+        double reduccion = Math.Min(
+            ObtenerReduccionInvestigacion(TipoEfectoInvestigacion.ReduccionVidaJefe), 0.5);
         return 1.0 - reduccion;
     }
 
@@ -1717,6 +1727,26 @@ public class GameManager : MonoBehaviour
                 }
             }
         }
+
+        // ── Aportación del árbol de Investigación "La Red" (campaña/clic) ──
+        // Suman a los acumuladores; los clamps de abajo acotan los rangos.
+        punksParaJefeActual = PUNKS_PARA_JEFE;
+        if (GestorInvestigacion.Instance != null)
+        {
+            probabilidadCriticoClickActual += GestorInvestigacion.Instance.ObtenerReduccion(TipoEfectoInvestigacion.ProbCriticoClic);
+            multiplicadorCriticoClickActual += GestorInvestigacion.Instance.ObtenerReduccion(TipoEfectoInvestigacion.DanoCriticoClic);
+            autoClicksPorSegundo += GestorInvestigacion.Instance.ObtenerReduccion(TipoEfectoInvestigacion.AutoClickPasivo);
+            porcentajeDpsGlobalAlClick += GestorInvestigacion.Instance.ObtenerReduccion(TipoEfectoInvestigacion.ClicPorcentajeDpsPasivo);
+            bonusHorasMaximasOffline += GestorInvestigacion.Instance.ObtenerReduccion(TipoEfectoInvestigacion.HorasOfflineExtra);
+
+            // Ganancia offline: factor multiplicativo del árbol (1 + Σ niveles·valor).
+            multiplicadorGananciasOfflineMejoras *= GestorInvestigacion.Instance.ObtenerFactor(TipoEfectoInvestigacion.MultiplicadorGananciaOffline);
+
+            // Enemigos por oleada: baja desde PUNKS_PARA_JEFE, con suelo en 2.
+            int reduccionPunks = (int)System.Math.Round(GestorInvestigacion.Instance.ObtenerReduccion(TipoEfectoInvestigacion.ReduccionPunksParaJefe));
+            punksParaJefeActual = Mathf.Max(2, PUNKS_PARA_JEFE - reduccionPunks);
+        }
+
         probabilidadCriticoClickActual = Mathf.Clamp01((float)probabilidadCriticoClickActual);
         multiplicadorCriticoClickActual = System.Math.Max(1.0, multiplicadorCriticoClickActual);
         autoClicksPorSegundo = System.Math.Max(0.0, autoClicksPorSegundo);
@@ -1927,7 +1957,7 @@ public class GameManager : MonoBehaviour
             else
             {
                 textoNivelProgreso.text =
-                    $"Piso {nivelActual}/{nivelMaximoDesbloqueado} ({punksDerrotados}/{PUNKS_PARA_JEFE})";
+                    $"Piso {nivelActual}/{nivelMaximoDesbloqueado} ({punksDerrotados}/{punksParaJefeActual})";
             }
         }
 

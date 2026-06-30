@@ -67,7 +67,7 @@ public class UIBotonMazmorra : MonoBehaviour
         if (disponible && textoPill != null && controlador != null)
         {
             int intentos = controlador.IntentosRestantes(idMazmorra);
-            textoPill.text = $"{intentos}/{ControladorMazmorra.MAX_INTENTOS_MAZMORRA}";
+            textoPill.text = $"{intentos}/{controlador.IntentosMaximos()}";
         }
     }
 }

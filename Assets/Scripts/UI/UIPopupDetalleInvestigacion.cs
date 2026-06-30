@@ -127,7 +127,8 @@ public class UIPopupDetalleInvestigacion : MonoBehaviour
             else if (maximo) textoEstado.text = "Nivel máximo";
             else if (investigando) textoEstado.text = $"Investigando… {FormatearTiempo(g.SegundosRestantes(nodo.id))}";
             else if (otraEnCurso) textoEstado.text = "Otra investigación en curso";
-            else textoEstado.text = "Disponible";
+            else if (puede) textoEstado.text = "Disponible";
+            else textoEstado.text = "Te faltan Núcleos";
         }
 
         if (botonInvestigar != null) botonInvestigar.interactable = puede;
@@ -157,12 +158,13 @@ public class UIPopupDetalleInvestigacion : MonoBehaviour
         return $"{signo}{total:0.#}% ({signo}{porNivel:0.#}%/nivel)";
     }
 
-    // Duración legible: "45s", "12m 30s", "2h 05m".
+    // Duración legible: "45s", "12m 30s", "2h 05m", "3d 04h".
     private static string FormatearTiempo(double seg)
     {
         if (seg <= 0) return "instantánea";
         int s = Mathf.CeilToInt((float)seg);
-        int h = s / 3600, m = (s % 3600) / 60, sec = s % 60;
+        int d = s / 86400, h = (s % 86400) / 3600, m = (s % 3600) / 60, sec = s % 60;
+        if (d > 0) return $"{d}d {h:00}h";
         if (h > 0) return $"{h}h {m:00}m";
         if (m > 0) return $"{m}m {sec:00}s";
         return $"{sec}s";

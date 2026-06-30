@@ -110,12 +110,13 @@ public class UINodoInvestigacion : MonoBehaviour
         if (panelPadre != null && nodo != null) panelPadre.AbrirDetalle(nodo);
     }
 
-    // mm:ss compacto (o h:mm si pasa de una hora).
+    // mm:ss compacto (o h:mm si pasa de una hora; d/h si pasa de un día).
     private static string FormatearCorto(double seg)
     {
         if (seg <= 0) return "0s";
         int s = Mathf.CeilToInt((float)seg);
-        int h = s / 3600, m = (s % 3600) / 60, sec = s % 60;
+        int d = s / 86400, h = (s % 86400) / 3600, m = (s % 3600) / 60, sec = s % 60;
+        if (d > 0) return $"{d}d {h:00}h";
         if (h > 0) return $"{h}:{m:00}h";
         return $"{m:0}:{sec:00}";
     }

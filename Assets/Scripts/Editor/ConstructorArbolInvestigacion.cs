@@ -15,7 +15,17 @@ using TMPro;
 //     4) Asigna prefabNodo/prefabLinea en todos los UIPanelInvestigacion de la escena
 //        y rellena los valores de recompensa de la mazmorra de Núcleos si están a 0.
 // · Los prefabs se guardan en Assets/Prefabs/Investigacion/.
-// · Reejecutarlo sobrescribe los prefabs y REESCRIBE el árbol del gestor.
+// · Reejecutarlo sobrescribe los prefabs y REESCRIBE el árbol (FUSIÓN por categoría:
+//   solo reemplaza los nodos de la categoría generada; conserva los demás árboles).
+//
+// ── PARA AÑADIR UN ÁRBOL NUEVO (p.ej. Heroe) ────────────────────────────────────
+//   1) Escribe un ConstruirArbolXxx() que devuelva NodoData[] con categoria=Heroe e
+//      ids con SU prefijo propio (p.ej. "h_dps_1"); EscribirArbolEnGestor ya fusiona.
+//   2) Añade su entrada en CONFIGS_ICONOS (prefijo + alias) para que AsignarIconos le
+//      ponga los sprites; deja las imágenes en su carpeta con el nombre de cada rama.
+//   3) Crea un MenuItem que llame a EscribirArbolEnGestor(ConstruirArbolXxx()) + AsignarIconos().
+//   4) En escena: un UIPanelInvestigacion con categoria=Heroe y el popup asignado.
+//   5) Si usa efectos nuevos, cabléalos en su sistema (como los inertes de Global).
 // ─────────────────────────────────────────────────────────────────────────────
 public static class ConstructorArbolInvestigacion
 {
@@ -23,12 +33,15 @@ public static class ConstructorArbolInvestigacion
     private const string RUTA_NODO = CARPETA + "/NodoInvestigacion.prefab";
     private const string RUTA_LINEA = CARPETA + "/LineaInvestigacion.prefab";
 
-    // ─── Datos del árbol de ejemplo (el diamante del boceto) ─────────────────────
+    // ─── Datos de un nodo a volcar en el GestorInvestigacion ─────────────────────
     private struct NodoData
     {
         public string id, nombre, descripcion;
+        public CategoriaInvestigacion categoria;
         public Vector2Int pos;
         public string[] prereqs;
+        public int reqPre;            // nivel requerido en los prerrequisitos
+        public bool reqMax;           // true = exige cada prereq a SU propio máximo
         public TipoEfectoInvestigacion efecto;
         public ModoEfectoInvestigacion modo;
         public double valor;
@@ -39,40 +52,116 @@ public static class ConstructorArbolInvestigacion
         public double factorDur;      // crecimiento de la duración por nivel
     }
 
-    private static NodoData[] Diamante()
+    // ─── Árbol GLOBAL "La Red" (8 anillos concéntricos) ─────────────────────────
+    // Ver Docs/Investigacion/Arbol-Global.md. Se genera por reglas: por anillo d,
+    // costeBase ×2.5^(d-1) y durBase ×2.2^(d-1); los radios núcleo (DPS/DPC/Oro)
+    // multiplican con valorPorNivel = objetivo^(1/5), objetivo = 2.0 + 0.5*(d-1)
+    // (A1 dobla, A8 ×5.5). Entre anillos, puerta "Overclock" que exige los 3 núcleos
+    // al máximo. Las ramas marcadas (Pendiente) son INERTES hasta cablear su efecto.
+    private struct Rama
     {
-        return new[]
-        {
-            new NodoData{ id="raiz", nombre="Núcleo Central", descripcion="Aumenta el DPS global de la campaña.",
-                pos=new Vector2Int(0,0), prereqs=new string[0],
-                efecto=TipoEfectoInvestigacion.MultiplicadorDpsGlobal, modo=ModoEfectoInvestigacion.Aditivo,
-                valor=0.10, nivelMax=10, costeBase=10, factor=1.5, duracionBase=300, factorDur=3.0 },
+        public string key, nombre, desc;
+        public TipoEfectoInvestigacion efecto;
+        public ModoEfectoInvestigacion modo;
+        public double valorFijo;   // para ramas no-núcleo; las núcleo usan ValorCore(d)
+        public bool core;
+        public int nivelMax;
+        public long costeBase1;
+        public double durBase1;
+        public int col;
+        public int[] tier;         // longitud 8; 0 = ausente en ese anillo, si no, el tier (romano)
+    }
 
-            new NodoData{ id="izq_arriba", nombre="Botín Ampliado", descripcion="Aumenta el oro que sueltan los enemigos.",
-                pos=new Vector2Int(-1,1), prereqs=new[]{"raiz"},
-                efecto=TipoEfectoInvestigacion.MultiplicadorOroGlobal, modo=ModoEfectoInvestigacion.Aditivo,
-                valor=0.08, nivelMax=10, costeBase=12, factor=1.5, duracionBase=600, factorDur=3.0 },
+    private static double ValorCore(int anillo)
+    {
+        double objetivo = 2.0 + 0.5 * (anillo - 1);   // multiplicador del nodo a 5 niveles
+        return System.Math.Pow(objetivo, 1.0 / 5.0);
+    }
 
-            new NodoData{ id="der_arriba", nombre="Golpe Crítico", descripcion="Aumenta el daño por clic.",
-                pos=new Vector2Int(1,1), prereqs=new[]{"raiz"},
-                efecto=TipoEfectoInvestigacion.MultiplicadorDpcGlobal, modo=ModoEfectoInvestigacion.Aditivo,
-                valor=0.12, nivelMax=10, costeBase=12, factor=1.5, duracionBase=600, factorDur=3.0 },
+    private static string Romano(int n)
+    {
+        string[] r = { "", "I", "II", "III", "IV", "V", "VI", "VII", "VIII" };
+        return (n >= 0 && n < r.Length) ? r[n] : n.ToString();
+    }
 
-            new NodoData{ id="izq_abajo", nombre="Reclutamiento", descripcion="Reduce el coste de los héroes.",
-                pos=new Vector2Int(-1,2), prereqs=new[]{"izq_arriba"},
-                efecto=TipoEfectoInvestigacion.ReduccionCosteHeroes, modo=ModoEfectoInvestigacion.Aditivo,
-                valor=0.02, nivelMax=10, costeBase=20, factor=1.6, duracionBase=1200, factorDur=2.5 },
+    private static NodoData[] ConstruirArbolGlobal()
+    {
+        const CategoriaInvestigacion CAT = CategoriaInvestigacion.Global;
+        var nodos = new System.Collections.Generic.List<NodoData>();
 
-            new NodoData{ id="der_abajo", nombre="Caza de Jefes", descripcion="Reduce la vida máxima de los jefes.",
-                pos=new Vector2Int(1,2), prereqs=new[]{"der_arriba"},
-                efecto=TipoEfectoInvestigacion.ReduccionVidaJefe, modo=ModoEfectoInvestigacion.Aditivo,
-                valor=0.02, nivelMax=10, costeBase=20, factor=1.6, duracionBase=1200, factorDur=2.5 },
-
-            new NodoData{ id="inferior", nombre="Sobrecarga", descripcion="Gran impulso al DPS global (rama final).",
-                pos=new Vector2Int(0,3), prereqs=new[]{"izq_abajo","der_abajo"},
-                efecto=TipoEfectoInvestigacion.MultiplicadorDpsGlobal, modo=ModoEfectoInvestigacion.Aditivo,
-                valor=0.20, nivelMax=5, costeBase=50, factor=1.7, duracionBase=1800, factorDur=2.5 },
+        // El primer anillo (tier I de cada rama) NO tiene prerrequisitos: está
+        // disponible desde el inicio. A partir de ahí cada anillo lo abre su puerta.
+        // Columnas (carriles) agrupadas por tema, izquierda→derecha:
+        //   Ofensiva/clic: dps0 dpc1 critp2 critd3 auto4 clicdps5
+        //   Economía/prog: oro6 heroe7 cinv8 tinv9
+        //   Utilidad/meta: vboss10 enem11 offh12 offm13 try14
+        // (Las puertas Overclock van centradas; el panel las pinta como barra ancha.)
+        Rama[] ramas = {
+            new Rama{ key="dps", nombre="Sobrecarga de Daño", desc="Multiplica el DPS global.", efecto=TipoEfectoInvestigacion.MultiplicadorDpsGlobal, modo=ModoEfectoInvestigacion.Multiplicativo, core=true, nivelMax=5, costeBase1=12, durBase1=150, col=0, tier=new[]{1,2,3,4,5,6,7,8} },
+            new Rama{ key="dpc", nombre="Pulso de Clic", desc="Multiplica el daño por clic.", efecto=TipoEfectoInvestigacion.MultiplicadorDpcGlobal, modo=ModoEfectoInvestigacion.Multiplicativo, core=true, nivelMax=5, costeBase1=12, durBase1=150, col=1, tier=new[]{1,2,3,4,5,6,7,8} },
+            new Rama{ key="critp", nombre="Algoritmo Crítico", desc="+ probabilidad de crítico de clic.", efecto=TipoEfectoInvestigacion.ProbCriticoClic, modo=ModoEfectoInvestigacion.Aditivo, valorFijo=0.015, nivelMax=5, costeBase1=16, durBase1=400, col=2, tier=new[]{0,1,0,2,0,3,0,4} },
+            new Rama{ key="critd", nombre="Daño Crítico", desc="+ daño de crítico de clic.", efecto=TipoEfectoInvestigacion.DanoCriticoClic, modo=ModoEfectoInvestigacion.Aditivo, valorFijo=0.15, nivelMax=5, costeBase1=16, durBase1=400, col=3, tier=new[]{0,0,1,0,2,0,3,0} },
+            new Rama{ key="auto", nombre="Macro Automática", desc="+ autoclicks por segundo.", efecto=TipoEfectoInvestigacion.AutoClickPasivo, modo=ModoEfectoInvestigacion.Aditivo, valorFijo=0.20, nivelMax=5, costeBase1=18, durBase1=450, col=4, tier=new[]{0,1,0,2,0,3,0,4} },
+            new Rama{ key="clicdps", nombre="Sinapsis de Clic", desc="El clic gana un % del DPS pasivo.", efecto=TipoEfectoInvestigacion.ClicPorcentajeDpsPasivo, modo=ModoEfectoInvestigacion.Aditivo, valorFijo=0.02, nivelMax=5, costeBase1=22, durBase1=500, col=5, tier=new[]{0,0,0,1,0,0,2,0} },
+            new Rama{ key="oro", nombre="Saqueo de Datos", desc="Multiplica el oro de enemigos.", efecto=TipoEfectoInvestigacion.MultiplicadorOroGlobal, modo=ModoEfectoInvestigacion.Multiplicativo, core=true, nivelMax=5, costeBase1=10, durBase1=120, col=6, tier=new[]{1,2,3,4,5,6,7,8} },
+            new Rama{ key="heroe", nombre="Reclutamiento Optimizado", desc="Reduce el coste de los héroes.", efecto=TipoEfectoInvestigacion.ReduccionCosteHeroes, modo=ModoEfectoInvestigacion.Aditivo, valorFijo=0.01, nivelMax=5, costeBase1=20, durBase1=360, col=7, tier=new[]{0,0,1,0,2,0,3,0} },
+            new Rama{ key="cinv", nombre="Compilador Eficiente", desc="Reduce el coste de investigar (máx -50%).", efecto=TipoEfectoInvestigacion.ReduccionCosteInvestigacion, modo=ModoEfectoInvestigacion.Aditivo, valorFijo=0.02, nivelMax=5, costeBase1=24, durBase1=600, col=8, tier=new[]{0,0,1,2,3,4,5,0} },
+            new Rama{ key="tinv", nombre="Overclock de Cómputo", desc="Reduce el tiempo de investigar (máx -50%).", efecto=TipoEfectoInvestigacion.ReduccionTiempoInvestigacion, modo=ModoEfectoInvestigacion.Aditivo, valorFijo=0.02, nivelMax=5, costeBase1=30, durBase1=700, col=9, tier=new[]{0,0,0,1,2,3,4,5} },
+            new Rama{ key="vboss", nombre="Rompe-Firewalls", desc="Reduce la vida de los jefes (factor propio, máx -50%).", efecto=TipoEfectoInvestigacion.ReduccionVidaJefe, modo=ModoEfectoInvestigacion.Aditivo, valorFijo=0.02, nivelMax=5, costeBase1=20, durBase1=300, col=10, tier=new[]{0,1,2,3,4,5,0,0} },
+            new Rama{ key="enem", nombre="Cribado de Punks", desc="Reduce los enemigos por oleada (mín 2).", efecto=TipoEfectoInvestigacion.ReduccionPunksParaJefe, modo=ModoEfectoInvestigacion.Aditivo, valorFijo=1, nivelMax=1, costeBase1=100, durBase1=1200, col=11, tier=new[]{1,2,3,4,5,6,7,8} },
+            new Rama{ key="offh", nombre="Búfer Persistente", desc="+ horas máximas de acumulación offline.", efecto=TipoEfectoInvestigacion.HorasOfflineExtra, modo=ModoEfectoInvestigacion.Aditivo, valorFijo=1.0, nivelMax=5, costeBase1=20, durBase1=500, col=12, tier=new[]{0,0,0,0,1,0,2,0} },
+            new Rama{ key="offm", nombre="Minería Latente", desc="+ ganancia offline.", efecto=TipoEfectoInvestigacion.MultiplicadorGananciaOffline, modo=ModoEfectoInvestigacion.Aditivo, valorFijo=0.05, nivelMax=5, costeBase1=26, durBase1=600, col=13, tier=new[]{0,0,0,0,0,1,0,2} },
+            new Rama{ key="try", nombre="Acceso Prioritario", desc="+ intentos de mazmorra (máx 5).", efecto=TipoEfectoInvestigacion.IntentosMazmorraExtra, modo=ModoEfectoInvestigacion.Aditivo, valorFijo=1, nivelMax=1, costeBase1=80, durBase1=120, col=14, tier=new[]{0,0,0,0,0,1,0,2} },
         };
+
+        foreach (Rama r in ramas)
+            for (int d = 1; d <= 8; d++)
+            {
+                int tier = r.tier[d - 1];
+                if (tier == 0) continue;
+
+                long costeBase = (long)System.Math.Round(r.costeBase1 * System.Math.Pow(2.5, d - 1));
+                double durBase = r.durBase1 * System.Math.Pow(2.2, d - 1);
+                double valor = r.core ? ValorCore(d) : r.valorFijo;
+                string[] prereqs = (d == 1) ? new string[0] : new[]{ "g_oc_" + (d - 1) };
+
+                nodos.Add(new NodoData{
+                    id = "g_" + r.key + "_" + tier,
+                    nombre = r.nombre + " " + Romano(tier),
+                    descripcion = r.desc,
+                    categoria = CAT,
+                    pos = new Vector2Int(r.col, 2 * d - 1),
+                    prereqs = prereqs, reqPre = 1,
+                    efecto = r.efecto, modo = r.modo, valor = valor, nivelMax = r.nivelMax,
+                    costeBase = costeBase, factor = 1.5, duracionBase = durBase, factorDur = 1.6 });
+            }
+
+        // Puertas "Overclock" entre anillos (1→2 … 7→8): requieren TODO el anillo al
+        // máximo (cada rama presente en ese anillo, a su propio tope). Se usa el modo
+        // requierePrereqsAlMaximo porque las ramas tienen topes distintos (núcleos 5, enem/try 1).
+        for (int d = 1; d <= 7; d++)
+        {
+            var pre = new System.Collections.Generic.List<string>();
+            foreach (Rama r in ramas)
+            {
+                int tier = r.tier[d - 1];
+                if (tier != 0) pre.Add("g_" + r.key + "_" + tier);
+            }
+
+            long costeBase = (long)System.Math.Round(150 * System.Math.Pow(2.5, d - 1));
+            double durBase = 1800 * System.Math.Pow(2.2, d - 1);
+            nodos.Add(new NodoData{
+                id = "g_oc_" + d,
+                nombre = "Overclock v" + (d + 1) + ".0",
+                descripcion = "Abre el siguiente anillo. Requiere TODO el anillo " + d + " al máximo.",
+                categoria = CAT,
+                pos = new Vector2Int(0, 2 * d),
+                prereqs = pre.ToArray(), reqPre = 5, reqMax = true,
+                efecto = TipoEfectoInvestigacion.Ninguno, modo = ModoEfectoInvestigacion.Aditivo,
+                valor = 0, nivelMax = 1, costeBase = costeBase, factor = 1.5, duracionBase = durBase, factorDur = 1.0 });
+        }
+
+        return nodos.ToArray();
     }
 
     [MenuItem("Punk Slayer/Investigación/Generar prefabs + árbol de ejemplo")]
@@ -84,7 +173,8 @@ public static class ConstructorArbolInvestigacion
         GameObject prefabNodo = CargarOCrear(RUTA_NODO, CrearPrefabNodo);
         GameObject prefabLinea = CargarOCrear(RUTA_LINEA, CrearPrefabLinea);
 
-        int nodos = EscribirArbolEnGestor(Diamante());
+        int nodos = EscribirArbolEnGestor(ConstruirArbolGlobal());
+        AsignarIconos(); // reescribir pone icono=null; los volvemos a cablear por id
         int paneles = CablearPaneles(prefabNodo, prefabLinea);
         bool mazmorra = AjustarRecompensaNucleos();
 
@@ -94,7 +184,7 @@ public static class ConstructorArbolInvestigacion
         Debug.Log(
             "[ConstructorArbolInvestigacion] ✔ Listo.\n" +
             $"· Prefabs: {RUTA_NODO} y {RUTA_LINEA} (reutilizados si ya existían)\n" +
-            $"· Árbol de ejemplo: {nodos} nodos (con duraciones) escritos en GestorInvestigacion.\n" +
+            $"· Árbol GLOBAL 'La Red': {nodos} nodos (8 anillos) escritos en GestorInvestigacion.\n" +
             $"· Paneles cableados (prefabNodo/prefabLinea): {paneles}.\n" +
             $"· Recompensa de la mazmorra de Núcleos ajustada: {(mazmorra ? "sí (50 base, x1.18)" : "no encontrada/ya tenía valores")}.\n\n" +
             "RECUERDA: crea el popup de detalle (UIPopupDetalleInvestigacion) y asígnalo en " +
@@ -103,12 +193,133 @@ public static class ConstructorArbolInvestigacion
 
     // Reescribe SOLO el árbol del gestor (con sus duraciones). No toca prefabs ni paneles:
     // úsalo tras ajustar costes/duraciones sin perder tu prefab personalizado.
-    [MenuItem("Punk Slayer/Investigación/Reescribir SOLO el árbol de ejemplo")]
+    [MenuItem("Punk Slayer/Investigación/Reescribir SOLO el árbol Global")]
     public static void ReescribirArbol()
     {
-        int nodos = EscribirArbolEnGestor(Diamante());
+        int nodos = EscribirArbolEnGestor(ConstruirArbolGlobal());
         AssetDatabase.SaveAssets();
+        AsignarIconos(); // reescribir pone icono=null; los volvemos a cablear por id
         Debug.Log($"[ConstructorArbolInvestigacion] ✔ Árbol reescrito: {nodos} nodos (no se han tocado prefabs).");
+    }
+
+    // ─── Asignar iconos a los nodos desde Assets/UI/Investigación ────────────────
+    // Recorre los nodos del gestor, deduce su RAMA a partir del id ({prefijo}{rama}_{tier})
+    // y le pone el sprite cuyo nombre de archivo coincide con la rama. Multi-árbol: cada
+    // categoría tiene su entrada en CONFIGS_ICONOS (prefijo de id + alias de nombres).
+    // No hace falta que las texturas estén importadas como Sprite: si no lo están, se
+    // reconfigura el importer automáticamente.
+    private struct ConfigIconos
+    {
+        public string prefijo;                                            // prefijo de los ids de ese árbol
+        public System.Collections.Generic.Dictionary<string, string> alias; // rama → nombre de archivo (si difiere)
+    }
+
+    // Config de iconos POR ÁRBOL. Para añadir un árbol nuevo, suma aquí su entrada.
+    private static readonly ConfigIconos[] CONFIGS_ICONOS =
+    {
+        // Global "La Red": ids g_{rama}_{tier} y g_oc_{d}. Imágenes en Assets/UI/Investigación.
+        new ConfigIconos
+        {
+            prefijo = "g_",
+            alias = new System.Collections.Generic.Dictionary<string, string>
+            {
+                { "clicdps", "clickdps" },
+                { "oc", "overclock" },
+            },
+        },
+        // Futuros árboles (Heroe/Habilidades/Pvp): añade { prefijo, alias } aquí.
+    };
+
+    [MenuItem("Punk Slayer/Investigación/Asignar iconos desde carpeta")]
+    public static void AsignarIconos()
+    {
+        GestorInvestigacion gestor = Object.FindFirstObjectByType<GestorInvestigacion>(FindObjectsInactive.Include);
+        if (gestor == null)
+        {
+            Debug.LogWarning("[ConstructorArbolInvestigacion] No hay GestorInvestigacion en la escena; no se asignan iconos.");
+            return;
+        }
+
+        SerializedObject so = new SerializedObject(gestor);
+        SerializedProperty lista = so.FindProperty("nodos");
+        if (lista == null) { Debug.LogWarning("No se encontró el campo 'nodos'."); return; }
+
+        int asignados = 0, sinIcono = 0;
+        var noEncontradas = new System.Collections.Generic.SortedSet<string>();
+        var cache = new System.Collections.Generic.Dictionary<string, Sprite>();
+
+        for (int i = 0; i < lista.arraySize; i++)
+        {
+            SerializedProperty e = lista.GetArrayElementAtIndex(i);
+            string id = e.FindPropertyRelative("id").stringValue;
+
+            // Busca la config cuyo prefijo de id casa y deriva la rama (+ alias de archivo).
+            string archivo = null;
+            foreach (ConfigIconos cfg in CONFIGS_ICONOS)
+            {
+                string rama = RamaDeId(id, cfg.prefijo);
+                if (rama == null) continue;
+                archivo = cfg.alias != null && cfg.alias.TryGetValue(rama, out string a) ? a : rama;
+                break;
+            }
+            if (archivo == null) continue;
+
+            if (!cache.TryGetValue(archivo, out Sprite sprite))
+            {
+                sprite = CargarSpritePorNombre(archivo);
+                cache[archivo] = sprite;
+            }
+
+            if (sprite == null) { noEncontradas.Add(archivo + ".png"); sinIcono++; continue; }
+
+            e.FindPropertyRelative("icono").objectReferenceValue = sprite;
+            asignados++;
+        }
+
+        so.ApplyModifiedProperties();
+        EditorSceneManager.MarkSceneDirty(gestor.gameObject.scene);
+        AssetDatabase.SaveAssets();
+
+        string aviso = noEncontradas.Count == 0
+            ? ""
+            : "\n· NO encontradas (revisa el nombre en Assets/UI/Investigación): " + string.Join(", ", noEncontradas);
+        Debug.Log(
+            $"[ConstructorArbolInvestigacion] ✔ Iconos asignados a {asignados} nodo(s)." +
+            (sinIcono > 0 ? $" {sinIcono} nodo(s) sin icono." : "") + aviso);
+    }
+
+    // {prefijo}{rama}_{tier} → rama. Ej.: id "g_oc_1" con prefijo "g_" → "oc".
+    // Devuelve null si el id no empieza por ese prefijo o no tiene forma rama_tier.
+    private static string RamaDeId(string id, string prefijo)
+    {
+        if (string.IsNullOrEmpty(id) || string.IsNullOrEmpty(prefijo) || !id.StartsWith(prefijo)) return null;
+        string resto = id.Substring(prefijo.Length);   // "dps_3", "clicdps_4", "oc_1"…
+        int us = resto.LastIndexOf('_');
+        if (us <= 0) return null;
+        return resto.Substring(0, us);                 // "dps" / "clicdps" / "oc"
+    }
+
+    // Busca una textura cuyo nombre de archivo (sin extensión) sea EXACTAMENTE el dado,
+    // se asegura de que esté importada como Sprite y la devuelve. null si no existe.
+    private static Sprite CargarSpritePorNombre(string nombreBase)
+    {
+        foreach (string guid in AssetDatabase.FindAssets(nombreBase + " t:Texture2D"))
+        {
+            string ruta = AssetDatabase.GUIDToAssetPath(guid);
+            if (!string.Equals(System.IO.Path.GetFileNameWithoutExtension(ruta), nombreBase,
+                    System.StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            if (AssetImporter.GetAtPath(ruta) is TextureImporter ti && ti.textureType != TextureImporterType.Sprite)
+            {
+                ti.textureType = TextureImporterType.Sprite;
+                ti.SaveAndReimport();
+            }
+
+            Sprite s = AssetDatabase.LoadAssetAtPath<Sprite>(ruta);
+            if (s != null) return s;
+        }
+        return null;
     }
 
     // Fuerza la regeneración de los prefabs por defecto (SOBRESCRIBE los actuales).
@@ -390,6 +601,9 @@ public static class ConstructorArbolInvestigacion
     }
 
     // ─── 3) Escribir el árbol en el GestorInvestigacion ──────────────────────────
+    // FUSIONA por categoría: reemplaza solo los nodos de las categorías presentes en
+    // 'datos' y CONSERVA intactos los árboles de las demás categorías. Así cada árbol
+    // se regenera de forma independiente sin pisar a los otros.
     private static int EscribirArbolEnGestor(NodoData[] datos)
     {
         GestorInvestigacion gestor = Object.FindFirstObjectByType<GestorInvestigacion>(FindObjectsInactive.Include);
@@ -403,9 +617,22 @@ public static class ConstructorArbolInvestigacion
         SerializedProperty lista = so.FindProperty("nodos");
         if (lista == null) { Debug.LogWarning("No se encontró el campo 'nodos'."); return 0; }
 
-        lista.arraySize = datos.Length;
+        // Categorías que vamos a reescribir (las presentes en 'datos').
+        var categorias = new System.Collections.Generic.HashSet<int>();
+        foreach (NodoData d in datos) categorias.Add((int)d.categoria);
+
+        // 1) Borra (de atrás a delante) los nodos existentes de ESAS categorías.
+        for (int i = lista.arraySize - 1; i >= 0; i--)
+        {
+            int cat = lista.GetArrayElementAtIndex(i).FindPropertyRelative("categoria").enumValueIndex;
+            if (categorias.Contains(cat)) lista.DeleteArrayElementAtIndex(i);
+        }
+
+        // 2) Anexa los nodos nuevos al final (los de otras categorías quedan intactos).
+        int baseIdx = lista.arraySize;
+        lista.arraySize = baseIdx + datos.Length;
         for (int i = 0; i < datos.Length; i++)
-            ConfigurarNodo(lista.GetArrayElementAtIndex(i), datos[i]);
+            ConfigurarNodo(lista.GetArrayElementAtIndex(baseIdx + i), datos[i]);
 
         so.ApplyModifiedProperties();
         EditorSceneManager.MarkSceneDirty(gestor.gameObject.scene);
@@ -418,14 +645,15 @@ public static class ConstructorArbolInvestigacion
         e.FindPropertyRelative("nombre").stringValue = d.nombre;
         e.FindPropertyRelative("descripcion").stringValue = d.descripcion;
         e.FindPropertyRelative("icono").objectReferenceValue = null;
-        e.FindPropertyRelative("categoria").enumValueIndex = (int)CategoriaInvestigacion.Global;
+        e.FindPropertyRelative("categoria").enumValueIndex = (int)d.categoria;
 
         SerializedProperty pre = e.FindPropertyRelative("prerequisitos");
         pre.arraySize = d.prereqs.Length;
         for (int k = 0; k < d.prereqs.Length; k++)
             pre.GetArrayElementAtIndex(k).stringValue = d.prereqs[k];
 
-        e.FindPropertyRelative("nivelRequeridoPrereq").intValue = 1;
+        e.FindPropertyRelative("nivelRequeridoPrereq").intValue = Mathf.Max(1, d.reqPre);
+        e.FindPropertyRelative("requierePrereqsAlMaximo").boolValue = d.reqMax;
         e.FindPropertyRelative("tipoEfecto").enumValueIndex = (int)d.efecto;
         e.FindPropertyRelative("modoEfecto").enumValueIndex = (int)d.modo;
         e.FindPropertyRelative("valorPorNivel").doubleValue = d.valor;

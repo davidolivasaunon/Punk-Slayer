@@ -181,7 +181,8 @@ public class UIMazmorra : MonoBehaviour
         if (textoIntentos != null)
         {
             int intentos = controlador != null ? controlador.IntentosRestantes(idMazmorra) : 0;
-            textoIntentos.text = $"{intentos}/{ControladorMazmorra.MAX_INTENTOS_MAZMORRA}";
+            int maximo = controlador != null ? controlador.IntentosMaximos() : ControladorMazmorra.MAX_INTENTOS_MAZMORRA;
+            textoIntentos.text = $"{intentos}/{maximo}";
         }
 
         if (textoNivel != null) textoNivel.text = nivelSeleccionado.ToString();

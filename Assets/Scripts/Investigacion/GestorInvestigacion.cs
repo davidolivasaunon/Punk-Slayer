@@ -118,7 +118,17 @@ public class GestorInvestigacion : MonoBehaviour
         {
             string pre = nodo.prerequisitos[i];
             if (string.IsNullOrWhiteSpace(pre)) continue;
-            if (ObtenerNivel(pre) < nivelRequerido) return false;
+
+            // Modo "anillo entero maxeado": cada prereq debe estar a SU propio máximo
+            // (las ramas tienen topes distintos: núcleos a 5, enem/try a 1).
+            int objetivo = nivelRequerido;
+            if (nodo.requierePrereqsAlMaximo)
+            {
+                NodoInvestigacion previo = ObtenerNodo(pre);
+                objetivo = previo != null ? Mathf.Max(1, previo.nivelMaximo) : nivelRequerido;
+            }
+
+            if (ObtenerNivel(pre) < objetivo) return false;
         }
         return true;
     }
@@ -160,6 +170,10 @@ public class GestorInvestigacion : MonoBehaviour
             coste = costeBaseSeguro * Math.Pow(factor, nivelActual);
         }
 
+        // Descuento del árbol (Compilador Eficiente): cap -50%, excluyendo el propio nodo.
+        double redCoste = Math.Min(ObtenerReduccion(TipoEfectoInvestigacion.ReduccionCosteInvestigacion, idExcluir: id), 0.5);
+        coste *= (1.0 - redCoste);
+
         if (double.IsNaN(coste) || coste <= 0) return costeBaseSeguro;
         if (double.IsInfinity(coste) || coste >= long.MaxValue) return long.MaxValue;
         return Math.Max(1, (long)Math.Ceiling(coste));
@@ -175,6 +189,11 @@ public class GestorInvestigacion : MonoBehaviour
 
         double dur = Math.Max(0.0, nodo.duracionBaseSegundos)
                      * Math.Pow(Math.Max(1.0, nodo.factorDuracion), ObtenerNivel(id));
+
+        // Descuento de tiempo del árbol (Overclock de Cómputo): cap -50%, excluyendo el propio nodo.
+        double redTiempo = Math.Min(ObtenerReduccion(TipoEfectoInvestigacion.ReduccionTiempoInvestigacion, idExcluir: id), 0.5);
+        dur *= (1.0 - redTiempo);
+
         dur *= Mathf.Max(0f, multiplicadorDuracionDebug);
 
         if (double.IsNaN(dur) || dur < 0) return 0.0;
@@ -298,7 +317,7 @@ public class GestorInvestigacion : MonoBehaviour
 
     // Reducción aditiva acumulada (Σ nivel*valor) de un efecto reductor. El llamante
     // la acota (p.ej. máx 0.9). Pasa filtrarHabilidad=true para los efectos de CD.
-    public double ObtenerReduccion(TipoEfectoInvestigacion tipo, TipoHabilidadActiva habilidad = TipoHabilidadActiva.LluviaDeGolpes, bool filtrarHabilidad = false)
+    public double ObtenerReduccion(TipoEfectoInvestigacion tipo, TipoHabilidadActiva habilidad = TipoHabilidadActiva.LluviaDeGolpes, bool filtrarHabilidad = false, string idExcluir = null)
     {
         double reduccion = 0.0;
         if (nodos == null) return 0.0;
@@ -308,6 +327,7 @@ public class GestorInvestigacion : MonoBehaviour
             NodoInvestigacion nodo = nodos[i];
             if (nodo == null || nodo.tipoEfecto != tipo) continue;
             if (filtrarHabilidad && nodo.habilidadObjetivo != habilidad) continue;
+            if (idExcluir != null && nodo.id == idExcluir) continue;
 
             int nivel = ObtenerNivel(nodo.id);
             if (nivel <= 0) continue;
