@@ -20,6 +20,19 @@ public class ResultadoMazmorra
 // Qué suelta una mazmorra al completar/barrer un nivel.
 public enum TipoRecompensaMazmorra { Equipo, Nucleos }
 
+// Nombres para la UI (evita que cada pantalla tenga que mapear el enum por su cuenta).
+public static class TipoRecompensaMazmorraExtensiones
+{
+    public static string NombreDisplay(this TipoRecompensaMazmorra tipo)
+    {
+        switch (tipo)
+        {
+            case TipoRecompensaMazmorra.Nucleos: return "Núcleos de datos";
+            default: return "Equipamiento";
+        }
+    }
+}
+
 // Configuración de recompensa POR mazmorra (por id). Si una mazmorra no aparece en
 // la lista del controlador, por defecto suelta Equipo (mazmorra clásica).
 [Serializable]
@@ -263,24 +276,30 @@ public class ControladorMazmorra : MonoBehaviour
         }
     }
 
-    // Calcula y entrega los Núcleos del nivel: base * factor^(nivel-1). Suma al GameManager.
-    private long GenerarRecompensaNucleos(string id, int nivel)
+    // Calcula (SIN entregar) los Núcleos que soltaría un nivel: base * factor^(nivel-1).
+    // Público para que la UI pueda previsualizar la recompensa del nivel seleccionado.
+    public long PreviewNucleos(string id, int nivel)
     {
         ConfigRecompensaMazmorra cfg = ConfigDe(id);
         long baseN = cfg != null ? Math.Max(1, cfg.nucleosBase) : 50;
         double factor = cfg != null ? Math.Max(1.0, cfg.nucleosFactor) : 1.18;
 
         double cantidad = baseN * Math.Pow(factor, Mathf.Max(0, nivel - 1));
-        long ganados = (double.IsInfinity(cantidad) || cantidad >= long.MaxValue)
+        return (double.IsInfinity(cantidad) || cantidad >= long.MaxValue)
             ? long.MaxValue
             : Math.Max(1, (long)Math.Floor(cantidad));
+    }
 
+    // Calcula y ENTREGA los Núcleos del nivel. Suma al GameManager.
+    private long GenerarRecompensaNucleos(string id, int nivel)
+    {
+        long ganados = PreviewNucleos(id, nivel);
         if (gameManager != null) gameManager.AnadirNucleos(ganados);
         return ganados;
     }
 
     // Tipo de recompensa de una mazmorra (Equipo por defecto si no está configurada).
-    private TipoRecompensaMazmorra TipoRecompensaDe(string id)
+    public TipoRecompensaMazmorra TipoRecompensaDe(string id)
     {
         ConfigRecompensaMazmorra cfg = ConfigDe(id);
         return cfg != null ? cfg.tipo : TipoRecompensaMazmorra.Equipo;

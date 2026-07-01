@@ -36,12 +36,26 @@ public class UIMazmorra : MonoBehaviour
     [Header("Selector de nivel")]
     [SerializeField] private TextMeshProUGUI textoNivel;        // número grande
     [SerializeField] private TextMeshProUGUI textoEstadoNivel;  // "no superado"/"superado"
+    [Tooltip("Color del estado cuando el nivel NO está superado (rojo neón).")]
+    [SerializeField] private Color colorNoSuperado = new Color(1f, 0.18f, 0.18f);
+    [Tooltip("Color del estado cuando el nivel YA está superado (verde neón).")]
+    [SerializeField] private Color colorSuperado = new Color(0.22f, 1f, 0.35f);
     [SerializeField] private Button botonMenos;
     [SerializeField] private Button botonMas;
 
     [Header("Botón principal")]
     [SerializeField] private Button botonPrincipal;             // Pelear / Barrido
     [SerializeField] private TextMeshProUGUI textoBotonPrincipal;
+    [Tooltip("Icono dentro del botón; cambia junto con el texto Pelear/Barrido.")]
+    [SerializeField] private Image iconoBotonPrincipal;
+    [Tooltip("Icono del estado Pelear (nivel nuevo).")]
+    [SerializeField] private Sprite spritePelear;
+    [Tooltip("Icono del estado Barrido (nivel ya superado).")]
+    [SerializeField] private Sprite spriteBarrido;
+
+    [Header("Recompensa Núcleos (solo mazmorra de moneda)")]
+    [Tooltip("Preview en la pantalla de detalle (ej. \"Recompensa: +500 Núcleos de Datos\"). Déjalo SIN asignar en mazmorras de equipo.")]
+    [SerializeField] private TextMeshProUGUI textoRecompensaNucleos;
 
     [Header("Tabla de botín (mockup 3)")]
     [SerializeField] private Button botonVerBotin;
@@ -189,11 +203,30 @@ public class UIMazmorra : MonoBehaviour
 
         bool esNuevo = (nivelSeleccionado == nivelABatir);
         if (textoEstadoNivel != null)
+        {
             textoEstadoNivel.text = esNuevo ? "no superado" : "superado";
+            textoEstadoNivel.color = esNuevo ? colorNoSuperado : colorSuperado;
+        }
 
-        // El botón principal cambia según el nivel.
+        // El botón principal cambia de texto e icono según el nivel.
         if (textoBotonPrincipal != null)
             textoBotonPrincipal.text = esNuevo ? "Pelear" : "Barrido";
+        if (iconoBotonPrincipal != null)
+        {
+            Sprite sp = esNuevo ? spritePelear : spriteBarrido;
+            iconoBotonPrincipal.sprite = sp;
+            iconoBotonPrincipal.enabled = sp != null;
+        }
+
+        // Preview de recompensa en mazmorras de Núcleos: muestra los Núcleos que
+        // soltaría el nivel seleccionado. En mazmorras de equipo el campo va sin
+        // asignar y esto no se ejecuta.
+        if (textoRecompensaNucleos != null && controlador != null
+            && controlador.TipoRecompensaDe(idMazmorra) == TipoRecompensaMazmorra.Nucleos)
+        {
+            long nucleos = controlador.PreviewNucleos(idMazmorra, nivelSeleccionado);
+            textoRecompensaNucleos.text = $"Recompensa: +{Fmt(nucleos)} Núcleos de Datos";
+        }
 
         bool puede = controlador != null && controlador.PuedeJugar(idMazmorra);
         if (botonPrincipal != null) botonPrincipal.interactable = puede;
@@ -222,7 +255,7 @@ public class UIMazmorra : MonoBehaviour
         if (controlador == null) return;
 
         int nivelEquipo = controlador.NivelEquipoBotin(idMazmorra, nivelSeleccionado);
-        if (textoNivelEquipo != null) textoNivelEquipo.text = "~" + nivelEquipo;
+        if (textoNivelEquipo != null) textoNivelEquipo.text = "Nivel del equipo: " + nivelEquipo;
 
         Dictionary<TierEquipo, float> probs = controlador.ProbabilidadesBotin(idMazmorra, nivelSeleccionado);
 
@@ -318,21 +351,18 @@ public class UIMazmorra : MonoBehaviour
         {
             switch (rm.tipo)
             {
-                case TipoResultadoMazmorra.Victoria: textoTitulo.text = $"¡VICTORIA!  ·  nivel {rm.nivel}"; break;
-                case TipoResultadoMazmorra.Derrota:  textoTitulo.text = $"Derrota  ·  nivel {rm.nivel}"; break;
-                case TipoResultadoMazmorra.Barrido:  textoTitulo.text = $"Barrido  ·  nivel {rm.nivel}"; break;
+                case TipoResultadoMazmorra.Victoria: textoTitulo.text = $"¡VICTORIA!\nnivel {rm.nivel}"; break;
+                case TipoResultadoMazmorra.Derrota:  textoTitulo.text = $"Derrota\nnivel {rm.nivel}"; break;
+                case TipoResultadoMazmorra.Barrido:  textoTitulo.text = $"Barrido\nnivel {rm.nivel}"; break;
             }
         }
 
-        // Recompensa de NÚCLEOS (mazmorra de moneda): se muestra como texto, sin scroll
-        // de piezas. El combate (si lo hubo) se resume encima.
+        // Recompensa de NÚCLEOS (mazmorra de moneda): SOLO el texto de la recompensa,
+        // sin stats de combate ni scroll de piezas.
         if (rm.nucleosGanados > 0)
         {
             if (textoResultado != null)
-            {
-                string detalle = rm.resultado != null ? ResumenCombate(rm.resultado) + "\n\n" : "";
-                textoResultado.text = detalle + $"Recompensa: +{Fmt(rm.nucleosGanados)} Núcleos de Datos";
-            }
+                textoResultado.text = $"Recompensa: +{Fmt(rm.nucleosGanados)} Núcleos de Datos";
             if (tituloRecompensa != null) tituloRecompensa.SetActive(false);
             PintarRecompensas(null, false);
             return;
