@@ -161,7 +161,8 @@ public static class EquipoTextos
         return $"{tier} {item.slot} (p.{item.nivelItem}) · {baseTxt}{bonusTxt}";
     }
 
-    // Ficha multilínea para el panel de stats de un item (tier+slot, stat base, bonus y poder).
+    // Ficha multilínea para el panel de stats de un item (tier+slot, stat base y bonus).
+    // El poder ya no se muestra por pieza: es un stat del PERSONAJE (ver EquipoPoder).
     public static string DescribirDetallado(ItemEquipo item)
     {
         if (item == null) return "<color=#777777>Selecciona una pieza</color>";
@@ -176,9 +177,7 @@ public static class EquipoTextos
                 bonusTxt += $"\n+{Valor(b.valor, EsPorcentaje(b.tipo))} {EtiquetaBonus(b.tipo)}";
         }
 
-        string poderTxt = $"\n<size=85%>Poder: <b>{EquipoPoder.PoderItem(item)}</b></size>";
-
-        return cab + baseTxt + bonusTxt + poderTxt;
+        return cab + baseTxt + bonusTxt;
     }
 
     // Resumen breve para mostrar dentro de un slot (tier + stat base).

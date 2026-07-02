@@ -4,6 +4,7 @@ using UnityEngine.UI;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using TMPro;
+using System.Collections.Generic;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // CONSTRUCTOR DEL ÁRBOL DE INVESTIGACIÓN  (utilidad de EDITOR)
@@ -52,12 +53,14 @@ public static class ConstructorArbolInvestigacion
         public double factorDur;      // crecimiento de la duración por nivel
     }
 
-    // ─── Árbol GLOBAL "La Red" (8 anillos concéntricos) ─────────────────────────
-    // Ver Docs/Investigacion/Arbol-Global.md. Se genera por reglas: por anillo d,
-    // costeBase ×2.5^(d-1) y durBase ×2.2^(d-1); los radios núcleo (DPS/DPC/Oro)
-    // multiplican con valorPorNivel = objetivo^(1/5), objetivo = 2.0 + 0.5*(d-1)
-    // (A1 dobla, A8 ×5.5). Entre anillos, puerta "Overclock" que exige los 3 núcleos
-    // al máximo. Las ramas marcadas (Pendiente) son INERTES hasta cablear su efecto.
+    // ─── Árbol GLOBAL "La Red" (espina vertical simétrica) ──────────────────────
+    // Ver Docs/Investigacion/Arbol-Global.md. 8 TRAMOS de profundidad (d=1..8) que
+    // fijan coste/tiempo: costeBase ×2.5^(d-1) y durBase ×2.2^(d-1); los núcleos
+    // (DPS/DPC/Oro) usan valorPorNivel = objetivo^(1/5), objetivo = 2.5+0.75*(d-1)
+    // (T1 ×2.5, T8 ×7.75). El MAPA es una espina estrecha y simétrica: cada tramo se
+    // reparte en filas de ancho 1-2-3 centradas en el eje; prereqs SUAVES por cercanía
+    // (padre→hijo a Nv1), y donde la espina se estrecha el hijo pide sus 2+ padres a
+    // Nv1. SIN puertas Overclock: el salto de coste por tramo ya marca el escalón.
     private struct Rama
     {
         public string key, nombre, desc;
@@ -74,7 +77,7 @@ public static class ConstructorArbolInvestigacion
 
     private static double ValorCore(int anillo)
     {
-        double objetivo = 2.0 + 0.5 * (anillo - 1);   // multiplicador del nodo a 5 niveles
+        double objetivo = 2.5 + 0.75 * (anillo - 1);  // multiplicador del nodo a 5 niveles
         return System.Math.Pow(objetivo, 1.0 / 5.0);
     }
 
@@ -87,21 +90,21 @@ public static class ConstructorArbolInvestigacion
     private static NodoData[] ConstruirArbolGlobal()
     {
         const CategoriaInvestigacion CAT = CategoriaInvestigacion.Global;
-        var nodos = new System.Collections.Generic.List<NodoData>();
-
-        // El primer anillo (tier I de cada rama) NO tiene prerrequisitos: está
-        // disponible desde el inicio. A partir de ahí cada anillo lo abre su puerta.
-        // Columnas (carriles) agrupadas por tema, izquierda→derecha:
-        //   Ofensiva/clic: dps0 dpc1 critp2 critd3 auto4 clicdps5
-        //   Economía/prog: oro6 heroe7 cinv8 tinv9
-        //   Utilidad/meta: vboss10 enem11 offh12 offm13 try14
-        // (Las puertas Overclock van centradas; el panel las pinta como barra ancha.)
+        // El MAPA se arma como una espina simétrica: cada tramo de profundidad se
+        // reparte en filas de ancho 1-2-3 centradas en el eje y se cablean prereqs
+        // suaves por cercanía. 'Rama.col' ya NO se usa para posicionar (lo hace el layout).
+        var filas = new List<List<string>>();                     // ids por fila global
+        var ramaPorId = new Dictionary<string, Rama>();           // id → su rama
+        var tierPorId = new Dictionary<string, int>();            // id → tier (romano) de la rama
+        var profPorId = new Dictionary<string, int>();            // id → profundidad d (1..8)
+        var colPorId  = new Dictionary<string, int>();            // id → columna simétrica (…-1,0,1…)
+        var prereqsPorId = new Dictionary<string, List<string>>(); // id → padres (prereqs)
         Rama[] ramas = {
             new Rama{ key="dps", nombre="Sobrecarga de Daño", desc="Multiplica el DPS global.", efecto=TipoEfectoInvestigacion.MultiplicadorDpsGlobal, modo=ModoEfectoInvestigacion.Multiplicativo, core=true, nivelMax=5, costeBase1=12, durBase1=150, col=0, tier=new[]{1,2,3,4,5,6,7,8} },
             new Rama{ key="dpc", nombre="Pulso de Clic", desc="Multiplica el daño por clic.", efecto=TipoEfectoInvestigacion.MultiplicadorDpcGlobal, modo=ModoEfectoInvestigacion.Multiplicativo, core=true, nivelMax=5, costeBase1=12, durBase1=150, col=1, tier=new[]{1,2,3,4,5,6,7,8} },
             new Rama{ key="critp", nombre="Algoritmo Crítico", desc="+ probabilidad de crítico de clic.", efecto=TipoEfectoInvestigacion.ProbCriticoClic, modo=ModoEfectoInvestigacion.Aditivo, valorFijo=0.015, nivelMax=5, costeBase1=16, durBase1=400, col=2, tier=new[]{0,1,0,2,0,3,0,4} },
-            new Rama{ key="critd", nombre="Daño Crítico", desc="+ daño de crítico de clic.", efecto=TipoEfectoInvestigacion.DanoCriticoClic, modo=ModoEfectoInvestigacion.Aditivo, valorFijo=0.15, nivelMax=5, costeBase1=16, durBase1=400, col=3, tier=new[]{0,0,1,0,2,0,3,0} },
-            new Rama{ key="auto", nombre="Macro Automática", desc="+ autoclicks por segundo.", efecto=TipoEfectoInvestigacion.AutoClickPasivo, modo=ModoEfectoInvestigacion.Aditivo, valorFijo=0.20, nivelMax=5, costeBase1=18, durBase1=450, col=4, tier=new[]{0,1,0,2,0,3,0,4} },
+            new Rama{ key="critd", nombre="Daño Crítico", desc="+ daño de crítico de clic.", efecto=TipoEfectoInvestigacion.DanoCriticoClic, modo=ModoEfectoInvestigacion.Aditivo, valorFijo=0.30, nivelMax=5, costeBase1=16, durBase1=400, col=3, tier=new[]{0,0,1,0,2,0,3,0} },
+            new Rama{ key="auto", nombre="Macro Automática", desc="+ autoclicks por segundo.", efecto=TipoEfectoInvestigacion.AutoClickPasivo, modo=ModoEfectoInvestigacion.Aditivo, valorFijo=1.0, nivelMax=5, costeBase1=18, durBase1=450, col=4, tier=new[]{0,1,0,2,0,3,0,4} },
             new Rama{ key="clicdps", nombre="Sinapsis de Clic", desc="El clic gana un % del DPS pasivo.", efecto=TipoEfectoInvestigacion.ClicPorcentajeDpsPasivo, modo=ModoEfectoInvestigacion.Aditivo, valorFijo=0.02, nivelMax=5, costeBase1=22, durBase1=500, col=5, tier=new[]{0,0,0,1,0,0,2,0} },
             new Rama{ key="oro", nombre="Saqueo de Datos", desc="Multiplica el oro de enemigos.", efecto=TipoEfectoInvestigacion.MultiplicadorOroGlobal, modo=ModoEfectoInvestigacion.Multiplicativo, core=true, nivelMax=5, costeBase1=10, durBase1=120, col=6, tier=new[]{1,2,3,4,5,6,7,8} },
             new Rama{ key="heroe", nombre="Reclutamiento Optimizado", desc="Reduce el coste de los héroes.", efecto=TipoEfectoInvestigacion.ReduccionCosteHeroes, modo=ModoEfectoInvestigacion.Aditivo, valorFijo=0.01, nivelMax=5, costeBase1=20, durBase1=360, col=7, tier=new[]{0,0,1,0,2,0,3,0} },
@@ -114,54 +117,130 @@ public static class ConstructorArbolInvestigacion
             new Rama{ key="try", nombre="Acceso Prioritario", desc="+ intentos de mazmorra (máx 5).", efecto=TipoEfectoInvestigacion.IntentosMazmorraExtra, modo=ModoEfectoInvestigacion.Aditivo, valorFijo=1, nivelMax=1, costeBase1=80, durBase1=120, col=14, tier=new[]{0,0,0,0,0,1,0,2} },
         };
 
-        foreach (Rama r in ramas)
-            for (int d = 1; d <= 8; d++)
-            {
-                int tier = r.tier[d - 1];
-                if (tier == 0) continue;
+        // 1) Coloca los nodos presentes de cada tramo (profundidad d) en filas de la
+        //    espina. El tramo fija el coste/tiempo (×2.5 / ×2.2 por profundidad).
+        for (int d = 1; d <= 8; d++)
+        {
+            var presentes = new List<Rama>();
+            foreach (Rama r in ramas) if (r.tier[d - 1] != 0) presentes.Add(r);
+            if (presentes.Count == 0) continue;
 
+            int[] anchos = AnchosDeTramo(presentes.Count);
+            int idx = 0;
+            for (int f = 0; f < anchos.Length; f++)
+            {
+                int[] cols = ColumnasSimetricas(anchos[f]);
+                var fila = new List<string>();
+                for (int k = 0; k < anchos[f]; k++)
+                {
+                    Rama r = presentes[idx++];
+                    int tier = r.tier[d - 1];
+                    string id = "g_" + r.key + "_" + tier;
+                    ramaPorId[id] = r; tierPorId[id] = tier; profPorId[id] = d;
+                    colPorId[id] = cols[k]; prereqsPorId[id] = new List<string>();
+                    fila.Add(id);
+                }
+                filas.Add(fila);
+            }
+        }
+
+        // 2) Prereqs SUAVES por cercanía entre filas consecutivas. La fila 0 (raíz) no
+        //    tiene prereqs; donde una fila se estrecha, el hijo hereda 2+ padres (Nv1).
+        for (int f = 1; f < filas.Count; f++)
+            ConectarFilas(filas[f - 1], filas[f], colPorId, prereqsPorId);
+
+        // 3) Vuelca los NodoData en orden de filas (y = índice de fila global).
+        var nodos = new List<NodoData>();
+        for (int f = 0; f < filas.Count; f++)
+            foreach (string id in filas[f])
+            {
+                Rama r = ramaPorId[id];
+                int d = profPorId[id];
                 long costeBase = (long)System.Math.Round(r.costeBase1 * System.Math.Pow(2.5, d - 1));
                 double durBase = r.durBase1 * System.Math.Pow(2.2, d - 1);
                 double valor = r.core ? ValorCore(d) : r.valorFijo;
-                string[] prereqs = (d == 1) ? new string[0] : new[]{ "g_oc_" + (d - 1) };
 
                 nodos.Add(new NodoData{
-                    id = "g_" + r.key + "_" + tier,
-                    nombre = r.nombre + " " + Romano(tier),
+                    id = id,
+                    nombre = r.nombre + " " + Romano(tierPorId[id]),
                     descripcion = r.desc,
                     categoria = CAT,
-                    pos = new Vector2Int(r.col, 2 * d - 1),
-                    prereqs = prereqs, reqPre = 1,
+                    pos = new Vector2Int(colPorId[id], f),
+                    prereqs = prereqsPorId[id].ToArray(), reqPre = 1, reqMax = false,
                     efecto = r.efecto, modo = r.modo, valor = valor, nivelMax = r.nivelMax,
                     costeBase = costeBase, factor = 1.5, duracionBase = durBase, factorDur = 1.6 });
             }
 
-        // Puertas "Overclock" entre anillos (1→2 … 7→8): requieren TODO el anillo al
-        // máximo (cada rama presente en ese anillo, a su propio tope). Se usa el modo
-        // requierePrereqsAlMaximo porque las ramas tienen topes distintos (núcleos 5, enem/try 1).
-        for (int d = 1; d <= 7; d++)
-        {
-            var pre = new System.Collections.Generic.List<string>();
-            foreach (Rama r in ramas)
-            {
-                int tier = r.tier[d - 1];
-                if (tier != 0) pre.Add("g_" + r.key + "_" + tier);
-            }
-
-            long costeBase = (long)System.Math.Round(150 * System.Math.Pow(2.5, d - 1));
-            double durBase = 1800 * System.Math.Pow(2.2, d - 1);
-            nodos.Add(new NodoData{
-                id = "g_oc_" + d,
-                nombre = "Overclock v" + (d + 1) + ".0",
-                descripcion = "Abre el siguiente anillo. Requiere TODO el anillo " + d + " al máximo.",
-                categoria = CAT,
-                pos = new Vector2Int(0, 2 * d),
-                prereqs = pre.ToArray(), reqPre = 5, reqMax = true,
-                efecto = TipoEfectoInvestigacion.Ninguno, modo = ModoEfectoInvestigacion.Aditivo,
-                valor = 0, nivelMax = 1, costeBase = costeBase, factor = 1.5, duracionBase = durBase, factorDur = 1.0 });
-        }
-
         return nodos.ToArray();
+    }
+
+    // Anchos de fila de un tramo de N nodos: entrada única (estrechamiento) + filas
+    // 2/3 alternas. Da una espina que se abre y se cierra, siempre simétrica al centro.
+    private static int[] AnchosDeTramo(int n)
+    {
+        if (n <= 1) return new[] { 1 };
+        var filas = new List<int> { 1 };
+        int rem = n - 1, w = 2;
+        while (rem > 0)
+        {
+            int a = System.Math.Min(w, rem);
+            filas.Add(a);
+            rem -= a;
+            w = (w == 2) ? 3 : 2;
+        }
+        return filas.ToArray();
+    }
+
+    // Columnas simétricas respecto al eje central (x=0) para una fila de ancho w.
+    private static int[] ColumnasSimetricas(int w)
+    {
+        switch (w)
+        {
+            case 1: return new[] { 0 };
+            case 2: return new[] { -1, 1 };
+            default: return new[] { -1, 0, 1 };
+        }
+    }
+
+    // Cablea prereqs entre dos filas de forma SIMÉTRICA. Regla: ante un empate de
+    // distancia se conecta a TODOS los empatados (no a uno), así al abrirse 2→3 el nodo
+    // del medio pide los 2 de arriba, y al cerrarse el estrechamiento pide sus 2 padres.
+    private static void ConectarFilas(List<string> arriba, List<string> abajo,
+        Dictionary<string, int> colPorId, Dictionary<string, List<string>> prereqsPorId)
+    {
+        // 1) Cada hijo hereda TODOS los padres a distancia mínima en X.
+        foreach (string lo in abajo)
+            foreach (string up in MasCercanos(lo, arriba, colPorId))
+                prereqsPorId[lo].Add(up);
+
+        // 2) Todo padre que quede sin descendencia baja a sus hijos más cercanos
+        //    (también todos los empatados), para que ningún nodo cuelgue sin línea.
+        var conHijo = new HashSet<string>();
+        foreach (string lo in abajo)
+            foreach (string up in prereqsPorId[lo]) conHijo.Add(up);
+
+        foreach (string up in arriba)
+        {
+            if (conHijo.Contains(up)) continue;
+            foreach (string lo in MasCercanos(up, abajo, colPorId))
+                if (!prereqsPorId[lo].Contains(up)) prereqsPorId[lo].Add(up);
+        }
+    }
+
+    // Todos los candidatos a distancia MÍNIMA en X (uno si no hay empate, varios si lo hay).
+    private static List<string> MasCercanos(string origen, List<string> candidatos, Dictionary<string, int> colPorId)
+    {
+        int c = colPorId[origen];
+        int mejorDist = int.MaxValue;
+        foreach (string id in candidatos)
+        {
+            int dist = System.Math.Abs(colPorId[id] - c);
+            if (dist < mejorDist) mejorDist = dist;
+        }
+        var res = new List<string>();
+        foreach (string id in candidatos)
+            if (System.Math.Abs(colPorId[id] - c) == mejorDist) res.Add(id);
+        return res;
     }
 
     [MenuItem("Punk Slayer/Investigación/Generar prefabs + árbol de ejemplo")]
@@ -186,7 +265,7 @@ public static class ConstructorArbolInvestigacion
             $"· Prefabs: {RUTA_NODO} y {RUTA_LINEA} (reutilizados si ya existían)\n" +
             $"· Árbol GLOBAL 'La Red': {nodos} nodos (8 anillos) escritos en GestorInvestigacion.\n" +
             $"· Paneles cableados (prefabNodo/prefabLinea): {paneles}.\n" +
-            $"· Recompensa de la mazmorra de Núcleos ajustada: {(mazmorra ? "sí (50 base, x1.18)" : "no encontrada/ya tenía valores")}.\n\n" +
+            $"· Recompensa de la mazmorra de Núcleos ajustada: {(mazmorra ? "sí (50 base, x1.14)" : "no encontrada/ya tenía valores")}.\n\n" +
             "RECUERDA: crea el popup de detalle (UIPopupDetalleInvestigacion) y asígnalo en " +
             "'popupDetalle' del UIPanelInvestigacion.");
     }
@@ -708,7 +787,7 @@ public static class ConstructorArbolInvestigacion
             SerializedProperty baseN = cfg.FindPropertyRelative("nucleosBase");
             SerializedProperty factor = cfg.FindPropertyRelative("nucleosFactor");
             if (baseN.longValue <= 0) { baseN.longValue = 50; tocado = true; }
-            if (factor.doubleValue <= 1.0) { factor.doubleValue = 1.18; tocado = true; }
+            if (factor.doubleValue <= 1.0) { factor.doubleValue = 1.14; tocado = true; }
         }
 
         if (tocado)

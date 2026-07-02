@@ -7,10 +7,10 @@ using UnityEngine.UI;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // PANEL DE UN ÁRBOL DE INVESTIGACIÓN  (una CATEGORÍA, en forma de MAPA)
-// · Coloca cada nodo según su 'posicion' de rejilla (columna = rama/tema, fila = anillo).
-// · Dibujo limpio (sin diagonales): conectores VERTICALES dentro de cada columna y,
-//   para las puertas Overclock (nodos con efecto Ninguno), una BARRA ancha que separa
-//   los anillos. La barra es un botón: al pulsarla se investiga como cualquier nodo.
+// · Coloca cada nodo según su 'posicion' de rejilla (x = columna, y = fila).
+// · Conectores por ARISTA de prerrequisito (padre→hijo), admiten diagonales (la espina
+//   simétrica se abre y se cierra en diamantes). Si un árbol define puertas (nodos con
+//   efecto Ninguno) se pintan como BARRA ancha; el árbol Global ya no las usa.
 // · El lienzo se auto-dimensiona al contenido: mételo como Content de un ScrollRect
 //   con horizontal=ON y vertical=ON para recorrerlo en cualquier dirección.
 // · Conectores y barras cambian de color según el estado (desbloqueado/aplicado).
@@ -282,32 +282,23 @@ public class UIPanelInvestigacion : MonoBehaviour
             rectsPorId[n.id] = rt;
         }
 
-        // 3) Conectores VERTICALES por columna: une cada cofre con el de arriba de su
-        //    misma columna (rama). Sin diagonales; las barras los cruzan como divisores.
+        // 3) Conectores por ARISTA de prerrequisito (padre→hijo). Admiten diagonales,
+        //    así que dibujan los diamantes de la espina; se iluminan cuando el hijo
+        //    queda desbloqueado.
         if (prefabLinea != null)
         {
-            Dictionary<int, List<NodoInvestigacion>> porColumna = new Dictionary<int, List<NodoInvestigacion>>();
             for (int i = 0; i < nodos.Count; i++)
             {
-                NodoInvestigacion n = nodos[i];
-                if (n == null || EsPuerta(n) || !rectsPorId.ContainsKey(n.id)) continue;
-                if (!porColumna.TryGetValue(n.posicion.x, out List<NodoInvestigacion> lista))
-                {
-                    lista = new List<NodoInvestigacion>();
-                    porColumna[n.posicion.x] = lista;
-                }
-                lista.Add(n);
-            }
+                NodoInvestigacion hijo = nodos[i];
+                if (hijo == null || EsPuerta(hijo) || hijo.prerequisitos == null) continue;
+                if (!rectsPorId.TryGetValue(hijo.id, out RectTransform rtHijo)) continue;
 
-            foreach (KeyValuePair<int, List<NodoInvestigacion>> par in porColumna)
-            {
-                List<NodoInvestigacion> col = par.Value;
-                col.Sort((a, b) => a.posicion.y.CompareTo(b.posicion.y)); // de arriba (fila menor) a abajo
-                for (int k = 0; k + 1 < col.Count; k++)
+                for (int k = 0; k < hijo.prerequisitos.Count; k++)
                 {
-                    RectTransform arriba = rectsPorId[col[k].id];
-                    RectTransform abajo = rectsPorId[col[k + 1].id];
-                    CrearLinea(arriba.anchoredPosition, abajo.anchoredPosition, col[k + 1].id);
+                    string pid = hijo.prerequisitos[k];
+                    if (string.IsNullOrWhiteSpace(pid)) continue;
+                    if (!rectsPorId.TryGetValue(pid, out RectTransform rtPadre)) continue;
+                    CrearLinea(rtPadre.anchoredPosition, rtHijo.anchoredPosition, hijo.id);
                 }
             }
         }

@@ -138,7 +138,8 @@ public class UIPopupDetalleInvestigacion : MonoBehaviour
         if (botonCancelar != null) botonCancelar.gameObject.SetActive(investigando);
     }
 
-    // Texto del efecto acumulado: "+15% (+5%/nivel)" o "×1.44 (×1.20/nivel)".
+    // Texto del efecto acumulado: "×1.44 (×1.20/nivel)", "−15% (−5%/nivel)" o, para los
+    // que van en unidades planas (autoclicks/s, horas, intentos…), "+20/s (+1/s por nivel)".
     private string DescribirEfecto(int nivel)
     {
         if (nodo.tipoEfecto == TipoEfectoInvestigacion.Ninguno) return "";
@@ -149,13 +150,45 @@ public class UIPopupDetalleInvestigacion : MonoBehaviour
             return $"×{factor:0.##} (×{nodo.valorPorNivel:0.##}/nivel)";
         }
 
-        bool reductor = nodo.tipoEfecto == TipoEfectoInvestigacion.ReduccionVidaJefe
-                     || nodo.tipoEfecto == TipoEfectoInvestigacion.ReduccionCosteHeroes
-                     || nodo.tipoEfecto == TipoEfectoInvestigacion.ReduccionCooldownHabilidades;
-        string signo = reductor ? "−" : "+";
+        string signo = EsReductor(nodo.tipoEfecto) ? "−" : "+";
+
+        // Aditivos con UNIDAD PLANA (no porcentaje): autoclicks/s, horas, intentos, enemigos.
+        string unidad = UnidadPlana(nodo.tipoEfecto);
+        if (unidad != null)
+        {
+            double porNivelU = nodo.valorPorNivel;
+            double totalU = nivel * porNivelU;
+            return $"{signo}{totalU:0.##}{unidad} ({signo}{porNivelU:0.##}{unidad} por nivel)";
+        }
+
+        // Aditivos en PORCENTAJE.
         double porNivel = nodo.valorPorNivel * 100.0;
         double total = nivel * porNivel;
         return $"{signo}{total:0.#}% ({signo}{porNivel:0.#}%/nivel)";
+    }
+
+    // ¿El efecto RESTA (se muestra con signo −)?
+    private static bool EsReductor(TipoEfectoInvestigacion t)
+    {
+        return t == TipoEfectoInvestigacion.ReduccionVidaJefe
+            || t == TipoEfectoInvestigacion.ReduccionCosteHeroes
+            || t == TipoEfectoInvestigacion.ReduccionCooldownHabilidades
+            || t == TipoEfectoInvestigacion.ReduccionCosteInvestigacion
+            || t == TipoEfectoInvestigacion.ReduccionTiempoInvestigacion
+            || t == TipoEfectoInvestigacion.ReduccionPunksParaJefe;
+    }
+
+    // Sufijo de unidad para los aditivos que NO son porcentaje; null = va en %.
+    private static string UnidadPlana(TipoEfectoInvestigacion t)
+    {
+        switch (t)
+        {
+            case TipoEfectoInvestigacion.AutoClickPasivo: return "/s";
+            case TipoEfectoInvestigacion.HorasOfflineExtra: return " h";
+            case TipoEfectoInvestigacion.IntentosMazmorraExtra: return " intentos";
+            case TipoEfectoInvestigacion.ReduccionPunksParaJefe: return " enemigos";
+            default: return null;
+        }
     }
 
     // Duración legible: "45s", "12m 30s", "2h 05m", "3d 04h".

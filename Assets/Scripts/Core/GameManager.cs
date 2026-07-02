@@ -1329,6 +1329,31 @@ public class GameManager : MonoBehaviour
         return precio;
     }
 
+    // Venta en lote: suma el precio de todas las piezas, las borra de una sola vez
+    // (un único recálculo) y guarda una vez. Ignora nulos y equipadas. Devuelve la
+    // chatarra total ganada.
+    public long VenderItemsEquipo(IEnumerable<ItemEquipo> items)
+    {
+        if (items == null || GestorEquipoDios.Instance == null) return 0;
+
+        var aVender = new List<ItemEquipo>();
+        long total = 0;
+        foreach (ItemEquipo item in items)
+        {
+            if (item == null) continue;
+            if (GestorEquipoDios.Instance.EstaEquipado(item)) continue;
+            total += TablaDropsEquipo.PrecioVenta(item);
+            aVender.Add(item);
+        }
+
+        if (aVender.Count == 0) return 0;
+
+        GestorEquipoDios.Instance.EliminarVariasDeColeccion(aVender);
+        AnadirChatarra(total);
+        GuardarPartida();
+        return total;
+    }
+
     // El equipo cambió: recalcular para que los bonus globales apliquen al momento.
     private void OnEquipoDiosCambiado()
     {

@@ -15,7 +15,18 @@ using System.Collections.Generic;
 // alto pesan más que el stat base. Así la dificultad sigue al jugador para siempre,
 // incluidos sus saltos de tier y la acumulación de bonus, sin tocar constantes.
 //
-// Para endurecer/suavizar TODA la mazmorra, toca SOLO la constante DIFICULTAD.
+// IMPORTANTE (por qué antes salía FÁCIL): la estimación NO debe promediar un drop
+// cualquiera. A un piso dado, la tabla de drops pesa los tiers BAJOS (que además
+// llevan 0 substats), pero un héroe REAL equipa sus MEJORES piezas — tiers más
+// altos, con substats que escalan brutal (≈1.45^tier los %). Promediar drops medios
+// infravaloraba al jugador y el jefe salía flojo (lo ganaba con x5–13 de margen).
+// Por eso la estimación coge el MEJOR de DROPS_VISTOS_POR_SLOT tiradas por slot.
+//
+// Para endurecer/suavizar TODA la mazmorra tienes DOS mandos, ambos abajo:
+//   · DROPS_VISTOS_POR_SLOT → cómo de bien se supone equipado al héroe (subir = más duro).
+//   · DIFICULTAD            → margen del jefe sobre ese héroe esperado.
+// Referencia (héroe farmeado ~10 drops/slot):  K=6/DIF=1.15 ≈ pelea pareja;
+//   K=6/DIF=1.20 ≈ jefe ligeramente favorito (gear-check); K=8/DIF=1.2 ≈ muro.
 // ─────────────────────────────────────────────────────────────────────────────
 public static class GeneradorJefeMazmorra
 {
@@ -25,11 +36,18 @@ public static class GeneradorJefeMazmorra
     public const int PISOS_POR_NIVEL = 50;
 
     // Fracción de la potencia ESTIMADA del jugador a ese piso que tiene el jefe.
-    //   < 1  → ganable con equipo de tu nivel o un poco por debajo (lo deseado).
+    // Ahora la estimación es un héroe BIEN equipado (mejor de varios drops por slot),
+    // no un drop medio, así que este mando pesa sobre esa base realista:
+    //   < 1  → ganable con equipo de tu nivel o un poco por debajo.
     //   = 1  → pelea muy reñida (equipo justo de tu nivel).
-    //   > 1  → exige ir sobrado de equipo.
-    // ÚNICO mando para endurecer/suavizar toda la mazmorra de golpe.
+    //   > 1  → el jefe va por encima del héroe esperado (gear-check / muro).
     private const double DIFICULTAD = 1.2;
+
+    // Cuántos drops "ve" el jugador por slot antes de quedarse con el MEJOR (por
+    // tier). Modela que un héroe real equipa sus mejores piezas, no una media.
+    // Es el segundo mando de dificultad: subirlo endurece TODA la mazmorra (héroe
+    // esperado mejor equipado). 1 = comportamiento antiguo (promedio, salía fácil).
+    private const int DROPS_VISTOS_POR_SLOT = 6;
 
     // Cuántos loadouts se promedian para estimar el equipo del jugador. Más
     // muestras = estimación más estable (suaviza la varianza de tiers y rolls).
@@ -81,13 +99,14 @@ public static class GeneradorJefeMazmorra
         for (int s = 0; s < MUESTRAS_ESTIMACION; s++)
         {
             // Un loadout: una pieza por cada slot + un segundo anillo (hay 2 huecos).
-            // Usamos esSuperjefe:true porque el equipo REAL del jugador sale de las
-            // recompensas de mazmorra (que usan ese boost de tier); con tiers
-            // normales se infravaloraba al jugador y el jefe salía flojo.
+            // El tier de cada pieza es el MEJOR de DROPS_VISTOS_POR_SLOT tiradas
+            // (no un drop medio): así la estimación refleja a un héroe que EQUIPA
+            // sus mejores piezas. Usamos esSuperjefe:true porque el equipo REAL del
+            // jugador sale de recompensas de mazmorra (que usan ese boost de tier).
             List<ItemEquipo> loadout = new List<ItemEquipo>(slots.Length + 1);
             foreach (SlotEquipo slot in slots)
-                loadout.Add(GeneradorEquipo.GenerarItem(slot, TablaDropsEquipo.RodarTier(piso, true), piso));
-            loadout.Add(GeneradorEquipo.GenerarItem(SlotEquipo.Anillo, TablaDropsEquipo.RodarTier(piso, true), piso));
+                loadout.Add(GeneradorEquipo.GenerarItem(slot, RodarMejorTier(piso), piso));
+            loadout.Add(GeneradorEquipo.GenerarItem(SlotEquipo.Anillo, RodarMejorTier(piso), piso));
 
             // Agregación idéntica a GestorEquipoDios (plano × (1 + %)).
             atk += AgregarConPct(loadout, StatCombate.Dano, TipoBonusEquipo.CombateAtaque, TipoBonusEquipo.CombateAtaquePct);
@@ -106,6 +125,20 @@ public static class GeneradorJefeMazmorra
             atk / m, vida / m, def / m,
             prob / m, danoC / m,
             StatsCombate.VELOCIDAD_BASE + velBonus / m);
+    }
+
+    // Tier del MEJOR de DROPS_VISTOS_POR_SLOT tiradas a ese piso (con boost de
+    // superjefe, igual que las recompensas reales de mazmorra). Modela que el héroe
+    // equipa la mejor pieza que ha visto para el slot, no un drop cualquiera.
+    private static TierEquipo RodarMejorTier(int piso)
+    {
+        TierEquipo mejor = TablaDropsEquipo.RodarTier(piso, true);
+        for (int i = 1; i < DROPS_VISTOS_POR_SLOT; i++)
+        {
+            TierEquipo t = TablaDropsEquipo.RodarTier(piso, true);
+            if (t > mejor) mejor = t;
+        }
+        return mejor;
     }
 
     // plano = statBase(tipo) + bonusPlano; resultado = plano × (1 + bonus%).

@@ -1,71 +1,50 @@
 using System;
 
 // ─────────────────────────────────────────────────────────────────────────────
-// CÁLCULO DEL "PODER" DEL EQUIPAMIENTO
-// El poder de una pieza = suma de sus stats convertidos a "puntos de poder".
-// Como statBaseValor y los bonus YA vienen escalados por tier × profundidad desde
-// el generador, el poder refleja automáticamente la rareza y el piso de la pieza.
-// Los PESOS de abajo son la única palanca: homogeneízan stats heterogéneos
-// (vida grande vs ataque vs crítico en fracción) y deciden qué "vale" más.
-// Tuneables a gusto; súbelos/bájalos y el ranking se reordena en consecuencia.
+// CÁLCULO DEL "PODER" DEL HÉROE-DIOS  (poder de PERSONAJE, no de pieza)
+// El poder ya NO es la suma del "poder" de cada pieza: se calcula sobre los STATS
+// AGREGADOS del héroe, para que refleje SINERGIAS reales (la prob. de crítico no
+// vale nada sin daño crítico; la defensa multiplica el aguante junto con la vida).
+//
+// Dos mitades, como en una pelea de verdad:
+//   · OFENSIVA (DPS)  = daño por golpe × velocidad, con el crítico ESPERADO:
+//        dps = ataque × (1 + probCrit × danoCrit) × velocidad
+//   · AGUANTE (EHP)   = vida efectiva teniendo en cuenta la mitigación de la defensa.
+//        La mitigación del motor (daño = atk²/(atk+def)) es relativa al ataque del
+//        rival; como los jefes de mazmorra son ESPEJOS del jugador, usamos el propio
+//        ataque del héroe como referencia:
+//        ehp = vida × (1 + PESO_DEFENSA × defensa / ataque)
+//
+// Poder = √(DPS × EHP): media geométrica → premia builds EQUILIBRADAS (un glass
+// cannon sin aguante, o un muro que no pega, puntúan MENOS que uno que hace ambas
+// cosas). Es escala-invariante: si todos los stats se multiplican por k, el poder ×k.
+//
+// Palancas de tuning (súbelas/bájalas y el ranking se reordena):
+//   · PESO_DEFENSA → cuánto cuenta la defensa en el aguante.
+//   · ESCALA       → tamaño del número final (no cambia el orden, solo la magnitud).
 // ─────────────────────────────────────────────────────────────────────────────
 public static class EquipoPoder
 {
-    // Puntos de poder por unidad de cada stat.
-    private const double PESO_ATAQUE     = 1.0;   // 1 de daño = 1 punto
-    private const double PESO_VIDA       = 0.15;  // la vida es numéricamente grande
-    private const double PESO_DEFENSA    = 0.6;
-    private const double PESO_PROB_CRIT  = 2000;  // fracción: 0.01 (1%) = 20 puntos
-    private const double PESO_DANO_CRIT  = 400;   // fracción: 0.10 (+10%) = 40 puntos
-    private const double PESO_PCT        = 600;   // %ataque/%vida/%defensa: 0.02 = 12 puntos
-    private const double PESO_VELOCIDAD  = 600;   // vel. ataque: 0.02 = 12 puntos
-    private const double PESO_ESQUIRLAS  = 0;     // utilidad, no combate (0 = no cuenta para el poder)
+    // Cuánto pesa la defensa en el aguante (EHP). 1 = mitigación "natural" del motor.
+    private const double PESO_DEFENSA = 1.0;
 
-    public static double PesoStat(StatCombate s)
+    // Escala del número final. Subir = números más grandes (no altera el orden).
+    private const double ESCALA = 1.0;
+
+    // Poder de COMBATE del héroe a partir de sus stats de combate agregados.
+    public static long PoderCombate(StatsCombate s)
     {
-        switch (s)
-        {
-            case StatCombate.Dano:        return PESO_ATAQUE;
-            case StatCombate.Vida:        return PESO_VIDA;
-            case StatCombate.Defensa:     return PESO_DEFENSA;
-            case StatCombate.ProbCritico: return PESO_PROB_CRIT;
-            case StatCombate.DanoCritico: return PESO_DANO_CRIT;
-            default:                      return 1.0;
-        }
-    }
+        // Ofensiva: daño esperado por segundo, con el crítico ya promediado.
+        double dps = s.ataque * (1.0 + s.probCritico * s.danoCritico) * s.velocidadAtaque;
 
-    public static double PesoBonus(TipoBonusEquipo t)
-    {
-        switch (t)
-        {
-            case TipoBonusEquipo.CombateAtaque:          return PESO_ATAQUE;
-            case TipoBonusEquipo.CombateVida:            return PESO_VIDA;
-            case TipoBonusEquipo.CombateDefensa:         return PESO_DEFENSA;
-            case TipoBonusEquipo.CombateProbCritico:     return PESO_PROB_CRIT;
-            case TipoBonusEquipo.CombateDanoCritico:     return PESO_DANO_CRIT;
-            case TipoBonusEquipo.CombateAtaquePct:
-            case TipoBonusEquipo.CombateVidaPct:
-            case TipoBonusEquipo.CombateDefensaPct:      return PESO_PCT;
-            case TipoBonusEquipo.CombateVelocidadAtaque: return PESO_VELOCIDAD;
-            case TipoBonusEquipo.GlobalEsquirlas:        return PESO_ESQUIRLAS;
-            default:                                     return 0;
-        }
-    }
+        // Aguante: vida efectiva. La defensa se mide contra ataques de la propia
+        // magnitud del héroe (StatsCombate garantiza ataque ≥ 1, así que sin /0).
+        double ehp = s.vida * (1.0 + PESO_DEFENSA * s.defensa / s.ataque);
 
-    // Poder de una pieza individual.
-    public static long PoderItem(ItemEquipo item)
-    {
-        if (item == null) return 0;
+        double poder = Math.Sqrt(dps * ehp) * ESCALA;
 
-        double p = item.statBaseValor * PesoStat(item.statBaseTipo);
-
-        if (item.bonus != null)
-            for (int i = 0; i < item.bonus.Count; i++)
-                p += item.bonus[i].valor * PesoBonus(item.bonus[i].tipo);
-
-        if (double.IsNaN(p) || p < 0) return 0;
-        if (double.IsInfinity(p)) return long.MaxValue;
-
-        return (long)Math.Round(p);
+        if (double.IsNaN(poder) || poder < 0) return 0;
+        if (double.IsInfinity(poder) || poder >= long.MaxValue) return long.MaxValue;
+        return (long)Math.Round(poder);
     }
 }

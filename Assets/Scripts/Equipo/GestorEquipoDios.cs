@@ -159,6 +159,27 @@ public class GestorEquipoDios : MonoBehaviour
         OnEquipoCambiado?.Invoke();
     }
 
+    // Borra varias piezas de golpe (venta múltiple). Dispara los eventos UNA sola
+    // vez al final para no recalcular el equipo N veces.
+    public void EliminarVariasDeColeccion(IEnumerable<ItemEquipo> items)
+    {
+        if (items == null) return;
+
+        bool nuevosCambiaron = false;
+        bool algoBorrado = false;
+        foreach (ItemEquipo item in items)
+        {
+            if (item == null) continue;
+            for (int i = 0; i < equipado.Length; i++)
+                if (equipado[i] == item) equipado[i] = null;
+            if (inventario.Remove(item)) algoBorrado = true;
+            if (dropsNuevos.Remove(item)) nuevosCambiaron = true;
+        }
+
+        if (nuevosCambiaron) OnDropsNuevosCambiado?.Invoke();
+        if (algoBorrado) OnEquipoCambiado?.Invoke();
+    }
+
     // ─── Equipar / desequipar (referencia, NO se mueve del inventario) ───────
     public bool Equipar(ItemEquipo item, PosicionEquipo pos)
     {
@@ -281,13 +302,20 @@ public class GestorEquipoDios : MonoBehaviour
         return SumaBonus(TipoBonusEquipo.CombateVelocidadAtaque);
     }
 
-    // ─── Poder total del equipo (para el ranking) ────────────────────────────
+    // ─── Poder de COMBATE del héroe (para el ranking / display) ──────────────
+    // Ya NO suma el poder de cada pieza: agrega los stats del héroe (igual que
+    // StatsCombate.DesdeDios) y deja que EquipoPoder los combine en un único poder
+    // que refleja aguante (vida+defensa) y daño real (con crítico y velocidad).
     public long CalcularPoderEquipo()
     {
-        long total = 0;
-        for (int i = 0; i < equipado.Length; i++)
-            if (equipado[i] != null) total += EquipoPoder.PoderItem(equipado[i]);
-        return total;
+        StatsCombate s = new StatsCombate(
+            ObtenerAtaque(),
+            ObtenerVida(),
+            ObtenerDefensa(),
+            ObtenerProbCritico(),
+            ObtenerDanoCritico(),
+            StatsCombate.VELOCIDAD_BASE + ObtenerVelocidadAtaque());
+        return EquipoPoder.PoderCombate(s);
     }
 
     // ─── Persistencia ────────────────────────────────────────────────────────

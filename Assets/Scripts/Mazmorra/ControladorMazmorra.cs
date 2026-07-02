@@ -42,8 +42,8 @@ public class ConfigRecompensaMazmorra
     public TipoRecompensaMazmorra tipo = TipoRecompensaMazmorra.Nucleos;
     [Tooltip("Núcleos que suelta el nivel 1.")]
     public long nucleosBase = 50;
-    [Tooltip("Crecimiento de Núcleos por nivel (1.18 = +18%/nivel).")]
-    public double nucleosFactor = 1.18;
+    [Tooltip("Crecimiento de Núcleos por nivel (1.14 = +14%/nivel).")]
+    public double nucleosFactor = 1.14;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -282,7 +282,7 @@ public class ControladorMazmorra : MonoBehaviour
     {
         ConfigRecompensaMazmorra cfg = ConfigDe(id);
         long baseN = cfg != null ? Math.Max(1, cfg.nucleosBase) : 50;
-        double factor = cfg != null ? Math.Max(1.0, cfg.nucleosFactor) : 1.18;
+        double factor = cfg != null ? Math.Max(1.0, cfg.nucleosFactor) : 1.14;
 
         double cantidad = baseN * Math.Pow(factor, Mathf.Max(0, nivel - 1));
         return (double.IsInfinity(cantidad) || cantidad >= long.MaxValue)
