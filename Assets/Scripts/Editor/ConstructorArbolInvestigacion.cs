@@ -45,8 +45,10 @@ public static class ConstructorArbolInvestigacion
         public bool reqMax;           // true = exige cada prereq a SU propio máximo
         public TipoEfectoInvestigacion efecto;
         public ModoEfectoInvestigacion modo;
+        public TipoHabilidadActiva habilidadObjetivo; // solo efectos de Habilidades (per-habilidad)
         public double valor;
         public int nivelMax;
+        public bool sinTope;          // true = sin tope de nivel (cola de escalado infinito)
         public long costeBase;
         public double factor;
         public double duracionBase;   // segundos del primer nivel
@@ -174,6 +176,177 @@ public static class ConstructorArbolInvestigacion
         return nodos.ToArray();
     }
 
+    // ─── Árbol HABILIDADES (anillos verticales) ─────────────────────────────────
+    // Estructura por ANILLOS que se repiten:
+    //  · Columna (eje): una habilidad por fila (H1 Lluvia, H2 Crítico, H3 Hackeo,
+    //    H4 Marca, H5 Sobrecarga, H6 Purga). H1 baja CD en los anillos 1-4 y a partir
+    //    del 5 pasa a mejorar la Descarga (el CD ya toca su suelo de 30s con el amuleto).
+    //  · Horizontales: cuelgan del nodo de columna de su habilidad y SE REPITEN cada
+    //    anillo desde que están disponibles (numéricas base desde el anillo 2; las de
+    //    mecánica, desde el anillo siguiente a su puerta).
+    //  · Puertas (HABILIDAD ESPECIAL, eje): desbloquean + dan el nivel BASE de un
+    //    cambio de mecánica y gatean el siguiente anillo. Orden intercalado.
+    // Efectos nuevos INERTES hasta cablearse en su fase. Re-ejecutable sin perder
+    // niveles (van por id).
+    private const int HAB_ANILLOS = 8;
+
+    private struct ColHab   // nodo de columna (eje)
+    {
+        public string key, nombre, desc;
+        public TipoEfectoInvestigacion efecto;
+        public ModoEfectoInvestigacion modo;
+        public TipoHabilidadActiva hab;
+        public double valor;
+    }
+
+    private struct HorHab   // rama horizontal (se repite por anillo entre 'desde' y 'hasta')
+    {
+        public string parent, key, nombre, desc;
+        public TipoEfectoInvestigacion efecto;
+        public ModoEfectoInvestigacion modo;
+        public TipoHabilidadActiva hab;
+        public double valor;
+        public bool dobla;      // si true, el paso por nivel se dobla cada anillo: completar un nodo dobla el total (100→200→400…)
+        public int desde, hasta;
+    }
+
+    private struct PuertaHab // HABILIDAD ESPECIAL: desbloquea + nivel base
+    {
+        public string key, nombre, desc;
+        public TipoEfectoInvestigacion efecto;
+        public ModoEfectoInvestigacion modo;
+        public TipoHabilidadActiva hab;
+        public double valor;
+    }
+
+    private static NodoData[] ConstruirArbolHabilidades()
+    {
+        const CategoriaInvestigacion CAT = CategoriaInvestigacion.Habilidades;
+
+        // Columna (eje): una habilidad por fila; se repite cada anillo. H1 se resuelve
+        // en el bucle (CD en anillos 1-4, mejora de Descarga a partir del 5).
+        ColHab[] columna = {
+            new ColHab{ key="h1", nombre="Enfriamiento",          desc="Reduce el CD de Lluvia de Golpes (−30s por nodo).", efecto=TipoEfectoInvestigacion.ReduccionCooldownHabilidades, modo=ModoEfectoInvestigacion.Aditivo,        hab=TipoHabilidadActiva.LluviaDeGolpes,          valor=0.02 },
+            new ColHab{ key="h2", nombre="Ventana Crítica",       desc="+ duración de Golpe Crítico Garantizado.",          efecto=TipoEfectoInvestigacion.MasDuracionHabilidad,         modo=ModoEfectoInvestigacion.Aditivo,        hab=TipoHabilidadActiva.GolpeCriticoGarantizado, valor=6 },
+            new ColHab{ key="h3", nombre="Ventana de Hackeo",     desc="+ duración de Hackeo de Sistemas.",                 efecto=TipoEfectoInvestigacion.MasDuracionHabilidad,         modo=ModoEfectoInvestigacion.Aditivo,        hab=TipoHabilidadActiva.HackeoDeSistemas,        valor=6 },
+            new ColHab{ key="h4", nombre="Ventana de Marca",      desc="+ duración de Marca de Recompensa.",                efecto=TipoEfectoInvestigacion.MasDuracionHabilidad,         modo=ModoEfectoInvestigacion.Aditivo,        hab=TipoHabilidadActiva.MarcaDeRecompensa,       valor=6 },
+            new ColHab{ key="h5", nombre="Ventana de Sobrecarga", desc="+ duración de Sobrecarga Heroica.",                 efecto=TipoEfectoInvestigacion.MasDuracionHabilidad,         modo=ModoEfectoInvestigacion.Aditivo,        hab=TipoHabilidadActiva.SobrecargaHeroica,       valor=6 },
+            new ColHab{ key="h6", nombre="Cosecha Sagrada",       desc="+ Esquirlas Sagradas de la Purga.",                 efecto=TipoEfectoInvestigacion.MultEsquirlasPurga,           modo=ModoEfectoInvestigacion.Aditivo,        hab=TipoHabilidadActiva.PurgaSagrada,            valor=0.075 },
+        };
+
+        // Horizontales: cuelgan del nodo de columna 'parent' y se repiten cada anillo
+        // en [desde, hasta]. Las numéricas base arrancan en el 2; las de mecánica, en
+        // el anillo siguiente a su puerta. (hasta=99 => hasta el final.)
+        HorHab[] horizontales = {
+            new HorHab{ parent="h1", key="descn",    nombre="Descarga +N",      desc="+ golpes de la Descarga Real.",                      efecto=TipoEfectoInvestigacion.LluviaGolpesReales,       modo=ModoEfectoInvestigacion.Aditivo,        hab=TipoHabilidadActiva.LluviaDeGolpes,          valor=50,    desde=2, hasta=4 },
+            new HorHab{ parent="h2", key="critdmg",  nombre="Filo Amplificado", desc="+ daño crítico mientras Golpe Crítico está activo.", efecto=TipoEfectoInvestigacion.DanoCriticoDuranteEfecto, modo=ModoEfectoInvestigacion.Aditivo,        hab=TipoHabilidadActiva.GolpeCriticoGarantizado, valor=0.25,  desde=3, hasta=99 },
+            new HorHab{ parent="h2", key="recrit",   nombre="Doble Filo",       desc="+ prob. de que un crítico vuelva a critear.",        efecto=TipoEfectoInvestigacion.ReCriticoDuranteEfecto,   modo=ModoEfectoInvestigacion.Aditivo,        hab=TipoHabilidadActiva.GolpeCriticoGarantizado, valor=0.05,  desde=7, hasta=99 },
+            new HorHab{ parent="h3", key="exploit",  nombre="Exploit Profundo", desc="+ % de daño recibido por el enemigo.",               efecto=TipoEfectoInvestigacion.BonusDanoRecibidoHackeo,  modo=ModoEfectoInvestigacion.Aditivo,        hab=TipoHabilidadActiva.HackeoDeSistemas,        valor=0.10,  dobla=true, desde=2, hasta=99 },
+            new HorHab{ parent="h3", key="cascadam", nombre="Cascada +",        desc="Dobla el tope de vulnerabilidad de la Cascada (x2 por nodo completo).",                 efecto=TipoEfectoInvestigacion.VulnerabilidadApilable,   modo=ModoEfectoInvestigacion.Aditivo,        hab=TipoHabilidadActiva.HackeoDeSistemas,        valor=0.2,   desde=4, hasta=99 },
+            new HorHab{ parent="h4", key="botin",    nombre="Botín Ampliado",   desc="Multiplica el oro extra de la Marca.",               efecto=TipoEfectoInvestigacion.MultiplicadorOroMarca,    modo=ModoEfectoInvestigacion.Multiplicativo, hab=TipoHabilidadActiva.MarcaDeRecompensa,       valor=System.Math.Pow(2.0,1.0/5.0), desde=2, hasta=99 },
+            new HorHab{ parent="h4", key="orocritm", nombre="Oro Crítico +",    desc="Dobla el oro del botín crítico (x2 por nodo completo).",                          efecto=TipoEfectoInvestigacion.OroCriticoMarca,         modo=ModoEfectoInvestigacion.Multiplicativo, hab=TipoHabilidadActiva.MarcaDeRecompensa,       valor=System.Math.Pow(2.0,1.0/5.0), desde=5, hasta=99 },
+            new HorHab{ parent="h4", key="objvalm",  nombre="Objetivo +",       desc="+ prob. de enemigo de puro oro.",                    efecto=TipoEfectoInvestigacion.EnemigoOroEspecial,      modo=ModoEfectoInvestigacion.Aditivo,        hab=TipoHabilidadActiva.MarcaDeRecompensa,       valor=0.02,  desde=8, hasta=99 },
+            new HorHab{ parent="h5", key="cargas",   nombre="Cargas de Núcleos",desc="+ tope de cargas de Sobrecarga.",                    efecto=TipoEfectoInvestigacion.CargasMaxSobrecarga,      modo=ModoEfectoInvestigacion.Aditivo,        hab=TipoHabilidadActiva.SobrecargaHeroica,       valor=20,    dobla=true, desde=2, hasta=99 },
+            new HorHab{ parent="h5", key="bonus",    nombre="Cada Golpe Cuenta",desc="+ DPS por carga de Sobrecarga.",                     efecto=TipoEfectoInvestigacion.BonusClickSobrecarga,     modo=ModoEfectoInvestigacion.Aditivo,        hab=TipoHabilidadActiva.SobrecargaHeroica,       valor=0.002, dobla=true, desde=2, hasta=99 },
+            new HorHab{ parent="h5", key="arranquem",nombre="Arranque +",       desc="Dobla las cargas iniciales de Sobrecarga (x2 por nodo completo).",                  efecto=TipoEfectoInvestigacion.CargasInicialesSobrecarga,modo=ModoEfectoInvestigacion.Aditivo,        hab=TipoHabilidadActiva.SobrecargaHeroica,       valor=20,    dobla=true, desde=6, hasta=99 },
+        };
+
+        // Puertas (HABILIDAD ESPECIAL) por anillo. Orden intercalado. Desbloquean +
+        // nivel base (nivelMax=1). Su mejora horizontal aparece en el anillo siguiente.
+        var puertas = new Dictionary<int, PuertaHab>
+        {
+            { 1, new PuertaHab{ key="descarga",  nombre="Descarga Real",        desc="Desbloquea: la Lluvia lanza 50 golpes de clic reales (heredan crítico y daño por clic).", efecto=TipoEfectoInvestigacion.LluviaGolpesReales,       modo=ModoEfectoInvestigacion.Aditivo, hab=TipoHabilidadActiva.LluviaDeGolpes,          valor=50 } },
+            { 2, new PuertaHab{ key="danocrit",  nombre="Daño Crítico",         desc="Desbloquea: durante Golpe Crítico, además de forzar críticos, sube el daño crítico.",     efecto=TipoEfectoInvestigacion.DanoCriticoDuranteEfecto, modo=ModoEfectoInvestigacion.Aditivo, hab=TipoHabilidadActiva.GolpeCriticoGarantizado, valor=0.25 } },
+            { 3, new PuertaHab{ key="cascada",   nombre="Cascada de Fallos",    desc="Desbloquea: durante el Hackeo, apilar clics multiplica el daño recibido (tope x2, sube al mejorar).", efecto=TipoEfectoInvestigacion.VulnerabilidadApilable,   modo=ModoEfectoInvestigacion.Aditivo, hab=TipoHabilidadActiva.HackeoDeSistemas,        valor=1.0 } },
+            { 4, new PuertaHab{ key="orocrit",   nombre="Oro Crítico",          desc="Desbloquea: durante la Marca, prob. de botín crítico (x10 oro; sube con mejoras).",              efecto=TipoEfectoInvestigacion.OroCriticoMarca,         modo=ModoEfectoInvestigacion.Multiplicativo, hab=TipoHabilidadActiva.MarcaDeRecompensa,       valor=10.0 } },
+            { 5, new PuertaHab{ key="arranque",  nombre="Arranque en Caliente", desc="Desbloquea: Sobrecarga empieza con 100 cargas al activarse.",                                 efecto=TipoEfectoInvestigacion.CargasInicialesSobrecarga,modo=ModoEfectoInvestigacion.Aditivo, hab=TipoHabilidadActiva.SobrecargaHeroica,       valor=100 } },
+            { 6, new PuertaHab{ key="doblefilo", nombre="Doble Filo",           desc="Desbloquea: prob. de que un crítico vuelva a critear.",                                   efecto=TipoEfectoInvestigacion.ReCriticoDuranteEfecto,   modo=ModoEfectoInvestigacion.Aditivo, hab=TipoHabilidadActiva.GolpeCriticoGarantizado, valor=0.05 } },
+            { 7, new PuertaHab{ key="objvalor",  nombre="Objetivo de Valor",    desc="Desbloquea: prob. de aparición de un enemigo de puro oro durante la Marca.",              efecto=TipoEfectoInvestigacion.EnemigoOroEspecial,      modo=ModoEfectoInvestigacion.Aditivo, hab=TipoHabilidadActiva.MarcaDeRecompensa,       valor=0.02 } },
+        };
+
+        int[] lados = { 1, -1, 2, -2 };  // orden de colocación de las horizontales
+
+        var nodos = new List<NodoData>();
+        int row = 0;
+        string eje = null; // encadena la espina (eje col 0)
+
+        for (int anillo = 1; anillo <= HAB_ANILLOS; anillo++)
+        {
+            double f = System.Math.Pow(2.0, anillo - 1);  // crecimiento de coste/tiempo
+
+            foreach (ColHab g in columna)
+            {
+                // Resolución de H1: CD (anillos 1-4) → mejora de Descarga (5+).
+                string nom = g.nombre; string des = g.desc;
+                TipoEfectoInvestigacion efc = g.efecto; ModoEfectoInvestigacion moc = g.modo;
+                TipoHabilidadActiva habc = g.hab; double valc = g.valor;
+                if (g.key == "h1" && anillo >= 5)
+                {
+                    nom = "Descarga +N"; des = "+ golpes de la Descarga Real.";
+                    efc = TipoEfectoInvestigacion.LluviaGolpesReales; moc = ModoEfectoInvestigacion.Aditivo;
+                    habc = TipoHabilidadActiva.LluviaDeGolpes; valc = 50;
+                }
+
+                string id = "h_" + g.key + "_" + anillo;
+
+                nodos.Add(new NodoData{
+                    id = id, nombre = nom + " " + Romano(anillo), descripcion = des,
+                    categoria = CAT, pos = new Vector2Int(0, row),
+                    prereqs = eje == null ? new string[0] : new[]{ eje }, reqPre = 1, reqMax = false,
+                    efecto = efc, modo = moc, habilidadObjetivo = habc, valor = valc,
+                    nivelMax = 5, sinTope = false,
+                    costeBase = (long)System.Math.Round(20 * f), factor = 1.6,
+                    duracionBase = 180 * f, factorDur = 1.6 });
+                eje = id;
+
+                // Horizontales disponibles de ESTA habilidad en ESTE anillo.
+                int idx = 0;
+                foreach (HorHab h in horizontales)
+                {
+                    if (h.parent != g.key || anillo < h.desde || anillo > h.hasta) continue;
+
+                    int lado = lados[System.Math.Min(idx, lados.Length - 1)];
+                    idx++;
+
+                    // Efectos "dobla": el paso por nivel se dobla cada anillo, de modo que
+                    // completar un nodo dobla el total acumulado (tope de cargas 100→200→400…,
+                    // %/click 1→2→4…). Los demás usan el mismo valor en todos los anillos.
+                    double valorHor = h.dobla
+                        ? h.valor * System.Math.Pow(2.0, anillo - h.desde)
+                        : h.valor;
+
+                    nodos.Add(new NodoData{
+                        id = "h_" + h.key + "_" + anillo, nombre = h.nombre + " " + Romano(anillo), descripcion = h.desc,
+                        categoria = CAT, pos = new Vector2Int(lado, row),
+                        prereqs = new[]{ id }, reqPre = 1, reqMax = false,
+                        efecto = h.efecto, modo = h.modo, habilidadObjetivo = h.hab, valor = valorHor,
+                        nivelMax = 5, sinTope = false,
+                        costeBase = (long)System.Math.Round(45 * f), factor = 1.6,
+                        duracionBase = 300 * f, factorDur = 1.6 });
+                }
+
+                row++;
+            }
+
+            // Puerta (HABILIDAD ESPECIAL) del anillo: desbloquea + nivel base y gatea.
+            if (puertas.TryGetValue(anillo, out PuertaHab p))
+            {
+                nodos.Add(new NodoData{
+                    id = "h_gate_" + p.key, nombre = p.nombre, descripcion = p.desc,
+                    categoria = CAT, pos = new Vector2Int(0, row),
+                    prereqs = eje == null ? new string[0] : new[]{ eje }, reqPre = 1, reqMax = false,
+                    efecto = p.efecto, modo = p.modo, habilidadObjetivo = p.hab, valor = p.valor,
+                    nivelMax = 1, sinTope = false,
+                    costeBase = (long)System.Math.Round(150 * f), factor = 1.7,
+                    duracionBase = 700 * f, factorDur = 1.7 });
+                eje = "h_gate_" + p.key;
+                row++;
+            }
+        }
+
+        return nodos.ToArray();
+    }
+
     // Anchos de fila de un tramo de N nodos: entrada única (estrechamiento) + filas
     // 2/3 alternas. Da una espina que se abre y se cierra, siempre simétrica al centro.
     private static int[] AnchosDeTramo(int n)
@@ -279,6 +452,88 @@ public static class ConstructorArbolInvestigacion
         AssetDatabase.SaveAssets();
         AsignarIconos(); // reescribir pone icono=null; los volvemos a cablear por id
         Debug.Log($"[ConstructorArbolInvestigacion] ✔ Árbol reescrito: {nodos} nodos (no se han tocado prefabs).");
+    }
+
+    // Escribe SOLO el árbol de HABILIDADES (fusión por categoría: no toca Global ni el
+    // resto). Re-ejecutable sin perder niveles comprados (van por id). Iconos pendientes.
+    [MenuItem("Punk Slayer/Investigación/Reescribir SOLO el árbol Habilidades")]
+    public static void ReescribirArbolHabilidades()
+    {
+        int nodos = EscribirArbolEnGestor(ConstruirArbolHabilidades());
+        AssetDatabase.SaveAssets();
+        Debug.Log($"[ConstructorArbolInvestigacion] ✔ Árbol de Habilidades escrito: {nodos} nodos (categoría Habilidades). Iconos: pendientes.");
+    }
+
+    // ─── Cablear un panel DUPLICADO como panel de Habilidades ────────────────────
+    // FLUJO: duplica el PanelGeneral (categoría Global), selecciona el DUPLICADO en la
+    // Jerarquía y ejecuta este menú. Trabaja sobre la SELECCIÓN (sin adivinar por nombre):
+    //   1) pone categoria = Habilidades.
+    //   2) rellena refs externas nulas (gameManager/prefabs/popup) copiándolas del panel Global.
+    //   3) repara el botón de apertura: reapunta a este panel los onClick 'Abrir()' que
+    //      quedaron con target NULL al borrar el panel viejo (dirigido; no toca el de General).
+    // Todo es deshacible con Ctrl+Z. El scroll y el botón CERRAR internos ya los remapea el paste.
+    [MenuItem("Punk Slayer/Investigación/Cablear panel Habilidades (selección)")]
+    public static void CablearPanelHabilidadesSeleccion()
+    {
+        GameObject sel = Selection.activeGameObject;
+        if (sel == null) { Debug.LogWarning("[Investigación] Selecciona en la Jerarquía el panel DUPLICADO antes de ejecutar."); return; }
+
+        UIPanelInvestigacion panel = sel.GetComponent<UIPanelInvestigacion>();
+        if (panel == null) { Debug.LogWarning($"[Investigación] '{sel.name}' no tiene UIPanelInvestigacion. Selecciona el panel de investigación duplicado."); return; }
+
+        // 1) categoria = Habilidades
+        SerializedObject so = new SerializedObject(panel);
+        so.FindProperty("categoria").enumValueIndex = (int)CategoriaInvestigacion.Habilidades;
+
+        // 2) Backfill de refs externas nulas desde el panel Global (por si el paste dejó algo suelto).
+        UIPanelInvestigacion global = null;
+        foreach (UIPanelInvestigacion p in Object.FindObjectsByType<UIPanelInvestigacion>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            if (p == panel) continue;
+            SerializedObject soP = new SerializedObject(p);
+            if (soP.FindProperty("categoria").enumValueIndex == (int)CategoriaInvestigacion.Global) { global = p; break; }
+        }
+        if (global != null)
+        {
+            SerializedObject soG = new SerializedObject(global);
+            foreach (string r in new[] { "gameManager", "prefabNodo", "prefabLinea", "popupDetalle" })
+            {
+                SerializedProperty dst = so.FindProperty(r);
+                if (dst != null && dst.objectReferenceValue == null)
+                    dst.objectReferenceValue = soG.FindProperty(r).objectReferenceValue;
+            }
+        }
+        so.ApplyModifiedProperties();
+
+        // 3) Reparar el botón de apertura: onClick 'Abrir()' con target NULL → este panel.
+        int reparados = 0;
+        foreach (UnityEngine.UI.Button b in Object.FindObjectsByType<UnityEngine.UI.Button>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            SerializedObject sob = new SerializedObject(b);
+            SerializedProperty calls = sob.FindProperty("m_OnClick.m_PersistentCalls.m_Calls");
+            if (calls == null) continue;
+
+            bool cambiado = false;
+            for (int i = 0; i < calls.arraySize; i++)
+            {
+                SerializedProperty call = calls.GetArrayElementAtIndex(i);
+                string metodo = call.FindPropertyRelative("m_MethodName").stringValue;
+                SerializedProperty target = call.FindPropertyRelative("m_Target");
+                if (metodo == "Abrir" && target.objectReferenceValue == null)
+                {
+                    target.objectReferenceValue = panel;
+                    cambiado = true;
+                }
+            }
+            if (cambiado) { sob.ApplyModifiedProperties(); reparados++; Debug.Log($"[Investigación] Botón de apertura reparado → '{b.name}'.", b); }
+        }
+
+        Undo.RecordObject(sel, "Renombrar panel Habilidades");
+        sel.name = "PanelHabilidades";
+        EditorSceneManager.MarkSceneDirty(sel.scene);
+
+        Debug.Log($"[Investigación] ✔ '{sel.name}' cableado como Habilidades (categoría + refs). Botones de apertura reparados: {reparados}. " +
+                  (reparados == 0 ? "Si el botón 'Habilidades' no abre, apunta su onClick a este panel → Abrir()." : "Verifica que el botón que abre es el de 'Habilidades'."), sel);
     }
 
     // ─── Asignar iconos a los nodos desde Assets/UI/Investigación ────────────────
@@ -736,8 +991,8 @@ public static class ConstructorArbolInvestigacion
         e.FindPropertyRelative("tipoEfecto").enumValueIndex = (int)d.efecto;
         e.FindPropertyRelative("modoEfecto").enumValueIndex = (int)d.modo;
         e.FindPropertyRelative("valorPorNivel").doubleValue = d.valor;
-        e.FindPropertyRelative("habilidadObjetivo").enumValueIndex = 0;
-        e.FindPropertyRelative("sinTope").boolValue = false;
+        e.FindPropertyRelative("habilidadObjetivo").enumValueIndex = (int)d.habilidadObjetivo;
+        e.FindPropertyRelative("sinTope").boolValue = d.sinTope;
         e.FindPropertyRelative("nivelMaximo").intValue = d.nivelMax;
         e.FindPropertyRelative("modoCoste").enumValueIndex = (int)ModoCosteInvestigacion.Exponencial;
         e.FindPropertyRelative("costeBase").longValue = d.costeBase;

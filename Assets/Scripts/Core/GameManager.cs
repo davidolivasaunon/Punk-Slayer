@@ -25,6 +25,7 @@ public class GameManager : MonoBehaviour
     // Variables de economía y daño
     private double oroActual = 0;
     private double dañoPorClick = 1; // Daño final del clic
+    private double dañoClickSliceDps = 0; // Trozo del clic que proviene del % de DPS pasivo (escala con buffs temporales de DPS)
     private double dañoPorSegundoTotal = 0; // DPS automático total: héroes pasivos + autoclick
 
     // DPS real de héroes pasivos. No incluye autoclick.
@@ -89,6 +90,7 @@ public class GameManager : MonoBehaviour
     private double enemigoVidaActual;
     private float tiempoJefeRestante = 30f;
     private bool esNivelDeJefe = false;
+    private bool enemigoEsDeOro = false;   // Objetivo de Valor: el enemigo actual suelta ×oro al morir
 
     [HideInInspector]
     public List<UIHeroe> listaUIHeroes = new List<UIHeroe>();
@@ -393,20 +395,30 @@ public class GameManager : MonoBehaviour
         if (activeSkillManager != null)
         {
             activeSkillManager.RegistrarClickParaSobrecarga();
+            activeSkillManager.RegistrarGolpeParaHackeo();
         }
     }
     private double CalcularDañoClickManual(out bool esCritico)
     {
         esCritico = false;
 
-        double dañoFinal = dañoPorClick;
+        double dañoFinal = ObtenerDañoClickConBuffTemporal();
 
         BuscarActiveSkillManagerSiHaceFalta();
 
         if (activeSkillManager != null && activeSkillManager.DebeForzarCriticoClick())
         {
             esCritico = true;
-            dañoFinal *= multiplicadorCriticoClickActual;
+
+            // Filo Amplificado: durante Golpe Crítico el multiplicador de crítico sube.
+            double multCriticoEfecto = multiplicadorCriticoClickActual + activeSkillManager.ObtenerBonusDanoCriticoGolpeCritico();
+            dañoFinal *= multCriticoEfecto;
+
+            // Doble Filo: un único re-crit (sin encadenar) con probabilidad de Investigación.
+            double probReCritico = activeSkillManager.ObtenerProbReCriticoGolpeCritico();
+            if (probReCritico > 0 && UnityEngine.Random.value < probReCritico)
+                dañoFinal *= multCriticoEfecto;
+
             return dañoFinal;
         }
 
@@ -420,6 +432,71 @@ public class GameManager : MonoBehaviour
 
         return dañoFinal;
     }
+    // Lanza N golpes de CLIC reales de una vez (Descarga Real de la Lluvia): cada uno tira su
+    // crítico y usa el daño por clic; se BATCHEAN en un solo impacto/número para no petar la UI.
+    // SÍ cuentan como N clics para Sobrecarga (cargas) y Hackeo (vulnerabilidad).
+    public void LanzarGolpesDeClicReales(int cantidad)
+    {
+        if (cantidad <= 0 || enemigoVidaActual <= 0)
+            return;
+
+        // El daño base por golpe es el mismo para todo el lote: lo calculamos UNA sola vez
+        // (evita recorrer los nodos de Investigación por golpe) y solo variamos la tirada de
+        // crítico. Coste O(N) trivial aunque N sea enorme; un único impacto y un único número.
+        double baseDaño = ObtenerDañoClickConBuffTemporal();
+
+        BuscarActiveSkillManagerSiHaceFalta();
+        bool forzarCritico = activeSkillManager != null && activeSkillManager.DebeForzarCriticoClick();
+
+        double total = 0.0;
+        bool algunCritico = false;
+
+        if (forzarCritico)
+        {
+            // Durante Golpe Crítico: todos critean; cada uno puede re-critear una vez (Doble Filo).
+            double multCritico = multiplicadorCriticoClickActual + activeSkillManager.ObtenerBonusDanoCriticoGolpeCritico();
+            double probReCritico = activeSkillManager.ObtenerProbReCriticoGolpeCritico();
+            algunCritico = true;
+
+            for (int i = 0; i < cantidad; i++)
+            {
+                double d = baseDaño * multCritico;
+                if (probReCritico > 0 && UnityEngine.Random.value < probReCritico)
+                    d *= multCritico;
+                total += d;
+            }
+        }
+        else
+        {
+            float probCritico = Mathf.Clamp01((float)probabilidadCriticoClickActual);
+
+            for (int i = 0; i < cantidad; i++)
+            {
+                if (probCritico > 0 && UnityEngine.Random.value < probCritico)
+                {
+                    total += baseDaño * multiplicadorCriticoClickActual;
+                    algunCritico = true;
+                }
+                else
+                {
+                    total += baseDaño;
+                }
+            }
+        }
+
+        double dañoFinal = AtacarEnemigo(total);
+
+        if (dañoFinal > 0)
+            CrearTextoDaño(dañoFinal, algunCritico);
+
+        // Los golpes cuentan como N clics para Sobrecarga (cargas) y Hackeo (vulnerabilidad).
+        if (activeSkillManager != null)
+        {
+            activeSkillManager.RegistrarClicksParaSobrecarga(cantidad);
+            activeSkillManager.RegistrarGolpesParaHackeo(cantidad);
+        }
+    }
+
     private void ActualizarAutoclicker()
     {
         if (autoClicksPorSegundo <= 0)
@@ -538,6 +615,15 @@ public class GameManager : MonoBehaviour
     private void EnemigoMuere()
     {
         double oroGanado = CalcularOroFinalEnemigoActual(true);
+
+        // Fase 4 (Marca): botín crítico (probabilístico) y enemigo de oro (flag) multiplican el botín.
+        BuscarActiveSkillManagerSiHaceFalta();
+        if (activeSkillManager != null)
+        {
+            oroGanado *= activeSkillManager.IntentarBotinCriticoMarca();
+            if (enemigoEsDeOro)
+                oroGanado *= activeSkillManager.ObtenerFactorEnemigoOro();
+        }
 
         oroActual += oroGanado;
 
@@ -772,6 +858,15 @@ public class GameManager : MonoBehaviour
     {
         ComprobarTipoDePiso(nivelActual);
 
+        // Objetivo de Valor: durante la Marca, un enemigo NORMAL puede ser "de oro" (×oro al morir).
+        enemigoEsDeOro = false;
+        if (!esNivelDeJefe)
+        {
+            BuscarActiveSkillManagerSiHaceFalta();
+            if (activeSkillManager != null)
+                enemigoEsDeOro = activeSkillManager.IntentarGenerarEnemigoOro();
+        }
+
         enemigoVidaMaxima = CalcularVidaMaximaEnemigo(nivelActual, esNivelDeJefe);
         enemigoVidaActual = enemigoVidaMaxima;
 
@@ -788,6 +883,10 @@ public class GameManager : MonoBehaviour
             int indiceAleatorio = UnityEngine.Random.Range(0, spritesPunksNormales.Count);
             imagenEnemigo.sprite = spritesPunksNormales[indiceAleatorio];
         }
+
+        // Tinte dorado si es enemigo "de oro"; blanco (normal) en caso contrario.
+        if (imagenEnemigo != null)
+            imagenEnemigo.color = enemigoEsDeOro ? new Color(1f, 0.84f, 0.1f, 1f) : Color.white;
     }
 
     public void RecalcularTodo() 
@@ -875,6 +974,30 @@ public class GameManager : MonoBehaviour
         return dpsBase;
     }
 
+    // DPC "en vivo": parte del clic + el trozo proporcional al DPS pasivo, que
+    // escala con los buffs temporales de DPS (Sobrecarga Heroica). El trozo fijo
+    // del clic no se toca. Se calcula al vuelo para no recachear dañoPorClick
+    // cada frame mientras el buff está activo.
+    private double ObtenerDañoClickConBuffTemporal()
+    {
+        double dpc = dañoPorClick;
+
+        if (dañoClickSliceDps > 0)
+        {
+            BuscarActiveSkillManagerSiHaceFalta();
+
+            if (activeSkillManager != null)
+            {
+                double multTemporal = activeSkillManager.ObtenerMultiplicadorDpsTemporal();
+
+                if (multTemporal > 1.0)
+                    dpc += dañoClickSliceDps * (multTemporal - 1.0);
+            }
+        }
+
+        return dpc;
+    }
+
     public double ObtenerDpcRealActual()
     {
         // Daño efectivo del próximo click contra el enemigo.
@@ -884,8 +1007,9 @@ public class GameManager : MonoBehaviour
         // No tira crítico aleatorio.
         // Sí incluye crítico garantizado si la habilidad está activa.
         // Sí incluye efectos de daño recibido como Hackeo de Sistemas.
+        // Sí incluye el buff temporal de DPS (Sobrecarga) sobre el trozo de DPS del clic.
 
-        double dpc = dañoPorClick;
+        double dpc = ObtenerDañoClickConBuffTemporal();
 
         BuscarActiveSkillManagerSiHaceFalta();
 
@@ -893,7 +1017,7 @@ public class GameManager : MonoBehaviour
         {
             if (activeSkillManager.DebeForzarCriticoClick())
             {
-                dpc *= multiplicadorCriticoClickActual;
+                dpc *= multiplicadorCriticoClickActual + activeSkillManager.ObtenerBonusDanoCriticoGolpeCritico();
             }
 
             dpc *= activeSkillManager.ObtenerMultiplicadorDañoRecibidoEnemigo();
@@ -975,6 +1099,11 @@ public class GameManager : MonoBehaviour
                                     Math.Pow(proporcion, exponenteEsquirlasPurga);
         
         esquirlasCalculadas *= ObtenerFactorEquipoGlobal(TipoBonusEquipo.GlobalEsquirlas);
+
+        // Bonus del árbol de Investigación (Cosecha Sagrada, aditivo per-anillo: tope ×4
+        // con los 8 anillos maxeados). ObtenerFactor vale para aditivo (1 + Σ) y multiplicativo.
+        if (GestorInvestigacion.Instance != null)
+            esquirlasCalculadas *= GestorInvestigacion.Instance.ObtenerFactor(TipoEfectoInvestigacion.MultEsquirlasPurga);
 
         if (double.IsNaN(esquirlasCalculadas) || esquirlasCalculadas <= 0)
             return 0;
@@ -1297,6 +1426,15 @@ public class GameManager : MonoBehaviour
         if (long.MaxValue - nucleosDatos < cantidad) nucleosDatos = long.MaxValue;
         else nucleosDatos += cantidad;
         RefrescarTextoNucleos();
+    }
+
+    // DEBUG: regala Núcleos para probar el árbol de Investigación sin farmear la mazmorra.
+    [ContextMenu("Debug · +1.000.000 Núcleos")]
+    public void DebugAnadirNucleos()
+    {
+        AnadirNucleos(1_000_000);
+        GuardarPartida();
+        Debug.Log($"[DEBUG] Núcleos de Datos: {nucleosDatos}");
     }
 
     // Gasta Núcleos si hay suficientes. Devuelve true si se pudo cobrar.
@@ -1812,10 +1950,17 @@ public class GameManager : MonoBehaviour
         // Daño final del clic.
         double multiplicadorDpcPrestigio = ObtenerMultiplicadorDpcAmuletosPrestigio();
 
-        dañoPorClick = (1 + dañoHeroeClick + bonusClickPorDps) *
-                    multiplicadorClickGlobal *
+        double multiplicadoresClic = multiplicadorClickGlobal *
                     multiplicadorDpcPrestigio *
                     ObtenerMultiplicadorDpcInvestigacion();
+
+        // Partimos el clic en dos trozos: la parte fija y la parte proporcional al
+        // DPS pasivo. Así los buffs temporales de DPS (Sobrecarga Heroica) pueden
+        // afectar SOLO al trozo que viene del DPS, sin recachear cada frame.
+        double dañoClickSliceBase = (1 + dañoHeroeClick) * multiplicadoresClic;
+        dañoClickSliceDps = bonusClickPorDps * multiplicadoresClic;
+
+        dañoPorClick = dañoClickSliceBase + dañoClickSliceDps;
 
         // El autoclick ya no se convierte en DPS.
         // Ahora ejecuta clicks reales desde ActualizarAutoclicker().

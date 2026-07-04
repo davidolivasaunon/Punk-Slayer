@@ -48,12 +48,18 @@ public class ActiveSkillManager : MonoBehaviour
     [SerializeField] private float hackeoDuracion = 30f;
     [SerializeField] private float hackeoCooldown = 360f;
     [SerializeField] private double hackeoMultiplicadorDañoRecibido = 1.5;
+    [Tooltip("Cascada de Fallos: clics apilados durante el Hackeo para llegar al tope de vulnerabilidad.")]
+    [SerializeField] private int hackeoClicksParaTope = 1000;
 
     [Header("Marca de Recompensa")]
     [SerializeField] private float marcaDuracion = 30f;
     [SerializeField] private float marcaCooldown = 240f;
     [SerializeField] private double marcaMultiplicadorOroNormal = 10.0;
     [SerializeField] private double marcaMultiplicadorOroBoss = 25.0;
+    [Tooltip("Oro Crítico: probabilidad (0..1) de botín crítico por muerte durante la Marca. El multiplicador lo pone la Investigación.")]
+    [SerializeField] private double marcaProbBotinCritico = 0.10;
+    [Tooltip("Objetivo de Valor: multiplicador de oro de un enemigo 'de oro' al morir.")]
+    [SerializeField] private double marcaFactorEnemigoOro = 50.0;
 
     [Header("Sobrecarga Heroica")]
     [SerializeField] private float sobrecargaDuracion = 30f;
@@ -68,6 +74,7 @@ public class ActiveSkillManager : MonoBehaviour
 
     private long hackeoCooldownFinalUtcTicks = 0;
     private long hackeoEfectoFinalUtcTicks = 0;
+    private int hackeoStacksActuales = 0;   // clics apilados de vulnerabilidad (Cascada de Fallos)
 
     private long marcaCooldownFinalUtcTicks = 0;
     private long marcaEfectoFinalUtcTicks = 0;
@@ -196,13 +203,27 @@ public class ActiveSkillManager : MonoBehaviour
 
         gameManager.InfligirDañoDesdeHabilidad(dañoTotal, true);
 
+        // Descarga Real: además del estallido de DPS, lanza N golpes de clic reales (batcheados).
+        int golpesReales = ObtenerGolpesRealesLluvia();
+        if (golpesReales > 0)
+            gameManager.LanzarGolpesDeClicReales(golpesReales);
+
         lluviaCooldownFinalUtcTicks = DateTime.UtcNow.AddSeconds(lluviaCooldown * gameManager.ObtenerFactorCooldownHabilidad(TipoHabilidadActiva.LluviaDeGolpes)).Ticks;
 
         RefrescarUI();
 
         gameManager.GuardarPartida();
 
-        Debug.Log($"Lluvia de Golpes usada. Daño: {gameManager.FormatearNumero(dañoTotal)}");
+        Debug.Log($"Lluvia de Golpes usada. Daño: {gameManager.FormatearNumero(dañoTotal)} + {golpesReales} golpes reales.");
+    }
+
+    // Descarga Real: nº de golpes de clic reales que lanza la Lluvia (aditivo, gate 5 + mejoras).
+    public int ObtenerGolpesRealesLluvia()
+    {
+        if (GestorInvestigacion.Instance == null) return 0;
+        double n = GestorInvestigacion.Instance.ObtenerReduccion(
+            TipoEfectoInvestigacion.LluviaGolpesReales, TipoHabilidadActiva.LluviaDeGolpes, filtrarHabilidad: true);
+        return Mathf.Max(0, Mathf.RoundToInt((float)n));
     }
 
     private void UsarGolpeCriticoGarantizado()
@@ -215,7 +236,7 @@ public class ActiveSkillManager : MonoBehaviour
 
         DateTime ahora = DateTime.UtcNow;
 
-        golpeCriticoEfectoFinalUtcTicks = ahora.AddSeconds(golpeCriticoDuracion).Ticks;
+        golpeCriticoEfectoFinalUtcTicks = ahora.AddSeconds(ObtenerEfectoTotal(TipoHabilidadActiva.GolpeCriticoGarantizado)).Ticks;
         golpeCriticoCooldownFinalUtcTicks = ahora.AddSeconds(golpeCriticoCooldown * gameManager.ObtenerFactorCooldownHabilidad(TipoHabilidadActiva.GolpeCriticoGarantizado)).Ticks;
 
         RefrescarUI();
@@ -229,6 +250,25 @@ public class ActiveSkillManager : MonoBehaviour
     {
         return ObtenerEfectoRestante(TipoHabilidadActiva.GolpeCriticoGarantizado) > 0f;
     }
+
+    // Golpe Crítico – Filo Amplificado: +daño crítico (aditivo al multiplicador) mientras el
+    // efecto está activo. El llamante solo lo aplica en la rama de crítico forzado.
+    public double ObtenerBonusDanoCriticoGolpeCritico()
+    {
+        if (GestorInvestigacion.Instance == null) return 0.0;
+        return GestorInvestigacion.Instance.ObtenerReduccion(
+            TipoEfectoInvestigacion.DanoCriticoDuranteEfecto, TipoHabilidadActiva.GolpeCriticoGarantizado, filtrarHabilidad: true);
+    }
+
+    // Golpe Crítico – Doble Filo: probabilidad (0..1) de que un crítico vuelva a critear una
+    // vez más durante el efecto. Sin encadenar (un único re-crit por clic).
+    public double ObtenerProbReCriticoGolpeCritico()
+    {
+        if (GestorInvestigacion.Instance == null) return 0.0;
+        return GestorInvestigacion.Instance.ObtenerReduccion(
+            TipoEfectoInvestigacion.ReCriticoDuranteEfecto, TipoHabilidadActiva.GolpeCriticoGarantizado, filtrarHabilidad: true);
+    }
+
     private void UsarHackeoDeSistemas()
     {
         if (!PuedeUsarHabilidad(TipoHabilidadActiva.HackeoDeSistemas))
@@ -239,8 +279,9 @@ public class ActiveSkillManager : MonoBehaviour
 
         DateTime ahora = DateTime.UtcNow;
 
-        hackeoEfectoFinalUtcTicks = ahora.AddSeconds(hackeoDuracion).Ticks;
+        hackeoEfectoFinalUtcTicks = ahora.AddSeconds(ObtenerEfectoTotal(TipoHabilidadActiva.HackeoDeSistemas)).Ticks;
         hackeoCooldownFinalUtcTicks = ahora.AddSeconds(hackeoCooldown * gameManager.ObtenerFactorCooldownHabilidad(TipoHabilidadActiva.HackeoDeSistemas)).Ticks;
+        hackeoStacksActuales = 0;
 
         RefrescarUI();
 
@@ -248,12 +289,60 @@ public class ActiveSkillManager : MonoBehaviour
 
         Debug.Log("Hackeo de Sistemas activado.");
     }
+    // Multiplicador de daño del Hackeo YA mejorado por Investigación (Exploit Profundo,
+    // aditivo per-habilidad: cada nodo completo dobla el bonus → 1.5, 2, 3, 5…). Es el
+    // valor "potencial" que enseña la tarjeta; el efecto real solo se aplica activo.
+    public double ObtenerMultiplicadorDanoHackeo()
+    {
+        double bonusInvestigacion = 0.0;
+        if (GestorInvestigacion.Instance != null)
+            bonusInvestigacion = GestorInvestigacion.Instance.ObtenerReduccion(
+                TipoEfectoInvestigacion.BonusDanoRecibidoHackeo, TipoHabilidadActiva.HackeoDeSistemas, filtrarHabilidad: true);
+
+        return hackeoMultiplicadorDañoRecibido + bonusInvestigacion;
+    }
+
     public double ObtenerMultiplicadorDañoRecibidoEnemigo()
     {
         if (ObtenerEfectoRestante(TipoHabilidadActiva.HackeoDeSistemas) > 0f)
-            return hackeoMultiplicadorDañoRecibido;
+        {
+            double m = ObtenerMultiplicadorDanoHackeo();
+            // Cascada de Fallos: la vulnerabilidad multiplica el AUMENTO del Hackeo (M−1),
+            // subiendo con los clics apilados hasta V_max.
+            return 1.0 + ObtenerFactorVulnerabilidadHackeo() * (m - 1.0);
+        }
 
         return 1.0;
+    }
+
+    // Factor de vulnerabilidad del Hackeo (Cascada de Fallos): rampa lineal de 1 → V_max
+    // según los clics apilados. V_max = 2^(niveles de Cascada) → gate ×2, luego ×4, ×8…
+    // Niveles de Cascada de Fallos invertidos (0 = mecánica no desbloqueada).
+    private double ObtenerNivelesCascada()
+    {
+        if (GestorInvestigacion.Instance == null) return 0.0;
+        return GestorInvestigacion.Instance.ObtenerReduccion(
+            TipoEfectoInvestigacion.VulnerabilidadApilable, TipoHabilidadActiva.HackeoDeSistemas, filtrarHabilidad: true);
+    }
+
+    // ¿Está desbloqueada la Cascada de Fallos (mecánica de stacks del Hackeo)?
+    public bool CascadaDesbloqueada() => ObtenerNivelesCascada() > 0.0;
+
+    // Tope de vulnerabilidad V_max: cuánto multiplica el aumento del Hackeo a full stacks.
+    public double ObtenerTopeVulnerabilidadHackeo()
+    {
+        double niveles = ObtenerNivelesCascada();
+        return niveles <= 0.0 ? 1.0 : System.Math.Pow(2.0, niveles);
+    }
+
+    public double ObtenerFactorVulnerabilidadHackeo()
+    {
+        double vMax = ObtenerTopeVulnerabilidadHackeo();
+        if (vMax <= 1.0) return 1.0;
+
+        int tope = Mathf.Max(1, hackeoClicksParaTope);
+        float t = Mathf.Clamp01(hackeoStacksActuales / (float)tope);
+        return 1.0 + (vMax - 1.0) * t;
     }
 
     private void UsarMarcaDeRecompensa()
@@ -266,7 +355,7 @@ public class ActiveSkillManager : MonoBehaviour
 
         DateTime ahora = DateTime.UtcNow;
 
-        marcaEfectoFinalUtcTicks = ahora.AddSeconds(marcaDuracion).Ticks;
+        marcaEfectoFinalUtcTicks = ahora.AddSeconds(ObtenerEfectoTotal(TipoHabilidadActiva.MarcaDeRecompensa)).Ticks;
         marcaCooldownFinalUtcTicks = ahora.AddSeconds(marcaCooldown * gameManager.ObtenerFactorCooldownHabilidad(TipoHabilidadActiva.MarcaDeRecompensa)).Ticks;
 
         RefrescarUI();
@@ -276,12 +365,80 @@ public class ActiveSkillManager : MonoBehaviour
         Debug.Log("Marca de Recompensa activada.");
     }
 
+    // Multiplicador de oro de la Marca YA mejorado por Investigación (Botín Ampliado,
+    // multiplicativo: cada nodo completo ×2). Es el valor "potencial" de la tarjeta; el
+    // efecto real solo se aplica mientras la Marca está activa.
+    public double ObtenerMultiplicadorOroMarca(bool esBoss)
+    {
+        double baseMarca = esBoss ? marcaMultiplicadorOroBoss : marcaMultiplicadorOroNormal;
+
+        double factor = 1.0;
+        if (GestorInvestigacion.Instance != null)
+            factor = GestorInvestigacion.Instance.ObtenerFactor(TipoEfectoInvestigacion.MultiplicadorOroMarca);
+
+        return baseMarca * factor;
+    }
+
     public double ObtenerMultiplicadorOroPorMuerte(bool esBoss)
     {
         if (ObtenerEfectoRestante(TipoHabilidadActiva.MarcaDeRecompensa) <= 0f)
             return 1.0;
 
-        return esBoss ? marcaMultiplicadorOroBoss : marcaMultiplicadorOroNormal;
+        return ObtenerMultiplicadorOroMarca(esBoss);
+    }
+
+    // Oro Crítico: multiplicador de oro si una muerte durante la Marca saca botín crítico.
+    // El FACTOR sube con la Investigación (gate ×10, cada nodo lo dobla); la probabilidad es
+    // fija (marcaProbBotinCritico). Devuelve 1.0 si no procede o no acierta.
+    // Factor de oro del botín crítico (×10 gate, dobla por nodo). 1.0 = no desbloqueado.
+    public double ObtenerFactorBotinCriticoMarca()
+    {
+        if (GestorInvestigacion.Instance == null) return 1.0;
+        return GestorInvestigacion.Instance.ObtenerFactor(TipoEfectoInvestigacion.OroCriticoMarca);
+    }
+
+    // Probabilidad de botín crítico (0 si no está desbloqueado el Oro Crítico).
+    public double ObtenerProbBotinCriticoMarca()
+    {
+        return ObtenerFactorBotinCriticoMarca() > 1.0 ? marcaProbBotinCritico : 0.0;
+    }
+
+    public double IntentarBotinCriticoMarca()
+    {
+        if (ObtenerEfectoRestante(TipoHabilidadActiva.MarcaDeRecompensa) <= 0f)
+            return 1.0;
+
+        double factor = ObtenerFactorBotinCriticoMarca();
+        if (factor <= 1.0) return 1.0;   // sin gate = no desbloqueado
+
+        if (UnityEngine.Random.value < marcaProbBotinCritico)
+            return factor;
+
+        return 1.0;
+    }
+
+    // Probabilidad de que un enemigo sea "de oro" durante la Marca (0 si no desbloqueado).
+    public double ObtenerProbEnemigoOro()
+    {
+        if (GestorInvestigacion.Instance == null) return 0.0;
+        return GestorInvestigacion.Instance.ObtenerReduccion(
+            TipoEfectoInvestigacion.EnemigoOroEspecial, TipoHabilidadActiva.MarcaDeRecompensa, filtrarHabilidad: true);
+    }
+
+    // Objetivo de Valor: ¿el próximo enemigo (durante la Marca) es "de oro"? Prob = Investigación.
+    public bool IntentarGenerarEnemigoOro()
+    {
+        if (ObtenerEfectoRestante(TipoHabilidadActiva.MarcaDeRecompensa) <= 0f)
+            return false;
+
+        double prob = ObtenerProbEnemigoOro();
+        return prob > 0.0 && UnityEngine.Random.value < prob;
+    }
+
+    // Objetivo de Valor: multiplicador de oro de un enemigo "de oro" al morir.
+    public double ObtenerFactorEnemigoOro()
+    {
+        return marcaFactorEnemigoOro;
     }
 
     private void UsarSobrecargaHeroica()
@@ -294,9 +451,9 @@ public class ActiveSkillManager : MonoBehaviour
 
         DateTime ahora = DateTime.UtcNow;
 
-        sobrecargaEfectoFinalUtcTicks = ahora.AddSeconds(sobrecargaDuracion).Ticks;
+        sobrecargaEfectoFinalUtcTicks = ahora.AddSeconds(ObtenerEfectoTotal(TipoHabilidadActiva.SobrecargaHeroica)).Ticks;
         sobrecargaCooldownFinalUtcTicks = ahora.AddSeconds(sobrecargaCooldown * gameManager.ObtenerFactorCooldownHabilidad(TipoHabilidadActiva.SobrecargaHeroica)).Ticks;
-        sobrecargaCargasActuales = 0;
+        sobrecargaCargasActuales = ObtenerCargasInicialesSobrecarga();
 
         RefrescarUI();
 
@@ -305,15 +462,76 @@ public class ActiveSkillManager : MonoBehaviour
         Debug.Log("Sobrecarga Heroica activada.");
     }
 
+    // Cargas con las que ARRANCA la Sobrecarga (Arranque en Caliente, aditivo per-habilidad).
+    // 0 si no se ha investigado; se acota al tope de cargas efectivo.
+    public int ObtenerCargasInicialesSobrecarga()
+    {
+        double inicial = 0.0;
+        if (GestorInvestigacion.Instance != null)
+            inicial = GestorInvestigacion.Instance.ObtenerReduccion(
+                TipoEfectoInvestigacion.CargasInicialesSobrecarga, TipoHabilidadActiva.SobrecargaHeroica, filtrarHabilidad: true);
+
+        return Mathf.Clamp(Mathf.RoundToInt((float)inicial), 0, ObtenerCargasMaximasSobrecarga());
+    }
+
     public void RegistrarClickParaSobrecarga()
     {
         if (ObtenerEfectoRestante(TipoHabilidadActiva.SobrecargaHeroica) <= 0f)
             return;
 
-        if (sobrecargaCargasActuales >= sobrecargaCargasMaximas)
+        if (sobrecargaCargasActuales >= ObtenerCargasMaximasSobrecarga())
             return;
 
         sobrecargaCargasActuales++;
+
+        RefrescarUI();
+    }
+
+    // Cascada de Fallos: cada clic durante el Hackeo apila una "carga" de vulnerabilidad,
+    // hasta hackeoClicksParaTope. Refresca la UI para ver el contador subir (como Sobrecarga).
+    public void RegistrarGolpeParaHackeo()
+    {
+        if (ObtenerEfectoRestante(TipoHabilidadActiva.HackeoDeSistemas) <= 0f)
+            return;
+
+        if (hackeoStacksActuales >= hackeoClicksParaTope)
+            return;
+
+        hackeoStacksActuales++;
+
+        RefrescarUI();
+    }
+
+    // Versiones BATCHEADAS para la Descarga Real de la Lluvia: apilan N clics de golpe
+    // (con tope) en vez de llamar N veces al registrador de un clic.
+    public void RegistrarClicksParaSobrecarga(int cantidad)
+    {
+        if (cantidad <= 0)
+            return;
+
+        if (ObtenerEfectoRestante(TipoHabilidadActiva.SobrecargaHeroica) <= 0f)
+            return;
+
+        int max = ObtenerCargasMaximasSobrecarga();
+        if (sobrecargaCargasActuales >= max)
+            return;
+
+        sobrecargaCargasActuales = Mathf.Min(max, sobrecargaCargasActuales + cantidad);
+        RefrescarUI();
+    }
+
+    public void RegistrarGolpesParaHackeo(int cantidad)
+    {
+        if (cantidad <= 0)
+            return;
+
+        if (ObtenerEfectoRestante(TipoHabilidadActiva.HackeoDeSistemas) <= 0f)
+            return;
+
+        if (hackeoStacksActuales >= hackeoClicksParaTope)
+            return;
+
+        hackeoStacksActuales = Mathf.Min(hackeoClicksParaTope, hackeoStacksActuales + cantidad);
 
         RefrescarUI();
     }
@@ -346,9 +564,33 @@ public class ActiveSkillManager : MonoBehaviour
         if (ObtenerEfectoRestante(TipoHabilidadActiva.SobrecargaHeroica) <= 0f)
             return 1.0;
 
-        int cargasSeguras = Mathf.Clamp(sobrecargaCargasActuales, 0, sobrecargaCargasMaximas);
+        int cargasSeguras = Mathf.Clamp(sobrecargaCargasActuales, 0, ObtenerCargasMaximasSobrecarga());
 
-        return 1.0 + (cargasSeguras * sobrecargaBonusPorClick);
+        return 1.0 + (cargasSeguras * ObtenerBonusPorClickSobrecarga());
+    }
+
+    // Tope de cargas EFECTIVO = base + niveles del árbol de Investigación (Cargas de
+    // Núcleos, aditivo per-habilidad). Cada nodo completo dobla el tope (100→200→400…).
+    public int ObtenerCargasMaximasSobrecarga()
+    {
+        double extra = 0.0;
+        if (GestorInvestigacion.Instance != null)
+            extra = GestorInvestigacion.Instance.ObtenerReduccion(
+                TipoEfectoInvestigacion.CargasMaxSobrecarga, TipoHabilidadActiva.SobrecargaHeroica, filtrarHabilidad: true);
+
+        return sobrecargaCargasMaximas + Mathf.Max(0, Mathf.RoundToInt((float)extra));
+    }
+
+    // DPS por carga EFECTIVO = base + niveles del árbol (Cada Golpe Cuenta, aditivo
+    // per-habilidad). Cada nodo completo dobla el %/carga (1%→2%→4%…).
+    public double ObtenerBonusPorClickSobrecarga()
+    {
+        double extra = 0.0;
+        if (GestorInvestigacion.Instance != null)
+            extra = GestorInvestigacion.Instance.ObtenerReduccion(
+                TipoEfectoInvestigacion.BonusClickSobrecarga, TipoHabilidadActiva.SobrecargaHeroica, filtrarHabilidad: true);
+
+        return sobrecargaBonusPorClick + Math.Max(0.0, extra);
     }
 
     public bool EstaDesbloqueada(TipoHabilidadActiva tipo)
@@ -446,19 +688,54 @@ public class ActiveSkillManager : MonoBehaviour
         switch (tipo)
         {
             case TipoHabilidadActiva.LluviaDeGolpes:
-                return $"Inflige daño instantáneo equivalente a {lluviaSegundosDps:0} segundos de tu DPS total.";
+            {
+                string desc = $"Inflige daño instantáneo equivalente a {lluviaSegundosDps:0} segundos de tu DPS total.";
+                int golpes = ObtenerGolpesRealesLluvia();
+                if (golpes > 0)
+                    desc += $" Además lanza {golpes} golpes de clic reales.";
+                return desc;
+            }
 
             case TipoHabilidadActiva.GolpeCriticoGarantizado:
-                return $"Durante {golpeCriticoDuracion:0} segundos, todos tus clicks son críticos.";
+            {
+                string desc = "Todos tus clicks son críticos mientras dura.";
+                double bonusCrit = ObtenerBonusDanoCriticoGolpeCritico();
+                if (bonusCrit > 0)
+                    desc += $" Daño crítico +{bonusCrit * 100:0}%.";
+                double probRe = ObtenerProbReCriticoGolpeCritico();
+                if (probRe > 0)
+                    desc += $" {probRe * 100:0}% de re-crítico.";
+                return desc;
+            }
 
             case TipoHabilidadActiva.HackeoDeSistemas:
-                return $"+{(hackeoMultiplicadorDañoRecibido - 1.0) * 100:0}% daño recibido durante {hackeoDuracion:0}s.";
+            {
+                string desc = $"El enemigo recibe +{(ObtenerMultiplicadorDanoHackeo() - 1.0) * 100:0}% del daño que le infliges.";
+                if (CascadaDesbloqueada())
+                    desc += $" Sube al clicar hasta ×{ObtenerTopeVulnerabilidadHackeo():0.##} ese aumento ({hackeoClicksParaTope} clics).";
+                return desc;
+            }
 
             case TipoHabilidadActiva.MarcaDeRecompensa:
-                return $"Durante {marcaDuracion:0}s, enemigos x{marcaMultiplicadorOroNormal:0} oro y bosses x{marcaMultiplicadorOroBoss:0}.";
+            {
+                string desc = $"Enemigos x{ObtenerMultiplicadorOroMarca(false):0} oro y bosses x{ObtenerMultiplicadorOroMarca(true):0}.";
+                double factorBotin = ObtenerFactorBotinCriticoMarca();
+                if (factorBotin > 1.0)
+                    desc += $" {marcaProbBotinCritico * 100:0}% de botín crítico (×{factorBotin:0}).";
+                double probOro = ObtenerProbEnemigoOro();
+                if (probOro > 0)
+                    desc += $" {probOro * 100:0}% de enemigo de oro (×{marcaFactorEnemigoOro:0}).";
+                return desc;
+            }
 
             case TipoHabilidadActiva.SobrecargaHeroica:
-                return $"Durante {sobrecargaDuracion:0}s, cada click aumenta el DPS un {(sobrecargaBonusPorClick * 100):0}% hasta +{(sobrecargaCargasMaximas * sobrecargaBonusPorClick * 100):0}%.";
+            {
+                string desc = $"Cada click aumenta el DPS un {(ObtenerBonusPorClickSobrecarga() * 100):0}% hasta +{(ObtenerCargasMaximasSobrecarga() * ObtenerBonusPorClickSobrecarga() * 100):0}%.";
+                int inicial = ObtenerCargasInicialesSobrecarga();
+                if (inicial > 0)
+                    desc += $" Empiezas con {inicial} cargas.";
+                return desc;
+            }
             
             case TipoHabilidadActiva.PurgaSagrada:
                 return "Eva abre el velo y limpia el mundo corrupto. Reinicia la run para obtener Esquirlas Sagradas permanentes.";
@@ -498,7 +775,10 @@ public class ActiveSkillManager : MonoBehaviour
                 float efectoRestante = ObtenerEfectoRestante(tipo);
 
                 if (efectoRestante > 0f)
-                    return $"Activo: {FormatearTiempo(efectoRestante)}";
+                {
+                    double bonusDano = (ObtenerMultiplicadorDañoRecibidoEnemigo() - 1.0) * 100.0;
+                    return $"Activo: {FormatearTiempo(efectoRestante)} | +{bonusDano:0}% daño";
+                }
 
                 return "";
             }
@@ -519,7 +799,7 @@ public class ActiveSkillManager : MonoBehaviour
 
                 if (efectoRestante > 0f)
                 {
-                    double bonusActual = sobrecargaCargasActuales * sobrecargaBonusPorClick * 100.0;
+                    double bonusActual = sobrecargaCargasActuales * ObtenerBonusPorClickSobrecarga() * 100.0;
                     return $"Activo: {FormatearTiempo(efectoRestante)} | +{bonusActual:0}% DPS";
                 }
 
@@ -590,7 +870,13 @@ public class ActiveSkillManager : MonoBehaviour
                 float efectoRestante = ObtenerEfectoRestante(tipo);
 
                 if (efectoRestante > 0f)
+                {
+                    // Con Cascada desbloqueada muestra los stacks (como la Sobrecarga sus cargas).
+                    if (CascadaDesbloqueada())
+                        return $"{hackeoStacksActuales}/{hackeoClicksParaTope} · {FormatearTiempo(efectoRestante)}";
+
                     return $"ACTIVA {FormatearTiempo(efectoRestante)}";
+                }
 
                 float cooldownRestante = ObtenerCooldownRestante(tipo);
 
@@ -620,7 +906,7 @@ public class ActiveSkillManager : MonoBehaviour
                 float efectoRestante = ObtenerEfectoRestante(tipo);
 
                 if (efectoRestante > 0f)
-                    return $"{sobrecargaCargasActuales}/{sobrecargaCargasMaximas} · {FormatearTiempo(efectoRestante)}";
+                    return $"{sobrecargaCargasActuales}/{ObtenerCargasMaximasSobrecarga()} · {FormatearTiempo(efectoRestante)}";
 
                 float cooldownRestante = ObtenerCooldownRestante(tipo);
 
@@ -656,6 +942,7 @@ public class ActiveSkillManager : MonoBehaviour
 
         hackeoCooldownFinalUtcTicks = 0;
         hackeoEfectoFinalUtcTicks = 0;
+        hackeoStacksActuales = 0;
 
         marcaCooldownFinalUtcTicks = 0;
         marcaEfectoFinalUtcTicks = 0;
@@ -713,6 +1000,7 @@ public class ActiveSkillManager : MonoBehaviour
 
         hackeoCooldownFinalUtcTicks = 0;
         hackeoEfectoFinalUtcTicks = 0;
+        hackeoStacksActuales = 0;
 
         marcaCooldownFinalUtcTicks = 0;
         marcaEfectoFinalUtcTicks = 0;
@@ -867,7 +1155,8 @@ public class ActiveSkillManager : MonoBehaviour
         return baseCd;
     }
 
-    public float ObtenerEfectoTotal(TipoHabilidadActiva tipo)
+    // Duración BASE del efecto (valor serializado en el Inspector, sin Investigación).
+    private float ObtenerDuracionBase(TipoHabilidadActiva tipo)
     {
         switch (tipo)
         {
@@ -877,6 +1166,27 @@ public class ActiveSkillManager : MonoBehaviour
             case TipoHabilidadActiva.SobrecargaHeroica: return sobrecargaDuracion;
             default: return 0f;
         }
+    }
+
+    // Duración EFECTIVA = base + segundos aditivos del árbol de Investigación
+    // (nodos MasDuracionHabilidad filtrados por 'habilidadObjetivo'). Es la que usan
+    // tanto la activación de la habilidad como la barra de progreso de la UI.
+    public float ObtenerEfectoTotal(TipoHabilidadActiva tipo)
+    {
+        float duracion = ObtenerDuracionBase(tipo);
+
+        if (duracion <= 0f)
+            return 0f;
+
+        if (GestorInvestigacion.Instance != null)
+        {
+            double extra = GestorInvestigacion.Instance.ObtenerReduccion(
+                TipoEfectoInvestigacion.MasDuracionHabilidad, tipo, filtrarHabilidad: true);
+
+            duracion += (float)extra;
+        }
+
+        return duracion;
     }
     public Sprite ObtenerIcono(TipoHabilidadActiva tipo)
     {
@@ -922,6 +1232,7 @@ public class ActiveSkillManager : MonoBehaviour
             ObtenerEfectoRestante(TipoHabilidadActiva.HackeoDeSistemas) <= 0f)
         {
             hackeoEfectoFinalUtcTicks = 0;
+            hackeoStacksActuales = 0;
         }
 
         if (marcaCooldownFinalUtcTicks > 0 &&

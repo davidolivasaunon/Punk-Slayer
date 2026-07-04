@@ -144,6 +144,15 @@ public class UIPopupDetalleInvestigacion : MonoBehaviour
     {
         if (nodo.tipoEfecto == TipoEfectoInvestigacion.Ninguno) return "";
 
+        // Cascada de Fallos: el valor son "doblajes" del tope de vulnerabilidad del Hackeo
+        // (V_max = 2^niveles), no un porcentaje ni una suma.
+        if (nodo.tipoEfecto == TipoEfectoInvestigacion.VulnerabilidadApilable)
+        {
+            double topeTotal = System.Math.Pow(2.0, nivel * nodo.valorPorNivel);
+            double topePorNivel = System.Math.Pow(2.0, nodo.valorPorNivel);
+            return $"×{topeTotal:0.##} al tope de vulnerabilidad (×{topePorNivel:0.##}/nivel)";
+        }
+
         if (nodo.modoEfecto == ModoEfectoInvestigacion.Multiplicativo)
         {
             double factor = System.Math.Pow(nodo.valorPorNivel, nivel);
@@ -187,6 +196,11 @@ public class UIPopupDetalleInvestigacion : MonoBehaviour
             case TipoEfectoInvestigacion.HorasOfflineExtra: return " h";
             case TipoEfectoInvestigacion.IntentosMazmorraExtra: return " intentos";
             case TipoEfectoInvestigacion.ReduccionPunksParaJefe: return " enemigos";
+            // Habilidades: aditivos que van en conteo/segundos, NO en porcentaje.
+            case TipoEfectoInvestigacion.MasDuracionHabilidad: return " s";
+            case TipoEfectoInvestigacion.LluviaGolpesReales: return " golpes";
+            case TipoEfectoInvestigacion.CargasMaxSobrecarga: return " cargas";
+            case TipoEfectoInvestigacion.CargasInicialesSobrecarga: return " cargas";
             default: return null;
         }
     }

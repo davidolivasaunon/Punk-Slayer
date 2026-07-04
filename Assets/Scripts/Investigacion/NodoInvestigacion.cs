@@ -56,7 +56,22 @@ public enum TipoEfectoInvestigacion
     // CABLEADOS (2ª pasada):
     MultiplicadorGananciaOffline, // + ganancia offline (multiplica el oro offline)
     ReduccionPunksParaJefe,       // - enemigos por oleada (PUNKS_PARA_JEFE, mín 2)
-    IntentosMazmorraExtra         // + intentos de mazmorra (MAX_INTENTOS, máx 5)
+    IntentosMazmorraExtra,        // + intentos de mazmorra (MAX_INTENTOS, máx 5)
+    // ── Habilidades activas (per-habilidad: usan 'habilidadObjetivo') ──
+    MasDuracionHabilidad,         // + segundos de duración del efecto (aditivo). CABLEADO.
+    // ── Habilidades: efectos específicos (INERTES hasta cablearse en su fase) ──
+    LluviaGolpesReales,           // Lluvia: la habilidad lanza N golpes de clic reales (+N)
+    DanoCriticoDuranteEfecto,     // Crítico: + daño crítico mientras el efecto está activo
+    ReCriticoDuranteEfecto,       // Crítico: prob. de que un crítico vuelva a critear
+    BonusDanoRecibidoHackeo,      // Hackeo: + % de daño recibido por el enemigo
+    VulnerabilidadApilable,       // Hackeo: cada golpe apila + % de daño recibido (con tope)
+    MultiplicadorOroMarca,        // Marca: multiplica el oro extra de la Marca
+    OroCriticoMarca,              // Marca: prob. de que una muerte suelte botín crítico
+    EnemigoOroEspecial,           // Marca: prob. de aparición de un enemigo de puro oro
+    CargasMaxSobrecarga,          // Sobrecarga: + tope de cargas
+    BonusClickSobrecarga,         // Sobrecarga: + DPS por carga
+    CargasInicialesSobrecarga,    // Sobrecarga: empiezas con X cargas al activar
+    MultEsquirlasPurga            // Purga: multiplica las Esquirlas Sagradas obtenidas
 }
 
 // Cómo se aplica el efecto al subir de nivel (mismo concepto que los Amuletos):
