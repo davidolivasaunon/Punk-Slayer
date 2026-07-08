@@ -53,6 +53,7 @@ public static class ConstructorArbolInvestigacion
         public double factor;
         public double duracionBase;   // segundos del primer nivel
         public double factorDur;      // crecimiento de la duración por nivel
+        public bool esNodoEspecial;   // true = puerta/desbloqueo: el panel lo dibuja más grande
     }
 
     // ─── Árbol GLOBAL "La Red" (espina vertical simétrica) ──────────────────────
@@ -336,7 +337,7 @@ public static class ConstructorArbolInvestigacion
                     categoria = CAT, pos = new Vector2Int(0, row),
                     prereqs = eje == null ? new string[0] : new[]{ eje }, reqPre = 1, reqMax = false,
                     efecto = p.efecto, modo = p.modo, habilidadObjetivo = p.hab, valor = p.valor,
-                    nivelMax = 1, sinTope = false,
+                    nivelMax = 1, sinTope = false, esNodoEspecial = true,
                     costeBase = (long)System.Math.Round(150 * f), factor = 1.7,
                     duracionBase = 700 * f, factorDur = 1.7 });
                 eje = "h_gate_" + p.key;
@@ -460,8 +461,9 @@ public static class ConstructorArbolInvestigacion
     public static void ReescribirArbolHabilidades()
     {
         int nodos = EscribirArbolEnGestor(ConstruirArbolHabilidades());
+        AsignarIconos(); // reescribir pone icono=null; los reasignamos por palabra clave
         AssetDatabase.SaveAssets();
-        Debug.Log($"[ConstructorArbolInvestigacion] ✔ Árbol de Habilidades escrito: {nodos} nodos (categoría Habilidades). Iconos: pendientes.");
+        Debug.Log($"[ConstructorArbolInvestigacion] ✔ Árbol de Habilidades escrito: {nodos} nodos (categoría Habilidades) + iconos reasignados.");
     }
 
     // ─── Cablear un panel DUPLICADO como panel de Habilidades ────────────────────
@@ -587,6 +589,24 @@ public static class ConstructorArbolInvestigacion
             SerializedProperty e = lista.GetArrayElementAtIndex(i);
             string id = e.FindPropertyRelative("id").stringValue;
 
+            // Habilidades: iconos por palabra clave (nombres de archivo irregulares de la IA).
+            string keywordHab = KeywordIconoHabilidad(id);
+            if (keywordHab != null)
+            {
+                string claveCache = "HAB::" + keywordHab;
+                if (!cache.TryGetValue(claveCache, out Sprite spriteHab))
+                {
+                    spriteHab = CargarSpriteHabPorKeyword(keywordHab);
+                    cache[claveCache] = spriteHab;
+                }
+
+                if (spriteHab == null) { noEncontradas.Add(keywordHab + " (Habilidades)"); sinIcono++; continue; }
+
+                e.FindPropertyRelative("icono").objectReferenceValue = spriteHab;
+                asignados++;
+                continue;
+            }
+
             // Busca la config cuyo prefijo de id casa y deriva la rama (+ alias de archivo).
             string archivo = null;
             foreach (ConfigIconos cfg in CONFIGS_ICONOS)
@@ -652,6 +672,85 @@ public static class ConstructorArbolInvestigacion
 
             Sprite s = AssetDatabase.LoadAssetAtPath<Sprite>(ruta);
             if (s != null) return s;
+        }
+        return null;
+    }
+
+    // ─── Iconos del árbol de HABILIDADES ────────────────────────────────────────
+    // Los nombres de archivo de la IA son irregulares (espacios, guiones largos, sin
+    // extensión uniforme), así que en vez de casar por nombre exacto casamos por una
+    // PALABRA CLAVE única contenida en el nombre. Además cubre las irregularidades del
+    // árbol: las PUERTAS reusan el icono de su mejora, y h1 cambia de Enfriamiento (CD)
+    // a Descarga (golpes) a partir del anillo 5.
+    private const string CARPETA_HAB = "Assets/UI/Frames/Investigación/Habilidades";
+
+    private static string KeywordIconoHabilidad(string id)
+    {
+        if (string.IsNullOrEmpty(id) || !id.StartsWith("h_")) return null;
+        string resto = id.Substring(2);
+
+        if (resto.StartsWith("gate_"))
+        {
+            switch (resto.Substring(5))
+            {
+                case "descarga":  return "Descarga";
+                case "danocrit":  return "Filo Amplificado";
+                case "cascada":   return "Cascada";
+                case "orocrit":   return "Oro Crítico";
+                case "arranque":  return "Arranque";
+                case "doblefilo": return "Doble Filo";
+                case "objvalor":  return "Objetivo";
+                default: return null;
+            }
+        }
+
+        int us = resto.LastIndexOf('_');
+        if (us <= 0) return null;
+        string key = resto.Substring(0, us);
+        int.TryParse(resto.Substring(us + 1), out int anillo);
+
+        switch (key)
+        {
+            case "h1": return anillo >= 5 ? "Descarga" : "Enfriamiento";
+            case "h2": return "Ventana Crítica";
+            case "h3": return "Ventana de Hackeo";
+            case "h4": return "Ventana de Marca";
+            case "h5": return "Ventana de Sobrecarga";
+            case "h6": return "Cosecha";
+            case "descn":     return "Descarga";
+            case "critdmg":   return "Filo Amplificado";
+            case "recrit":    return "Doble Filo";
+            case "exploit":   return "Exploit";
+            case "cascadam":  return "Cascada";
+            case "botin":     return "Botín Ampliado";
+            case "orocritm":  return "Oro Crítico";
+            case "objvalm":   return "Objetivo";
+            case "cargas":    return "Cargas de Núcleos";
+            case "bonus":     return "Cada Golpe";
+            case "arranquem": return "Arranque";
+            default: return null;
+        }
+    }
+
+    // Carga el primer .png de la carpeta de Habilidades cuyo nombre CONTIENE la palabra
+    // clave (case-insensitive), asegurándose de que esté importado como Sprite.
+    private static Sprite CargarSpriteHabPorKeyword(string keyword)
+    {
+        if (string.IsNullOrEmpty(keyword) || !System.IO.Directory.Exists(CARPETA_HAB)) return null;
+
+        foreach (string archivo in System.IO.Directory.GetFiles(CARPETA_HAB, "*.png"))
+        {
+            string nombre = System.IO.Path.GetFileNameWithoutExtension(archivo);
+            if (nombre.IndexOf(keyword, System.StringComparison.OrdinalIgnoreCase) < 0) continue;
+
+            string ruta = archivo.Replace('\\', '/');
+            if (AssetImporter.GetAtPath(ruta) is TextureImporter ti && ti.textureType != TextureImporterType.Sprite)
+            {
+                ti.textureType = TextureImporterType.Sprite;
+                ti.SaveAndReimport();
+            }
+
+            return AssetDatabase.LoadAssetAtPath<Sprite>(ruta);
         }
         return null;
     }
@@ -1001,6 +1100,7 @@ public static class ConstructorArbolInvestigacion
         e.FindPropertyRelative("duracionBaseSegundos").doubleValue = d.duracionBase;
         e.FindPropertyRelative("factorDuracion").doubleValue = d.factorDur;
         e.FindPropertyRelative("posicion").vector2IntValue = d.pos;
+        e.FindPropertyRelative("esNodoEspecial").boolValue = d.esNodoEspecial;
     }
 
     // ─── 4a) Cablear prefabNodo/prefabLinea en los paneles ───────────────────────

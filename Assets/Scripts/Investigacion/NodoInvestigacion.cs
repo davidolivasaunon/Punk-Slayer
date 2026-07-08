@@ -128,4 +128,7 @@ public class NodoInvestigacion
     [Header("Colocación en el árbol (UI)")]
     [Tooltip("Coordenadas de rejilla (columna, fila) para pintar el nodo y trazar líneas a sus prerrequisitos.")]
     public Vector2Int posicion = Vector2Int.zero;
+
+    [Tooltip("Nodo destacado (p.ej. desbloqueos de habilidad): el panel lo dibuja con 'tamanoNodoEspecial' en vez del tamaño normal.")]
+    public bool esNodoEspecial = false;
 }

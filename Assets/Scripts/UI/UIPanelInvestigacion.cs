@@ -48,6 +48,8 @@ public class UIPanelInvestigacion : MonoBehaviour
     [SerializeField] private Vector2 espaciado = new Vector2(200f, 170f);
     [Tooltip("Tamaño en píxeles que se fuerza a cada nodo.")]
     [SerializeField] private Vector2 tamanoNodo = new Vector2(150f, 150f);
+    [Tooltip("Tamaño (ancho, alto) de los nodos marcados como especiales (desbloqueos de habilidad). Elige aquí lo grandes que salen.")]
+    [SerializeField] private Vector2 tamanoNodoEspecial = new Vector2(220f, 220f);
     [Tooltip("Margen extra alrededor del árbol al dimensionar el lienzo.")]
     [SerializeField] private Vector2 margen = new Vector2(120f, 120f);
     [SerializeField] private float grosorLinea = 6f;
@@ -275,7 +277,7 @@ public class UIPanelInvestigacion : MonoBehaviour
 
             RectTransform rt = (RectTransform)tarjeta.transform;
             AnclarAlCentro(rt);
-            rt.sizeDelta = tamanoNodo;
+            rt.sizeDelta = n.esNodoEspecial ? tamanoNodoEspecial : tamanoNodo;
             rt.anchoredPosition = posPorId[n.id] - centro;
 
             tarjetas.Add(tarjeta);
