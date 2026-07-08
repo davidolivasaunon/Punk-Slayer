@@ -656,6 +656,59 @@ public class ActiveSkillManager : MonoBehaviour
         return ObtenerEfectoRestante(tipo) > 0f;
     }
 
+    // Recompensa "activar habilidad aleatoria" (popup fugaz de atención): elige una
+    // habilidad DESBLOQUEADA (excluye la Purga Sagrada, que es de prestigio) y la
+    // lanza GRATIS ignorando su cooldown. Prueba varias por si alguna no es usable
+    // ahora mismo (sin enemigo vivo, efecto ya activo, etc.). Devuelve el nombre de
+    // la habilidad activada, o null si no pudo activar ninguna (el que llama hace
+    // fallback a otra recompensa).
+    public string ActivarHabilidadAleatoriaGratis()
+    {
+        List<TipoHabilidadActiva> candidatas = new List<TipoHabilidadActiva>();
+        for (int i = 0; i < habilidadesAMostrar.Count; i++)
+        {
+            TipoHabilidadActiva tipo = habilidadesAMostrar[i];
+            if (tipo == TipoHabilidadActiva.PurgaSagrada) continue;
+            if (EstaDesbloqueada(tipo)) candidatas.Add(tipo);
+        }
+        if (candidatas.Count == 0) return null;
+
+        // Barajado Fisher-Yates para no favorecer siempre la misma.
+        for (int i = candidatas.Count - 1; i > 0; i--)
+        {
+            int j = UnityEngine.Random.Range(0, i + 1);
+            TipoHabilidadActiva tmp = candidatas[i];
+            candidatas[i] = candidatas[j];
+            candidatas[j] = tmp;
+        }
+
+        for (int i = 0; i < candidatas.Count; i++)
+        {
+            TipoHabilidadActiva tipo = candidatas[i];
+            ForzarCooldownListo(tipo);
+            if (PuedeUsarHabilidad(tipo))
+            {
+                UsarHabilidad(tipo);
+                RefrescarUI();
+                return ObtenerNombre(tipo);
+            }
+        }
+        return null;
+    }
+
+    // Pone el cooldown de la habilidad "listo" (fin en el pasado) para una activación gratis.
+    private void ForzarCooldownListo(TipoHabilidadActiva tipo)
+    {
+        switch (tipo)
+        {
+            case TipoHabilidadActiva.LluviaDeGolpes: lluviaCooldownFinalUtcTicks = 0; break;
+            case TipoHabilidadActiva.GolpeCriticoGarantizado: golpeCriticoCooldownFinalUtcTicks = 0; break;
+            case TipoHabilidadActiva.HackeoDeSistemas: hackeoCooldownFinalUtcTicks = 0; break;
+            case TipoHabilidadActiva.MarcaDeRecompensa: marcaCooldownFinalUtcTicks = 0; break;
+            case TipoHabilidadActiva.SobrecargaHeroica: sobrecargaCooldownFinalUtcTicks = 0; break;
+        }
+    }
+
     public string ObtenerNombre(TipoHabilidadActiva tipo)
     {
         switch (tipo)

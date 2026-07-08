@@ -150,6 +150,14 @@ public class GameManager : MonoBehaviour
     // a la Purga (ResetearRunPorPurga no la toca).
     [SerializeField] private long nucleosDatos = 0;
 
+    // ─── Llaves de mazmorra ──────────────────────────────────────────────────
+    // Moneda PERMANENTE con contador POR mazmorra (id → cantidad). La dan las
+    // recompensas de atención; se cobra 1 al Pelear/Barrer sin intentos diarios.
+    // NO se resetea. Se persiste como lista en SaveData.llavesMazmorra.
+    private readonly Dictionary<string, long> llavesPorMazmorra = new Dictionary<string, long>();
+    // Aviso a la UI (pantalla de mazmorra) cuando cambia algún contador de llaves.
+    public event Action OnLlavesCambiadas;
+
     // ─── Progreso de Mazmorras PvE ───────────────────────────────────────────
     // El GameManager es el "dueño" de estos datos persistentes (como las
     // esquirlas): así se guardan/cargan con el orden correcto y SOBREVIVEN a la
@@ -209,6 +217,11 @@ public class GameManager : MonoBehaviour
     {
 
         listaUIHeroes.Clear();
+
+        // Gestor de buffs temporales (sin UI): existe antes de cargar para recoger el
+        // estado guardado directamente en su Awake.
+        if (GestorBuffs.Instance == null)
+            new GameObject("GestorBuffs").AddComponent<GestorBuffs>();
 
         PrepararEstadoInicialHeroes();
         await CargarPartida();      // antes: CargarPartidaSiExiste();
@@ -533,8 +546,9 @@ public class GameManager : MonoBehaviour
         {
             dañoFinal *= activeSkillManager.ObtenerMultiplicadorDañoRecibidoEnemigo();
         }
-        
 
+        // Buff temporal de daño (recompensas de atención): ×todo el daño (auto + clic).
+        dañoFinal *= MultiplicadorBuff(TipoBuff.Dano);
 
         enemigoVidaActual -= dañoFinal;
 
@@ -624,6 +638,9 @@ public class GameManager : MonoBehaviour
             if (enemigoEsDeOro)
                 oroGanado *= activeSkillManager.ObtenerFactorEnemigoOro();
         }
+
+        // Buff temporal de oro (recompensas de atención).
+        oroGanado *= MultiplicadorBuff(TipoBuff.Oro);
 
         oroActual += oroGanado;
 
@@ -1452,6 +1469,82 @@ public class GameManager : MonoBehaviour
     {
         if (textoNucleos != null)
             textoNucleos.text = "Núcleos: " + FormatearNumero(nucleosDatos);
+    }
+
+    // ─── Oro (moneda principal) ───────────────────────────────────────────────
+    // Suma oro desde fuentes externas (recompensas de atención: popup fugaz, cofres).
+    // Refresca el texto de oro y marca guardado pendiente.
+    public void AnadirOro(double cantidad)
+    {
+        if (cantidad <= 0) return;
+        oroActual += cantidad;
+        if (textoOroComponente != null)
+            textoOroComponente.text = FormatearNumero(oroActual) + " ₵";
+        MarcarGuardadoPendiente();
+    }
+
+    // Oro que soltaría UN enemigo del piso MÁXIMO desbloqueado (sin Marca ni jefe).
+    // Base para escalar recompensas "vale N enemigos" con el progreso del jugador.
+    public double OroDeUnEnemigoPisoActual()
+    {
+        return CalcularOroFinalEnemigo(nivelMaximoDesbloqueado, false, false);
+    }
+
+    // ─── Llaves de mazmorra (moneda permanente, POR mazmorra) ─────────────────
+    public long ObtenerLlaves(string idMazmorra)
+    {
+        if (string.IsNullOrEmpty(idMazmorra)) return 0;
+        return llavesPorMazmorra.TryGetValue(idMazmorra, out long n) ? n : 0;
+    }
+
+    public void AnadirLlaves(string idMazmorra, long cantidad)
+    {
+        if (cantidad <= 0 || string.IsNullOrEmpty(idMazmorra)) return;
+        long actual = ObtenerLlaves(idMazmorra);
+        llavesPorMazmorra[idMazmorra] = (long.MaxValue - actual < cantidad)
+            ? long.MaxValue
+            : actual + cantidad;
+        OnLlavesCambiadas?.Invoke();
+        MarcarGuardadoPendiente();
+    }
+
+    // Gasta llaves de UNA mazmorra si hay suficientes. Devuelve true si se pudo cobrar.
+    public bool GastarLlaves(string idMazmorra, long cantidad)
+    {
+        if (cantidad <= 0) return true;
+        long actual = ObtenerLlaves(idMazmorra);
+        if (actual < cantidad) return false;
+        llavesPorMazmorra[idMazmorra] = actual - cantidad;
+        OnLlavesCambiadas?.Invoke();
+        MarcarGuardadoPendiente();
+        return true;
+    }
+
+    // Diccionario runtime ⇄ lista serializable del save.
+    private List<LlaveSaveData> ExportarLlaves()
+    {
+        var lista = new List<LlaveSaveData>();
+        foreach (var kv in llavesPorMazmorra)
+            if (kv.Value > 0)
+                lista.Add(new LlaveSaveData { idMazmorra = kv.Key, cantidad = kv.Value });
+        return lista;
+    }
+
+    private void ImportarLlaves(List<LlaveSaveData> datos)
+    {
+        llavesPorMazmorra.Clear();
+        if (datos != null)
+            foreach (var ll in datos)
+                if (ll != null && !string.IsNullOrEmpty(ll.idMazmorra) && ll.cantidad > 0)
+                    llavesPorMazmorra[ll.idMazmorra] = ll.cantidad;
+        OnLlavesCambiadas?.Invoke();
+    }
+
+    // ─── Buffs temporales ─────────────────────────────────────────────────────
+    // Multiplicador activo de un buff (1.0 si no hay gestor o no está activo).
+    public double MultiplicadorBuff(TipoBuff tipo)
+    {
+        return GestorBuffs.Instance != null ? GestorBuffs.Instance.ObtenerMultiplicador(tipo) : 1.0;
     }
 
     // Vende un item del equipo por esquirlas.
@@ -2495,6 +2588,15 @@ public class GameManager : MonoBehaviour
         if (GestorInvestigacion.Instance != null)
             GestorInvestigacion.Instance.ImportarEstado(data.investigacion);
 
+        // Cofres de sesión activa: vía estática que ALMACENA el estado si el singleton
+        // aún no existe al cargar (se genera después en Start) → así no se pierde el
+        // progreso del día. Retrocompatible: save antiguo trae la etapa 0.
+        GestorCofresActivos.AplicarEstadoCargado(data.cofres);
+
+        // Llaves de mazmorra (moneda permanente, por mazmorra) y buffs activos.
+        ImportarLlaves(data.llavesMazmorra);
+        GestorBuffs.AplicarEstadoCargado(data.buffs);
+
         // Progreso de Mazmorras. Retrocompatible: un save antiguo trae la lista
         // vacía y los estados se crean al vuelo al entrar (nivel 0 / 3 intentos).
         mazmorras = data.mazmorras != null
@@ -2837,6 +2939,18 @@ public class GameManager : MonoBehaviour
         data.investigacion = GestorInvestigacion.Instance != null
             ? GestorInvestigacion.Instance.ExportarEstado()
             : new List<InvestigacionSaveData>();
+
+        // Cofres de sesión activa (progreso diario). Si el gestor no está presente,
+        // escribimos un estado por defecto (etapa 0).
+        data.cofres = GestorCofresActivos.Instance != null
+            ? GestorCofresActivos.Instance.ExportarEstado()
+            : new CofresActivosSaveData();
+
+        // Llaves (moneda permanente, por mazmorra) y buffs temporales activos.
+        data.llavesMazmorra = ExportarLlaves();
+        data.buffs = GestorBuffs.Instance != null
+            ? GestorBuffs.Instance.Exportar()
+            : new List<BuffSaveData>();
 
         // Progreso de Mazmorras (sobrevive a la Purga). Copia de la lista de estados.
         data.mazmorras = mazmorras != null

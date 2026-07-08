@@ -1,0 +1,120 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+// Tipos de buff temporal (multiplicadores globales con caducidad).
+//   Oro  → ×oro ganado al matar enemigos.
+//   Dano → ×todo el daño infligido (auto + clic), en AtacarEnemigo.
+// Ampliable (Botín, hallazgo de Núcleos…) añadiendo el tipo y su hook en GameManager.
+public enum TipoBuff { Oro, Dano }
+
+// Gestor de buffs temporales. Sin UI: pura lógica. GameManager lo crea al arrancar y
+// consulta ObtenerMultiplicador en los puntos de oro/daño. Caducidad en tiempo REAL
+// (UTC), así que un buff sobrevive a un recargado (se guarda en SaveData.buffs).
+public class GestorBuffs : MonoBehaviour
+{
+    public static GestorBuffs Instance { get; private set; }
+
+    private struct BuffActivo { public double mult; public long finTicks; }
+
+    private readonly Dictionary<TipoBuff, BuffActivo> activos = new Dictionary<TipoBuff, BuffActivo>();
+    private static List<BuffSaveData> estadoPendiente;
+
+    private void Awake()
+    {
+        if (Instance != null && Instance != this) { Destroy(this); return; }
+        Instance = this;
+
+        if (estadoPendiente != null)
+        {
+            Importar(estadoPendiente);
+            estadoPendiente = null;
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
+    }
+
+    // Activa (o mejora/extiende) un buff. Si ya hay uno del mismo tipo, se queda con el
+    // mayor multiplicador y la mayor duración restante (no se pisan a la baja).
+    public void ActivarBuff(TipoBuff tipo, double mult, float segundos)
+    {
+        if (mult <= 1.0 || segundos <= 0f) return;
+
+        long ahora = DateTime.UtcNow.Ticks;
+        long fin = DateTime.UtcNow.AddSeconds(segundos).Ticks;
+
+        if (activos.TryGetValue(tipo, out BuffActivo prev) && prev.finTicks > ahora)
+        {
+            activos[tipo] = new BuffActivo
+            {
+                mult = Math.Max(prev.mult, mult),
+                finTicks = Math.Max(prev.finTicks, fin)
+            };
+        }
+        else
+        {
+            activos[tipo] = new BuffActivo { mult = mult, finTicks = fin };
+        }
+    }
+
+    // Multiplicador activo del tipo (1.0 si no hay buff o ya caducó).
+    public double ObtenerMultiplicador(TipoBuff tipo)
+    {
+        if (activos.TryGetValue(tipo, out BuffActivo b) && b.finTicks > DateTime.UtcNow.Ticks)
+            return b.mult;
+        return 1.0;
+    }
+
+    public bool Activo(TipoBuff tipo) => ObtenerMultiplicador(tipo) > 1.0;
+
+    public float SegundosRestantes(TipoBuff tipo)
+    {
+        if (activos.TryGetValue(tipo, out BuffActivo b))
+        {
+            double s = (b.finTicks - DateTime.UtcNow.Ticks) / (double)TimeSpan.TicksPerSecond;
+            return (float)Math.Max(0, s);
+        }
+        return 0f;
+    }
+
+    // ── Persistencia (store-static, como el equipo/cofres) ───────────────────────
+    public static void AplicarEstadoCargado(List<BuffSaveData> data)
+    {
+        if (Instance != null) Instance.Importar(data);
+        else estadoPendiente = data;
+    }
+
+    public void Importar(List<BuffSaveData> data)
+    {
+        activos.Clear();
+        if (data == null) return;
+
+        long ahora = DateTime.UtcNow.Ticks;
+        for (int i = 0; i < data.Count; i++)
+        {
+            BuffSaveData b = data[i];
+            if (b == null || b.multiplicador <= 1.0 || b.finUtcTicks <= ahora) continue;
+            activos[b.tipo] = new BuffActivo { mult = b.multiplicador, finTicks = b.finUtcTicks };
+        }
+    }
+
+    public List<BuffSaveData> Exportar()
+    {
+        List<BuffSaveData> lista = new List<BuffSaveData>();
+        long ahora = DateTime.UtcNow.Ticks;
+        foreach (KeyValuePair<TipoBuff, BuffActivo> kv in activos)
+        {
+            if (kv.Value.finTicks <= ahora) continue;
+            lista.Add(new BuffSaveData
+            {
+                tipo = kv.Key,
+                multiplicador = kv.Value.mult,
+                finUtcTicks = kv.Value.finTicks
+            });
+        }
+        return lista;
+    }
+}

@@ -27,11 +27,23 @@ public class UIMazmorra : MonoBehaviour
     [SerializeField] private GameObject panelMazmorra;          // la pantalla en sí (mockup 2)
     [SerializeField] private GameObject popupRaiz;              // todo el PopupMazmorra (para cerrar del todo)
     [SerializeField] private TextMeshProUGUI textoNombre;       // "Cámara del Botín"
-    [SerializeField] private TextMeshProUGUI textoIntentos;     // pill "3/3"
+    [SerializeField] private TextMeshProUGUI textoIntentos;     // pill "Intentos: 3/3"
+    [Tooltip("Badge del tipo de recompensa en la cabecera (\"Equipamiento\" / \"Núcleos de datos\"). Opcional.")]
+    [SerializeField] private TextMeshProUGUI textoTipoRecompensa;
     [Tooltip("Vuelve al selector de mazmorras (oculta esta pantalla).")]
     [SerializeField] private Button botonVolver;
     [Tooltip("Cierra el popup de mazmorras entero.")]
     [SerializeField] private Button botonCerrarPopup;
+
+    [Header("Llaves (intento extra)")]
+    [Tooltip("Pill del contador de llaves de ESTA mazmorra (junto a los intentos). El saldo SOLO se muestra aquí; el botón enseña el precio. Opcional.")]
+    [SerializeField] private GameObject raizLlaves;
+    [Tooltip("Número de llaves dentro de la pill.")]
+    [SerializeField] private TextMeshProUGUI textoLlaves;
+    [Tooltip("Color del número con llaves disponibles (dorado).")]
+    [SerializeField] private Color colorLlaves = new Color(1f, 0.85f, 0.3f);
+    [Tooltip("Color del número a 0 llaves (pill apagada).")]
+    [SerializeField] private Color colorLlavesCero = new Color(1f, 1f, 1f, 0.35f);
 
     [Header("Selector de nivel")]
     [SerializeField] private TextMeshProUGUI textoNivel;        // número grande
@@ -119,6 +131,12 @@ public class UIMazmorra : MonoBehaviour
             controlador.OnEstadoCambiado += Refrescar;
             controlador.OnSinIntentos += AvisarSinIntentos;
         }
+        // Las llaves pueden cambiar desde fuera (recompensas de atención) con la
+        // pantalla abierta; el GameManager avisa. (OnEnable corre antes que Start
+        // la primera vez → lo buscamos aquí si aún no está.)
+        if (gameManager == null) gameManager = FindAnyObjectByType<GameManager>();
+        if (gameManager != null) gameManager.OnLlavesCambiadas += Refrescar;
+
         Refrescar(); // por si la pantalla se muestra sin pasar por Abrir()
     }
 
@@ -130,6 +148,7 @@ public class UIMazmorra : MonoBehaviour
             controlador.OnEstadoCambiado -= Refrescar;
             controlador.OnSinIntentos -= AvisarSinIntentos;
         }
+        if (gameManager != null) gameManager.OnLlavesCambiadas -= Refrescar;
     }
 
     // ─── Apertura de la pantalla (la llama el selector de mazmorras) ─────────
@@ -196,7 +215,21 @@ public class UIMazmorra : MonoBehaviour
         {
             int intentos = controlador != null ? controlador.IntentosRestantes(idMazmorra) : 0;
             int maximo = controlador != null ? controlador.IntentosMaximos() : ControladorMazmorra.MAX_INTENTOS_MAZMORRA;
-            textoIntentos.text = $"{intentos}/{maximo}";
+            textoIntentos.text = $"Intentos: {intentos}/{maximo}";
+        }
+
+        // Badge del tipo de recompensa de ESTA mazmorra (antes lo pintaba una tarjeta
+        // UIBotonMazmorra duplicada dentro de la cabecera, con el id equivocado).
+        if (textoTipoRecompensa != null && controlador != null)
+            textoTipoRecompensa.text = controlador.TipoRecompensaDe(idMazmorra).NombreDisplay();
+
+        // Llaves de ESTA mazmorra: la pill es el ÚNICO sitio donde se ve el saldo
+        // (el botón principal solo muestra el precio cuando toca pagar con llave).
+        long llaves = controlador != null ? controlador.LlavesDisponibles(idMazmorra) : 0;
+        if (textoLlaves != null)
+        {
+            textoLlaves.text = llaves.ToString();
+            textoLlaves.color = llaves > 0 ? colorLlaves : colorLlavesCero;
         }
 
         if (textoNivel != null) textoNivel.text = nivelSeleccionado.ToString();
@@ -208,9 +241,14 @@ public class UIMazmorra : MonoBehaviour
             textoEstadoNivel.color = esNuevo ? colorNoSuperado : colorSuperado;
         }
 
-        // El botón principal cambia de texto e icono según el nivel.
+        // El botón principal cambia de texto e icono según el nivel. Sin intentos
+        // diarios pero con llaves, muestra el PRECIO ("Pelear · 1 Llave").
+        bool conLlave = controlador != null && controlador.JugariaConLlave(idMazmorra);
         if (textoBotonPrincipal != null)
-            textoBotonPrincipal.text = esNuevo ? "Pelear" : "Barrido";
+        {
+            string accion = esNuevo ? "Pelear" : "Barrido";
+            textoBotonPrincipal.text = conLlave ? accion + " · 1 Llave" : accion;
+        }
         if (iconoBotonPrincipal != null)
         {
             Sprite sp = esNuevo ? spritePelear : spriteBarrido;
@@ -436,7 +474,7 @@ public class UIMazmorra : MonoBehaviour
         if (panelResultado != null) panelResultado.SetActive(true);
         if (textoTitulo != null) textoTitulo.text = "Sin intentos";
         if (textoResultado != null)
-            textoResultado.text = "Sin intentos por hoy.\nVuelve mañana (reset diario).";
+            textoResultado.text = "Sin intentos ni llaves por hoy.\nVuelve mañana (reset diario) o consigue llaves en las recompensas.";
         // Sin recompensas: ocultamos título y scroll.
         if (tituloRecompensa != null) tituloRecompensa.SetActive(false);
         PintarRecompensas(null, false);

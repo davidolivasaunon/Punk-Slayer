@@ -78,6 +78,50 @@ public class SaveData
     // Nivel comprado por nodo (id + nivel). Lista vacía en saves antiguos → todos
     // los nodos a nivel 0. NO se resetea con la Purga (progresión permanente).
     public List<InvestigacionSaveData> investigacion = new List<InvestigacionSaveData>();
+
+    // ─── Cofres de sesión activa ──────────────────────────────────────────────
+    // Progreso de la cadena de cofres diarios (tiempo de juego ACTIVO acumulado,
+    // etapa actual y fecha de reset). Campo nuevo al final → retrocompatible
+    // (save antiguo = cadena en la etapa 0). Se resetea a diario, no con la Purga.
+    public CofresActivosSaveData cofres = new CofresActivosSaveData();
+
+    // ─── Llaves de mazmorra ───────────────────────────────────────────────────
+    // Moneda PERMANENTE con contador POR mazmorra (cada mazmorra tiene SU llave).
+    // Se cobra 1 al Pelear/Barrer sin intentos diarios. NO se resetea (ni a
+    // diario ni con la Purga). Campo nuevo al final → retrocompatible (save
+    // antiguo = lista vacía = 0 llaves de todas).
+    public List<LlaveSaveData> llavesMazmorra = new List<LlaveSaveData>();
+
+    // ─── Buffs temporales activos ─────────────────────────────────────────────
+    // Multiplicadores temporales (2× oro/daño…) con caducidad real (UTC). Se
+    // guardan para sobrevivir a un recargado. Lista vacía en saves antiguos.
+    public List<BuffSaveData> buffs = new List<BuffSaveData>();
+}
+
+// Contador de llaves de UNA mazmorra (identificada por su id, ej. "nucleos").
+[Serializable]
+public class LlaveSaveData
+{
+    public string idMazmorra;
+    public long cantidad;
+}
+
+// Un buff temporal activo (tipo + multiplicador + marca UTC de caducidad).
+[Serializable]
+public class BuffSaveData
+{
+    public TipoBuff tipo;
+    public double multiplicador = 1;
+    public long finUtcTicks;
+}
+
+// Estado persistente de la cadena de cofres de sesión activa.
+[Serializable]
+public class CofresActivosSaveData
+{
+    public int etapaActual = 0;                    // índice del próximo cofre a reclamar (0..N)
+    public double segundosActivosAcumulados = 0;   // tiempo de juego activo hacia el cofre actual
+    public string fechaReset = "";                 // "yyyy-MM-dd" (UTC) del último reset diario
 }
 
 // Nivel comprado de UN nodo de Investigación (identificado por su id).

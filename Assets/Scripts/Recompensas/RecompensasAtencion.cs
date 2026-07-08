@@ -1,0 +1,206 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+// Tipos de recompensa que pueden soltar las "mecánicas de atención" (popup fugaz y
+// cadena de cofres). Ampliable en el futuro (equipo, esquirlas, etc.) añadiendo un
+// caso aquí y en RecompensasAtencion.Otorgar.
+public enum TipoRecompensaAtencion
+{
+    Oro,
+    Chatarra,
+    Nucleos,
+    HabilidadAleatoria,
+    Esquirlas,
+    Equipo,
+    Llave,
+    Buff
+}
+
+// UNA entrada de recompensa configurable en el Inspector. La usan las dos mecánicas:
+//  - Popup fugaz: lista ponderada (se tira una según 'peso').
+//  - Cadena de cofres: una entrada por etapa, escalada con 'multiplicador'.
+[Serializable]
+public class EntradaRecompensa
+{
+    public TipoRecompensaAtencion tipo = TipoRecompensaAtencion.Oro;
+
+    [Tooltip("Peso relativo en la tirada aleatoria (solo lo usa el popup fugaz).")]
+    public float peso = 1f;
+
+    [Tooltip("Oro: nº de enemigos del piso máximo cuyo oro se otorga.\nChatarra/Núcleos: cantidad base plana.")]
+    public double cantidadBase = 30;
+
+    [Tooltip("Chatarra/Núcleos: cantidad extra por piso máximo desbloqueado.")]
+    public double cantidadPorPiso = 0;
+
+    [Tooltip("Multiplicador global de la cantidad (los cofres lo usan para escalar por etapa).")]
+    public double multiplicador = 1;
+
+    [Header("Solo tipo Equipo")]
+    [Tooltip("Rareza de la pieza de equipo a soltar (el slot es aleatorio; el nivel = piso máx).")]
+    public TierEquipo tierEquipo = TierEquipo.Tier2;
+
+    [Header("Solo tipo Llave")]
+    [Tooltip("Id de la mazmorra cuya llave se otorga (\"equipo\", \"nucleos\"...). Vacío = una mazmorra al azar.")]
+    public string idMazmorraLlave = "";
+
+    [Header("Solo tipo Buff")]
+    public TipoBuff buffTipo = TipoBuff.Oro;
+    [Tooltip("Multiplicador del buff (2 = ×2).")]
+    public double buffMultiplicador = 2.0;
+    [Tooltip("Duración del buff en segundos.")]
+    public float buffSegundos = 180f;
+}
+
+// Resolutor sin estado: otorga una recompensa y tira de la tabla ponderada.
+public static class RecompensasAtencion
+{
+    // Otorga la recompensa 'e' y devuelve una etiqueta legible para el feedback (o "").
+    // 'skills' puede ser null (entonces HabilidadAleatoria cae a Oro).
+    public static string Otorgar(EntradaRecompensa e, GameManager gm, ActiveSkillManager skills)
+    {
+        if (e == null || gm == null) return "";
+
+        TipoRecompensaAtencion tipo = e.tipo;
+        double mult = e.multiplicador <= 0 ? 1 : e.multiplicador;
+
+        // HabilidadAleatoria: activa una habilidad gratis; si no puede, cae a Oro.
+        if (tipo == TipoRecompensaAtencion.HabilidadAleatoria)
+        {
+            string nombre = skills != null ? skills.ActivarHabilidadAleatoriaGratis() : null;
+            if (!string.IsNullOrEmpty(nombre))
+                return "¡" + nombre + "!";
+            tipo = TipoRecompensaAtencion.Oro; // fallback
+        }
+
+        int pisoMax = Mathf.Max(1, gm.nivelMaximoDesbloqueado);
+
+        switch (tipo)
+        {
+            case TipoRecompensaAtencion.Oro:
+            {
+                double oroEnemigo = gm.OroDeUnEnemigoPisoActual();
+                double cantidad = oroEnemigo * Math.Max(0, e.cantidadBase) * mult;
+                if (cantidad < 1) cantidad = 1;
+                gm.AnadirOro(cantidad);
+                return "+" + gm.FormatearNumero(cantidad) + " ₵";
+            }
+            case TipoRecompensaAtencion.Chatarra:
+            {
+                long cantidad = ClampLong((e.cantidadBase + e.cantidadPorPiso * pisoMax) * mult);
+                gm.AnadirChatarra(cantidad);
+                return "+" + gm.FormatearNumero(cantidad) + " Chatarra";
+            }
+            case TipoRecompensaAtencion.Nucleos:
+            {
+                long cantidad = ClampLong((e.cantidadBase + e.cantidadPorPiso * pisoMax) * mult);
+                gm.AnadirNucleos(cantidad);
+                return "+" + gm.FormatearNumero(cantidad) + " Núcleos";
+            }
+            case TipoRecompensaAtencion.Esquirlas:
+            {
+                long cantidad = ClampLong((e.cantidadBase + e.cantidadPorPiso * pisoMax) * mult);
+                gm.AnadirEsquirlasSagradas(cantidad);
+                return "+" + gm.FormatearNumero(cantidad) + " Esquirlas";
+            }
+            case TipoRecompensaAtencion.Llave:
+            {
+                long cantidad = ClampLong(Math.Max(1, e.cantidadBase) * mult);
+                string idMazmorra = ResolverIdLlave(e);
+                gm.AnadirLlaves(idMazmorra, cantidad);
+                string prefijo = cantidad == 1 ? "+1 " : "+" + gm.FormatearNumero(cantidad) + " ";
+                return prefijo + NombreLlave(idMazmorra);
+            }
+            case TipoRecompensaAtencion.Equipo:
+                return OtorgarEquipo(e, gm);
+            case TipoRecompensaAtencion.Buff:
+            {
+                if (GestorBuffs.Instance != null)
+                    GestorBuffs.Instance.ActivarBuff(e.buffTipo, e.buffMultiplicador, e.buffSegundos);
+                return EtiquetaBuff(e);
+            }
+        }
+        return "";
+    }
+
+    // Genera una pieza de equipo del tier indicado (slot aleatorio, nivel = piso máx),
+    // la mete al inventario y enciende el aviso de botín nuevo. Si no se puede, cae a Oro.
+    private static string OtorgarEquipo(EntradaRecompensa e, GameManager gm)
+    {
+        if (GestorEquipoDios.Instance == null)
+        {
+            double oro = gm.OroDeUnEnemigoPisoActual() * 30;
+            gm.AnadirOro(oro < 1 ? 1 : oro);
+            return "+" + gm.FormatearNumero(oro) + " ₵";
+        }
+
+        SlotEquipo[] slots = (SlotEquipo[])Enum.GetValues(typeof(SlotEquipo));
+        SlotEquipo slot = slots[UnityEngine.Random.Range(0, slots.Length)];
+        int nivel = Mathf.Max(1, gm.nivelMaximoDesbloqueado);
+
+        ItemEquipo item = GeneradorEquipo.GenerarItem(slot, e.tierEquipo, nivel);
+        GestorEquipoDios.Instance.AnadirAlInventario(item);
+        GestorEquipoDios.Instance.NotificarDrop(item);
+        return "¡Equipo nuevo!";
+    }
+
+    // Mazmorra cuya llave se entrega: la configurada en la entrada o, si va vacía,
+    // una al azar entre las mazmorras que conoce el controlador.
+    private static string ResolverIdLlave(EntradaRecompensa e)
+    {
+        if (e != null && !string.IsNullOrEmpty(e.idMazmorraLlave)) return e.idMazmorraLlave;
+
+        List<string> ids = ControladorMazmorra.Instance != null
+            ? ControladorMazmorra.Instance.IdsMazmorras()
+            : new List<string> { ControladorMazmorra.ID_EQUIPO, ControladorMazmorra.ID_NUCLEOS };
+        return ids[UnityEngine.Random.Range(0, ids.Count)];
+    }
+
+    // Nombre corto de la llave para el feedback ("+1 Llave de Botín").
+    private static string NombreLlave(string id)
+    {
+        switch (id)
+        {
+            case ControladorMazmorra.ID_EQUIPO: return "Llave de Botín";
+            case ControladorMazmorra.ID_NUCLEOS: return "Llave de Núcleos";
+            default: return "Llave (" + id + ")";
+        }
+    }
+
+    private static string EtiquetaBuff(EntradaRecompensa e)
+    {
+        string que = e.buffTipo == TipoBuff.Oro ? "Oro" : "Daño";
+        int min = Mathf.RoundToInt(e.buffSegundos / 60f);
+        string dur = min >= 1 ? min + " min" : Mathf.RoundToInt(e.buffSegundos) + "s";
+        return "×" + e.buffMultiplicador.ToString("0.#") + " " + que + " " + dur;
+    }
+
+    // Elige una entrada según su peso. Ignora entradas nulas o de peso <= 0.
+    public static EntradaRecompensa TirarPonderada(List<EntradaRecompensa> tabla)
+    {
+        if (tabla == null || tabla.Count == 0) return null;
+
+        float total = 0f;
+        for (int i = 0; i < tabla.Count; i++)
+            if (tabla[i] != null && tabla[i].peso > 0f) total += tabla[i].peso;
+
+        if (total <= 0f) return tabla[0];
+
+        float r = UnityEngine.Random.value * total;
+        for (int i = 0; i < tabla.Count; i++)
+        {
+            if (tabla[i] == null || tabla[i].peso <= 0f) continue;
+            r -= tabla[i].peso;
+            if (r <= 0f) return tabla[i];
+        }
+        return tabla[tabla.Count - 1];
+    }
+
+    private static long ClampLong(double valor)
+    {
+        if (valor < 1) return 1;
+        if (valor >= long.MaxValue) return long.MaxValue;
+        return (long)valor;
+    }
+}

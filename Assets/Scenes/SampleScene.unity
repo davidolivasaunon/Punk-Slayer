@@ -228,7 +228,7 @@ RectTransform:
   m_Father: {fileID: 562973457}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.05, y: 0.03}
-  m_AnchorMax: {x: 0.45, y: 0.16}
+  m_AnchorMax: {x: 0.35, y: 0.16}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -4134,6 +4134,7 @@ GameObject:
   - component: {fileID: 113151877}
   - component: {fileID: 113151876}
   - component: {fileID: 113151875}
+  - component: {fileID: 113151879}
   m_Layer: 5
   m_Name: BotonEquipoNuevo
   m_TagString: Untagged
@@ -4204,7 +4205,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 113151874}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
@@ -4250,11 +4251,25 @@ RectTransform:
   - {fileID: 1545128674}
   m_Father: {fileID: 1448588593}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.02, y: 0.05}
-  m_AnchorMax: {x: 0.25, y: 0.35}
-  m_AnchoredPosition: {x: 5, y: -75}
-  m_SizeDelta: {x: -90, y: -150}
+  m_AnchorMin: {x: 0.03, y: 0.05}
+  m_AnchorMax: {x: 0.2, y: 0.25}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &113151879
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 113151874}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 514cf4b8366cb2241b8ceefc5b6435af, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PulsadorUI
+  amplitud: 0.08
+  velocidad: 5
 --- !u!1 &114590615
 GameObject:
   m_ObjectHideFlags: 0
@@ -5017,7 +5032,7 @@ Camera:
     serializedVersion: 2
     m_Bits: 64
   m_RenderingPath: -1
-  m_TargetTexture: {fileID: 984058821}
+  m_TargetTexture: {fileID: 523347433}
   m_TargetDisplay: 0
   m_TargetEye: 3
   m_HDR: 0
@@ -5391,7 +5406,10 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1303322665}
+  - {fileID: 1494514019}
+  - {fileID: 2013033525}
+  - {fileID: 805555246}
+  - {fileID: 1867999380}
   m_Father: {fileID: 1375147065}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
@@ -5480,14 +5498,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.03529412, g: 0.69411767, b: 0.9607844, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -8009006442933238164, guid: 9f6c4e0c9ca7fa848ba42dab27edb6c3, type: 3}
+  m_Sprite: {fileID: 9039097511502292378, guid: 48be4e56b7ecfe54ea704ce98eb42ff9, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -5857,7 +5875,7 @@ RectTransform:
   m_Father: {fileID: 1448588593}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.82, y: 0.05}
-  m_AnchorMax: {x: 0.97, y: 1.05}
+  m_AnchorMax: {x: 0.97, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -6072,8 +6090,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "N\xFAcleos de Datos"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 0161d805a3764c089bef00bfe00793f5, type: 2}
-  m_sharedMaterial: {fileID: 2147374, guid: 0161d805a3764c089bef00bfe00793f5, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: e1b47624faa0ee34eb5b409de23f74c7, type: 2}
+  m_sharedMaterial: {fileID: 8291960501860031777, guid: e1b47624faa0ee34eb5b409de23f74c7, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -6097,12 +6115,12 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 46.4
+  m_fontSize: 37.3
   m_fontSizeBase: 30
   m_fontWeight: 400
   m_enableAutoSizing: 1
   m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_fontSizeMax: 50
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -6455,7 +6473,7 @@ RectTransform:
   m_Father: {fileID: 979101553}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 20, y: 20}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -7715,6 +7733,81 @@ CanvasRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 239017451}
+  m_CullTransparentMesh: 1
+--- !u!1 &241388337
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 241388338}
+  - component: {fileID: 241388340}
+  - component: {fileID: 241388339}
+  m_Layer: 0
+  m_Name: Icono
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &241388338
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 241388337}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 489938001}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.1}
+  m_AnchorMax: {x: 0.9, y: 0.9}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0, y: 0.5}
+--- !u!114 &241388339
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 241388337}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 0.95386857, b: 0.48584908, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: -3256628914240278144, guid: b71a24e3b79743142a4d9c228193b73f, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 1
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &241388340
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 241388337}
   m_CullTransparentMesh: 1
 --- !u!1 &243518128
 GameObject:
@@ -10094,7 +10187,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: GENERAL
+  m_text: HABILIDADES
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: e1b47624faa0ee34eb5b409de23f74c7, type: 2}
   m_sharedMaterial: {fileID: 8291960501860031777, guid: e1b47624faa0ee34eb5b409de23f74c7, type: 2}
@@ -10121,7 +10214,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 125.9
+  m_fontSize: 112.65
   m_fontSizeBase: 120
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -11581,7 +11674,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 1635731708}
+  m_Texture: {fileID: 1731593758}
   m_UVRect:
     serializedVersion: 2
     x: 0
@@ -11631,9 +11724,9 @@ RectTransform:
   m_Father: {fileID: 1956046461}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 3, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &347799133
 MonoBehaviour:
@@ -12045,8 +12138,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 509020962}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.15, y: 0.2}
-  m_AnchorMax: {x: 0.35, y: 0.8}
+  m_AnchorMin: {x: 0.1, y: 0.2}
+  m_AnchorMax: {x: 0.3, y: 0.8}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -13317,6 +13410,141 @@ MonoBehaviour:
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls: []
+--- !u!1 &395361375
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 395361376}
+  - component: {fileID: 395361380}
+  - component: {fileID: 395361379}
+  - component: {fileID: 395361378}
+  - component: {fileID: 395361377}
+  m_Layer: 5
+  m_Name: PopupVisual
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!224 &395361376
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 395361375}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2023258766}
+  - {fileID: 1064563447}
+  m_Father: {fileID: 483509143}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 150, y: 150}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &395361377
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 395361375}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+  m_Navigation:
+    m_Mode: 3
+    m_WrapAround: 0
+    m_SelectOnUp: {fileID: 0}
+    m_SelectOnDown: {fileID: 0}
+    m_SelectOnLeft: {fileID: 0}
+    m_SelectOnRight: {fileID: 0}
+  m_Transition: 0
+  m_Colors:
+    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
+    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_ColorMultiplier: 1
+    m_FadeDuration: 0.1
+  m_SpriteState:
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 0}
+  m_AnimationTriggers:
+    m_NormalTrigger: Normal
+    m_HighlightedTrigger: Highlighted
+    m_PressedTrigger: Pressed
+    m_SelectedTrigger: Selected
+    m_DisabledTrigger: Disabled
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 395361378}
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &395361378
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 395361375}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.96, g: 0.76, b: 0.16, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &395361379
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 395361375}
+  m_CullTransparentMesh: 1
+--- !u!225 &395361380
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 395361375}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &397728267
 GameObject:
   m_ObjectHideFlags: 0
@@ -14759,6 +14987,143 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &461318670
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 461318671}
+  - component: {fileID: 461318673}
+  - component: {fileID: 461318672}
+  m_Layer: 0
+  m_Name: Texto
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &461318671
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 461318670}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 489938001}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.1, y: 0.1}
+  m_AnchorMax: {x: 0.45, y: 0.9}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &461318672
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 461318670}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: 10
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: e1b47624faa0ee34eb5b409de23f74c7, type: 2}
+  m_sharedMaterial: {fileID: 8291960501860031777, guid: e1b47624faa0ee34eb5b409de23f74c7, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4293001212
+  m_fontColor: {r: 0.9882353, g: 1, b: 0.88235295, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: -1183493901
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 50
+  m_fontSizeBase: 50
+  m_fontWeight: 400
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 18
+  m_fontSizeMax: 50
+  m_fontStyle: 0
+  m_HorizontalAlignment: 2
+  m_VerticalAlignment: 512
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_characterHorizontalScale: 1
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 1
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656b
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!222 &461318673
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 461318670}
+  m_CullTransparentMesh: 1
 --- !u!1 &463341350
 GameObject:
   m_ObjectHideFlags: 0
@@ -15458,6 +15823,109 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 483372897}
   m_CullTransparentMesh: 1
+--- !u!1 &483509142
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 483509143}
+  - component: {fileID: 483509144}
+  m_Layer: 5
+  m_Name: GestorPopupFugaz
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &483509143
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 483509142}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 395361376}
+  m_Father: {fileID: 1448588593}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0.82, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &483509144
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 483509142}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b3302c136c8781642af5d8923c1d2aa2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GestorRecompensaFugaz
+  gameManager: {fileID: 0}
+  activeSkillManager: {fileID: 0}
+  intervaloMinSegundos: 90
+  intervaloMaxSegundos: 210
+  duracionVisibleSegundos: 8
+  primerPopupRapido: 1
+  margenPantalla: 0.14
+  tabla:
+  - tipo: 0
+    peso: 5
+    cantidadBase: 40
+    cantidadPorPiso: 0
+    multiplicador: 1
+    tierEquipo: 1
+    idMazmorraLlave: 
+    buffTipo: 0
+    buffMultiplicador: 2
+    buffSegundos: 180
+  - tipo: 1
+    peso: 3
+    cantidadBase: 20
+    cantidadPorPiso: 2
+    multiplicador: 1
+    tierEquipo: 1
+    idMazmorraLlave: 
+    buffTipo: 0
+    buffMultiplicador: 2
+    buffSegundos: 180
+  - tipo: 3
+    peso: 2
+    cantidadBase: 30
+    cantidadPorPiso: 0
+    multiplicador: 1
+    tierEquipo: 1
+    idMazmorraLlave: 
+    buffTipo: 0
+    buffMultiplicador: 2
+    buffSegundos: 180
+  - tipo: 2
+    peso: 1
+    cantidadBase: 5
+    cantidadPorPiso: 0.5
+    multiplicador: 1
+    tierEquipo: 1
+    idMazmorraLlave: 
+    buffTipo: 0
+    buffMultiplicador: 2
+    buffSegundos: 180
+  raiz: {fileID: 395361376}
+  grupo: {fileID: 395361380}
+  fondo: {fileID: 395361378}
+  iconoImg: {fileID: 2023258767}
+  etiqueta: {fileID: 1064563448}
+  boton: {fileID: 395361377}
 --- !u!1 &485236169
 GameObject:
   m_ObjectHideFlags: 0
@@ -15782,6 +16250,83 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!1 &489938000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 489938001}
+  - component: {fileID: 489938003}
+  - component: {fileID: 489938002}
+  m_Layer: 0
+  m_Name: PillLlaves
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &489938001
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 489938000}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 241388338}
+  - {fileID: 461318671}
+  m_Father: {fileID: 635968282}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.4, y: 0.03}
+  m_AnchorMax: {x: 0.6, y: 0.16}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &489938002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 489938000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 0.6431373, b: 0, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 9039097511502292378, guid: 48be4e56b7ecfe54ea704ce98eb42ff9, type: 3}
+  m_Type: 1
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &489938003
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 489938000}
+  m_CullTransparentMesh: 1
 --- !u!1 &490551863
 GameObject:
   m_ObjectHideFlags: 0
@@ -16990,6 +17535,43 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 522099922}
   m_CullTransparentMesh: 1
+--- !u!84 &523347433
+RenderTexture:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RT_MonstruoRig
+  m_ImageContentsHash:
+    serializedVersion: 2
+    Hash: 00000000000000000000000000000000
+  m_IsAlphaChannelOptional: 0
+  serializedVersion: 6
+  m_Width: 802
+  m_Height: 1171
+  m_AntiAliasing: 1
+  m_MipCount: -1
+  m_DepthStencilFormat: 90
+  m_ColorFormat: 4
+  m_MipMap: 0
+  m_GenerateMips: 1
+  m_SRGB: 1
+  m_UseDynamicScale: 0
+  m_UseDynamicScaleExplicit: 0
+  m_BindMS: 0
+  m_EnableCompatibleFormat: 1
+  m_EnableRandomWrite: 0
+  m_TextureSettings:
+    serializedVersion: 2
+    m_FilterMode: 1
+    m_Aniso: 1
+    m_MipBias: 0
+    m_WrapU: 1
+    m_WrapV: 1
+    m_WrapW: 1
+  m_Dimension: 2
+  m_VolumeDepth: 1
+  m_ShadowSamplingMode: 2
 --- !u!1 &531110413
 GameObject:
   m_ObjectHideFlags: 0
@@ -18170,7 +18752,6 @@ GameObject:
   - component: {fileID: 562973457}
   - component: {fileID: 562973460}
   - component: {fileID: 562973459}
-  - component: {fileID: 562973458}
   m_Layer: 5
   m_Name: VisualCamaraBotin
   m_TagString: Untagged
@@ -18195,6 +18776,7 @@ RectTransform:
   - {fileID: 1916901604}
   - {fileID: 6886659}
   - {fileID: 984864076}
+  - {fileID: 2109646858}
   m_Father: {fileID: 1058698300}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.16, y: 0.48}
@@ -18202,30 +18784,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &562973458
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 562973456}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7d8a16faa13d46eabf92997477a41dff, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::UIBotonMazmorra
-  idMazmorra: equipo
-  disponible: 1
-  pantallaMazmorra: {fileID: 1291729251}
-  boton: {fileID: 0}
-  textoPill: {fileID: 1319604157}
-  objetoPill: {fileID: 192317003}
-  objetoCandado: {fileID: 43117033}
-  imagenJefe: {fileID: 0}
-  colorJefeDisponible: {r: 1, g: 1, b: 1, a: 1}
-  colorJefeBloqueada: {r: 0.35, g: 0.35, b: 0.35, a: 1}
-  textoNivel: {fileID: 0}
-  textoTipoRecompensa: {fileID: 192317005}
 --- !u!114 &562973459
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -20837,7 +21395,6 @@ GameObject:
   - component: {fileID: 635968282}
   - component: {fileID: 635968285}
   - component: {fileID: 635968284}
-  - component: {fileID: 635968283}
   m_Layer: 5
   m_Name: VisualCamaraBotin
   m_TagString: Untagged
@@ -20862,6 +21419,7 @@ RectTransform:
   - {fileID: 33350724}
   - {fileID: 2143654405}
   - {fileID: 1912662747}
+  - {fileID: 489938001}
   m_Father: {fileID: 1291729250}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.16, y: 0.48}
@@ -20869,30 +21427,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &635968283
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 635968281}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7d8a16faa13d46eabf92997477a41dff, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::UIBotonMazmorra
-  idMazmorra: equipo
-  disponible: 1
-  pantallaMazmorra: {fileID: 1291729251}
-  boton: {fileID: 0}
-  textoPill: {fileID: 1207379475}
-  objetoPill: {fileID: 1955514274}
-  objetoCandado: {fileID: 43117033}
-  imagenJefe: {fileID: 0}
-  colorJefeDisponible: {r: 1, g: 1, b: 1, a: 1}
-  colorJefeBloqueada: {r: 0.35, g: 0.35, b: 0.35, a: 1}
-  textoNivel: {fileID: 0}
-  textoTipoRecompensa: {fileID: 1955514276}
 --- !u!114 &635968284
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -21801,9 +22335,9 @@ MonoBehaviour:
   m_fontSize: 72
   m_fontSizeBase: 72
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_fontSizeMax: 60
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -21927,81 +22461,6 @@ CanvasRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 655877151}
-  m_CullTransparentMesh: 1
---- !u!1 &660971057
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 660971058}
-  - component: {fileID: 660971060}
-  - component: {fileID: 660971059}
-  m_Layer: 5
-  m_Name: Image
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &660971058
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 660971057}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 984864076}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.1, y: 0.2}
-  m_AnchorMax: {x: 0.5, y: 0.8}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &660971059
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 660971057}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0.9137255, b: 1, a: 1}
-  m_RaycastTarget: 1
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Sprite: {fileID: -3256628914240278144, guid: 8a21faa5e218c12469fcbd4edbf87508, type: 3}
-  m_Type: 0
-  m_PreserveAspect: 1
-  m_FillCenter: 1
-  m_FillMethod: 4
-  m_FillAmount: 1
-  m_FillClockwise: 1
-  m_FillOrigin: 0
-  m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
---- !u!222 &660971060
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 660971057}
   m_CullTransparentMesh: 1
 --- !u!1 &662125722
 GameObject:
@@ -26576,6 +27035,7 @@ MonoBehaviour:
     nucleosFactor: 1.14
   nivelDebug: 1
   intentosInfinitos: 0
+  idMazmorraDebug: nucleos
 --- !u!4 &773352739
 Transform:
   m_ObjectHideFlags: 0
@@ -28090,6 +28550,81 @@ CanvasRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 803797417}
+  m_CullTransparentMesh: 1
+--- !u!1 &805555245
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 805555246}
+  - component: {fileID: 805555248}
+  - component: {fileID: 805555247}
+  m_Layer: 5
+  m_Name: Barra
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &805555246
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 805555245}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 155683109}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.42, y: 0.63}
+  m_AnchorMax: {x: 0.95, y: 0.72}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &805555247
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 805555245}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.19339621, g: 1, b: 0.9526594, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: -6283802744909198736, guid: 0e46438041d2c7249bc12bf3c4d9dc93, type: 3}
+  m_Type: 1
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &805555248
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 805555245}
   m_CullTransparentMesh: 1
 --- !u!1 &805963481
 GameObject:
@@ -29918,7 +30453,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 984058821}
+  m_Texture: {fileID: 523347433}
   m_UVRect:
     serializedVersion: 2
     x: 0
@@ -30381,7 +30916,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &871142575
 RectTransform:
   m_ObjectHideFlags: 0
@@ -31490,7 +32025,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UIPanelInvestigacion
   gameManager: {fileID: 1817002356}
   categoria: 2
-  textoNucleos: {fileID: 0}
+  textoNucleos: {fileID: 1582909702}
   lienzo: {fileID: 599253774}
   contenedorNodos: {fileID: 0}
   contenedorLineas: {fileID: 0}
@@ -31499,6 +32034,7 @@ MonoBehaviour:
   popupDetalle: {fileID: 797577198}
   espaciado: {x: 325, y: 325}
   tamanoNodo: {x: 250, y: 250}
+  tamanoNodoEspecial: {x: 900, y: 250}
   margen: {x: 50, y: 50}
   grosorLinea: 6
   colorLineaDesbloqueada: {r: 0.56896484, g: 0.13665895, b: 0.7830189, a: 1}
@@ -32704,6 +33240,143 @@ CanvasRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 921281459}
+  m_CullTransparentMesh: 1
+--- !u!1 &925392888
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 925392889}
+  - component: {fileID: 925392891}
+  - component: {fileID: 925392890}
+  m_Layer: 0
+  m_Name: Texto
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &925392889
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 925392888}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2109646858}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.1, y: 0.1}
+  m_AnchorMax: {x: 0.45, y: 0.9}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &925392890
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 925392888}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: 10
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: e1b47624faa0ee34eb5b409de23f74c7, type: 2}
+  m_sharedMaterial: {fileID: 8291960501860031777, guid: e1b47624faa0ee34eb5b409de23f74c7, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4294834863
+  m_fontColor: {r: 0.6862745, g: 0.98039216, b: 0.99215686, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: -1183493901
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 50
+  m_fontSizeBase: 50
+  m_fontWeight: 400
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 18
+  m_fontSizeMax: 50
+  m_fontStyle: 0
+  m_HorizontalAlignment: 2
+  m_VerticalAlignment: 512
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_characterHorizontalScale: 1
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 1
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656b
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!222 &925392891
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 925392888}
   m_CullTransparentMesh: 1
 --- !u!1 &926186045
 GameObject:
@@ -34684,8 +35357,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 773371701}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.15, y: 0.2}
-  m_AnchorMax: {x: 0.35, y: 0.8}
+  m_AnchorMin: {x: 0.1, y: 0.2}
+  m_AnchorMax: {x: 0.3, y: 0.8}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -35502,43 +36175,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 983309614}
   m_CullTransparentMesh: 1
---- !u!84 &984058821
-RenderTexture:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: RT_MonstruoRig
-  m_ImageContentsHash:
-    serializedVersion: 2
-    Hash: 00000000000000000000000000000000
-  m_IsAlphaChannelOptional: 0
-  serializedVersion: 6
-  m_Width: 802
-  m_Height: 1171
-  m_AntiAliasing: 1
-  m_MipCount: -1
-  m_DepthStencilFormat: 90
-  m_ColorFormat: 4
-  m_MipMap: 0
-  m_GenerateMips: 1
-  m_SRGB: 1
-  m_UseDynamicScale: 0
-  m_UseDynamicScaleExplicit: 0
-  m_BindMS: 0
-  m_EnableCompatibleFormat: 1
-  m_EnableRandomWrite: 0
-  m_TextureSettings:
-    serializedVersion: 2
-    m_FilterMode: 1
-    m_Aniso: 1
-    m_MipBias: 0
-    m_WrapU: 1
-    m_WrapV: 1
-    m_WrapW: 1
-  m_Dimension: 2
-  m_VolumeDepth: 1
-  m_ShadowSamplingMode: 2
 --- !u!1 &984864075
 GameObject:
   m_ObjectHideFlags: 0
@@ -35570,7 +36206,6 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1319604156}
-  - {fileID: 660971058}
   m_Father: {fileID: 562973457}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.65, y: 0.03}
@@ -36434,6 +37069,143 @@ CanvasRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 996569793}
+  m_CullTransparentMesh: 1
+--- !u!1 &997621326
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 997621327}
+  - component: {fileID: 997621329}
+  - component: {fileID: 997621328}
+  m_Layer: 5
+  m_Name: TextoCuenta
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &997621327
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 997621326}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1893481954}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 0.2}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &997621328
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 997621326}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: 0:00
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: -1183493901
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 21.6
+  m_fontSizeBase: 21.6
+  m_fontWeight: 400
+  m_enableAutoSizing: 0
+  m_fontSizeMin: 18
+  m_fontSizeMax: 72
+  m_fontStyle: 1
+  m_HorizontalAlignment: 2
+  m_VerticalAlignment: 512
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_characterHorizontalScale: 1
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 1
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656b
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!222 &997621329
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 997621326}
   m_CullTransparentMesh: 1
 --- !u!1 &997943014
 GameObject:
@@ -37540,6 +38312,7 @@ MonoBehaviour:
     duracionBaseSegundos: 150
     factorDuracion: 1.6
     posicion: {x: 0, y: 0}
+    esNodoEspecial: 0
   - id: g_dpc_1
     nombre: Pulso de Clic I
     descripcion: "Multiplica el da\xF1o por clic."
@@ -37562,6 +38335,7 @@ MonoBehaviour:
     duracionBaseSegundos: 150
     factorDuracion: 1.6
     posicion: {x: -1, y: 1}
+    esNodoEspecial: 0
   - id: g_oro_1
     nombre: Saqueo de Datos I
     descripcion: Multiplica el oro de enemigos.
@@ -37584,6 +38358,7 @@ MonoBehaviour:
     duracionBaseSegundos: 120
     factorDuracion: 1.6
     posicion: {x: 1, y: 1}
+    esNodoEspecial: 0
   - id: g_enem_1
     nombre: Cribado de Punks I
     descripcion: "Reduce los enemigos por oleada (m\xEDn 2)."
@@ -37607,6 +38382,7 @@ MonoBehaviour:
     duracionBaseSegundos: 1200
     factorDuracion: 1.6
     posicion: {x: 0, y: 2}
+    esNodoEspecial: 0
   - id: g_dps_2
     nombre: "Sobrecarga de Da\xF1o II"
     descripcion: Multiplica el DPS global.
@@ -37629,6 +38405,7 @@ MonoBehaviour:
     duracionBaseSegundos: 330
     factorDuracion: 1.6
     posicion: {x: 0, y: 3}
+    esNodoEspecial: 0
   - id: g_dpc_2
     nombre: Pulso de Clic II
     descripcion: "Multiplica el da\xF1o por clic."
@@ -37651,6 +38428,7 @@ MonoBehaviour:
     duracionBaseSegundos: 330
     factorDuracion: 1.6
     posicion: {x: -1, y: 4}
+    esNodoEspecial: 0
   - id: g_critp_1
     nombre: "Algoritmo Cr\xEDtico I"
     descripcion: "+ probabilidad de cr\xEDtico de clic."
@@ -37673,6 +38451,7 @@ MonoBehaviour:
     duracionBaseSegundos: 880.0000000000001
     factorDuracion: 1.6
     posicion: {x: 1, y: 4}
+    esNodoEspecial: 0
   - id: g_auto_1
     nombre: "Macro Autom\xE1tica I"
     descripcion: + autoclicks por segundo.
@@ -37695,6 +38474,7 @@ MonoBehaviour:
     duracionBaseSegundos: 990.0000000000001
     factorDuracion: 1.6
     posicion: {x: -1, y: 5}
+    esNodoEspecial: 0
   - id: g_oro_2
     nombre: Saqueo de Datos II
     descripcion: Multiplica el oro de enemigos.
@@ -37718,6 +38498,7 @@ MonoBehaviour:
     duracionBaseSegundos: 264
     factorDuracion: 1.6
     posicion: {x: 0, y: 5}
+    esNodoEspecial: 0
   - id: g_vboss_1
     nombre: Rompe-Firewalls I
     descripcion: "Reduce la vida de los jefes (factor propio, m\xE1x -50%)."
@@ -37740,6 +38521,7 @@ MonoBehaviour:
     duracionBaseSegundos: 660
     factorDuracion: 1.6
     posicion: {x: 1, y: 5}
+    esNodoEspecial: 0
   - id: g_enem_2
     nombre: Cribado de Punks II
     descripcion: "Reduce los enemigos por oleada (m\xEDn 2)."
@@ -37764,6 +38546,7 @@ MonoBehaviour:
     duracionBaseSegundos: 2640
     factorDuracion: 1.6
     posicion: {x: 0, y: 6}
+    esNodoEspecial: 0
   - id: g_dps_3
     nombre: "Sobrecarga de Da\xF1o III"
     descripcion: Multiplica el DPS global.
@@ -37786,6 +38569,7 @@ MonoBehaviour:
     duracionBaseSegundos: 726.0000000000001
     factorDuracion: 1.6
     posicion: {x: 0, y: 7}
+    esNodoEspecial: 0
   - id: g_dpc_3
     nombre: Pulso de Clic III
     descripcion: "Multiplica el da\xF1o por clic."
@@ -37808,6 +38592,7 @@ MonoBehaviour:
     duracionBaseSegundos: 726.0000000000001
     factorDuracion: 1.6
     posicion: {x: -1, y: 8}
+    esNodoEspecial: 0
   - id: g_critd_1
     nombre: "Da\xF1o Cr\xEDtico I"
     descripcion: "+ da\xF1o de cr\xEDtico de clic."
@@ -37830,6 +38615,7 @@ MonoBehaviour:
     duracionBaseSegundos: 1936.0000000000002
     factorDuracion: 1.6
     posicion: {x: 1, y: 8}
+    esNodoEspecial: 0
   - id: g_oro_3
     nombre: Saqueo de Datos III
     descripcion: Multiplica el oro de enemigos.
@@ -37852,6 +38638,7 @@ MonoBehaviour:
     duracionBaseSegundos: 580.8000000000001
     factorDuracion: 1.6
     posicion: {x: -1, y: 9}
+    esNodoEspecial: 0
   - id: g_heroe_1
     nombre: Reclutamiento Optimizado I
     descripcion: "Reduce el coste de los h\xE9roes."
@@ -37875,6 +38662,7 @@ MonoBehaviour:
     duracionBaseSegundos: 1742.4000000000003
     factorDuracion: 1.6
     posicion: {x: 0, y: 9}
+    esNodoEspecial: 0
   - id: g_cinv_1
     nombre: Compilador Eficiente I
     descripcion: "Reduce el coste de investigar (m\xE1x -50%)."
@@ -37897,6 +38685,7 @@ MonoBehaviour:
     duracionBaseSegundos: 2904.0000000000005
     factorDuracion: 1.6
     posicion: {x: 1, y: 9}
+    esNodoEspecial: 0
   - id: g_vboss_2
     nombre: Rompe-Firewalls II
     descripcion: "Reduce la vida de los jefes (factor propio, m\xE1x -50%)."
@@ -37920,6 +38709,7 @@ MonoBehaviour:
     duracionBaseSegundos: 1452.0000000000002
     factorDuracion: 1.6
     posicion: {x: -1, y: 10}
+    esNodoEspecial: 0
   - id: g_enem_3
     nombre: Cribado de Punks III
     descripcion: "Reduce los enemigos por oleada (m\xEDn 2)."
@@ -37943,6 +38733,7 @@ MonoBehaviour:
     duracionBaseSegundos: 5808.000000000001
     factorDuracion: 1.6
     posicion: {x: 1, y: 10}
+    esNodoEspecial: 0
   - id: g_dps_4
     nombre: "Sobrecarga de Da\xF1o IV"
     descripcion: Multiplica el DPS global.
@@ -37966,6 +38757,7 @@ MonoBehaviour:
     duracionBaseSegundos: 1597.2000000000005
     factorDuracion: 1.6
     posicion: {x: 0, y: 11}
+    esNodoEspecial: 0
   - id: g_dpc_4
     nombre: Pulso de Clic IV
     descripcion: "Multiplica el da\xF1o por clic."
@@ -37988,6 +38780,7 @@ MonoBehaviour:
     duracionBaseSegundos: 1597.2000000000005
     factorDuracion: 1.6
     posicion: {x: -1, y: 12}
+    esNodoEspecial: 0
   - id: g_critp_2
     nombre: "Algoritmo Cr\xEDtico II"
     descripcion: "+ probabilidad de cr\xEDtico de clic."
@@ -38010,6 +38803,7 @@ MonoBehaviour:
     duracionBaseSegundos: 4259.200000000002
     factorDuracion: 1.6
     posicion: {x: 1, y: 12}
+    esNodoEspecial: 0
   - id: g_auto_2
     nombre: "Macro Autom\xE1tica II"
     descripcion: + autoclicks por segundo.
@@ -38032,6 +38826,7 @@ MonoBehaviour:
     duracionBaseSegundos: 4791.600000000001
     factorDuracion: 1.6
     posicion: {x: -1, y: 13}
+    esNodoEspecial: 0
   - id: g_clicdps_1
     nombre: Sinapsis de Clic I
     descripcion: El clic gana un % del DPS pasivo.
@@ -38055,6 +38850,7 @@ MonoBehaviour:
     duracionBaseSegundos: 5324.000000000002
     factorDuracion: 1.6
     posicion: {x: 0, y: 13}
+    esNodoEspecial: 0
   - id: g_oro_4
     nombre: Saqueo de Datos IV
     descripcion: Multiplica el oro de enemigos.
@@ -38077,6 +38873,7 @@ MonoBehaviour:
     duracionBaseSegundos: 1277.7600000000004
     factorDuracion: 1.6
     posicion: {x: 1, y: 13}
+    esNodoEspecial: 0
   - id: g_cinv_2
     nombre: Compilador Eficiente II
     descripcion: "Reduce el coste de investigar (m\xE1x -50%)."
@@ -38100,6 +38897,7 @@ MonoBehaviour:
     duracionBaseSegundos: 6388.800000000002
     factorDuracion: 1.6
     posicion: {x: -1, y: 14}
+    esNodoEspecial: 0
   - id: g_tinv_1
     nombre: "Overclock de C\xF3mputo I"
     descripcion: "Reduce el tiempo de investigar (m\xE1x -50%)."
@@ -38123,6 +38921,7 @@ MonoBehaviour:
     duracionBaseSegundos: 7453.600000000002
     factorDuracion: 1.6
     posicion: {x: 1, y: 14}
+    esNodoEspecial: 0
   - id: g_vboss_3
     nombre: Rompe-Firewalls III
     descripcion: "Reduce la vida de los jefes (factor propio, m\xE1x -50%)."
@@ -38145,6 +38944,7 @@ MonoBehaviour:
     duracionBaseSegundos: 3194.400000000001
     factorDuracion: 1.6
     posicion: {x: -1, y: 15}
+    esNodoEspecial: 0
   - id: g_enem_4
     nombre: Cribado de Punks IV
     descripcion: "Reduce los enemigos por oleada (m\xEDn 2)."
@@ -38167,6 +38967,7 @@ MonoBehaviour:
     duracionBaseSegundos: 12777.600000000004
     factorDuracion: 1.6
     posicion: {x: 1, y: 15}
+    esNodoEspecial: 0
   - id: g_dps_5
     nombre: "Sobrecarga de Da\xF1o V"
     descripcion: Multiplica el DPS global.
@@ -38190,6 +38991,7 @@ MonoBehaviour:
     duracionBaseSegundos: 3513.840000000001
     factorDuracion: 1.6
     posicion: {x: 0, y: 16}
+    esNodoEspecial: 0
   - id: g_dpc_5
     nombre: Pulso de Clic V
     descripcion: "Multiplica el da\xF1o por clic."
@@ -38212,6 +39014,7 @@ MonoBehaviour:
     duracionBaseSegundos: 3513.840000000001
     factorDuracion: 1.6
     posicion: {x: -1, y: 17}
+    esNodoEspecial: 0
   - id: g_critd_2
     nombre: "Da\xF1o Cr\xEDtico II"
     descripcion: "+ da\xF1o de cr\xEDtico de clic."
@@ -38234,6 +39037,7 @@ MonoBehaviour:
     duracionBaseSegundos: 9370.240000000003
     factorDuracion: 1.6
     posicion: {x: 1, y: 17}
+    esNodoEspecial: 0
   - id: g_oro_5
     nombre: Saqueo de Datos V
     descripcion: Multiplica el oro de enemigos.
@@ -38256,6 +39060,7 @@ MonoBehaviour:
     duracionBaseSegundos: 2811.0720000000006
     factorDuracion: 1.6
     posicion: {x: -1, y: 18}
+    esNodoEspecial: 0
   - id: g_heroe_2
     nombre: Reclutamiento Optimizado II
     descripcion: "Reduce el coste de los h\xE9roes."
@@ -38279,6 +39084,7 @@ MonoBehaviour:
     duracionBaseSegundos: 8433.216000000002
     factorDuracion: 1.6
     posicion: {x: 0, y: 18}
+    esNodoEspecial: 0
   - id: g_cinv_3
     nombre: Compilador Eficiente III
     descripcion: "Reduce el coste de investigar (m\xE1x -50%)."
@@ -38301,6 +39107,7 @@ MonoBehaviour:
     duracionBaseSegundos: 14055.360000000004
     factorDuracion: 1.6
     posicion: {x: 1, y: 18}
+    esNodoEspecial: 0
   - id: g_tinv_2
     nombre: "Overclock de C\xF3mputo II"
     descripcion: "Reduce el tiempo de investigar (m\xE1x -50%)."
@@ -38324,6 +39131,7 @@ MonoBehaviour:
     duracionBaseSegundos: 16397.920000000006
     factorDuracion: 1.6
     posicion: {x: -1, y: 19}
+    esNodoEspecial: 0
   - id: g_vboss_4
     nombre: Rompe-Firewalls IV
     descripcion: "Reduce la vida de los jefes (factor propio, m\xE1x -50%)."
@@ -38347,6 +39155,7 @@ MonoBehaviour:
     duracionBaseSegundos: 7027.680000000002
     factorDuracion: 1.6
     posicion: {x: 1, y: 19}
+    esNodoEspecial: 0
   - id: g_enem_5
     nombre: Cribado de Punks V
     descripcion: "Reduce los enemigos por oleada (m\xEDn 2)."
@@ -38369,6 +39178,7 @@ MonoBehaviour:
     duracionBaseSegundos: 28110.72000000001
     factorDuracion: 1.6
     posicion: {x: -1, y: 20}
+    esNodoEspecial: 0
   - id: g_offh_1
     nombre: "B\xFAfer Persistente I"
     descripcion: "+ horas m\xE1ximas de acumulaci\xF3n offline."
@@ -38391,6 +39201,7 @@ MonoBehaviour:
     duracionBaseSegundos: 11712.800000000003
     factorDuracion: 1.6
     posicion: {x: 1, y: 20}
+    esNodoEspecial: 0
   - id: g_dps_6
     nombre: "Sobrecarga de Da\xF1o VI"
     descripcion: Multiplica el DPS global.
@@ -38414,6 +39225,7 @@ MonoBehaviour:
     duracionBaseSegundos: 7730.448000000003
     factorDuracion: 1.6
     posicion: {x: 0, y: 21}
+    esNodoEspecial: 0
   - id: g_dpc_6
     nombre: Pulso de Clic VI
     descripcion: "Multiplica el da\xF1o por clic."
@@ -38436,6 +39248,7 @@ MonoBehaviour:
     duracionBaseSegundos: 7730.448000000003
     factorDuracion: 1.6
     posicion: {x: -1, y: 22}
+    esNodoEspecial: 0
   - id: g_critp_3
     nombre: "Algoritmo Cr\xEDtico III"
     descripcion: "+ probabilidad de cr\xEDtico de clic."
@@ -38458,6 +39271,7 @@ MonoBehaviour:
     duracionBaseSegundos: 20614.528000000006
     factorDuracion: 1.6
     posicion: {x: 1, y: 22}
+    esNodoEspecial: 0
   - id: g_auto_3
     nombre: "Macro Autom\xE1tica III"
     descripcion: + autoclicks por segundo.
@@ -38480,6 +39294,7 @@ MonoBehaviour:
     duracionBaseSegundos: 23191.34400000001
     factorDuracion: 1.6
     posicion: {x: -1, y: 23}
+    esNodoEspecial: 0
   - id: g_oro_6
     nombre: Saqueo de Datos VI
     descripcion: Multiplica el oro de enemigos.
@@ -38503,6 +39318,7 @@ MonoBehaviour:
     duracionBaseSegundos: 6184.358400000002
     factorDuracion: 1.6
     posicion: {x: 0, y: 23}
+    esNodoEspecial: 0
   - id: g_cinv_4
     nombre: Compilador Eficiente IV
     descripcion: "Reduce el coste de investigar (m\xE1x -50%)."
@@ -38525,6 +39341,7 @@ MonoBehaviour:
     duracionBaseSegundos: 30921.792000000012
     factorDuracion: 1.6
     posicion: {x: 1, y: 23}
+    esNodoEspecial: 0
   - id: g_tinv_3
     nombre: "Overclock de C\xF3mputo III"
     descripcion: "Reduce el tiempo de investigar (m\xE1x -50%)."
@@ -38548,6 +39365,7 @@ MonoBehaviour:
     duracionBaseSegundos: 36075.42400000001
     factorDuracion: 1.6
     posicion: {x: -1, y: 24}
+    esNodoEspecial: 0
   - id: g_vboss_5
     nombre: Rompe-Firewalls V
     descripcion: "Reduce la vida de los jefes (factor propio, m\xE1x -50%)."
@@ -38571,6 +39389,7 @@ MonoBehaviour:
     duracionBaseSegundos: 15460.896000000006
     factorDuracion: 1.6
     posicion: {x: 1, y: 24}
+    esNodoEspecial: 0
   - id: g_enem_6
     nombre: Cribado de Punks VI
     descripcion: "Reduce los enemigos por oleada (m\xEDn 2)."
@@ -38593,6 +39412,7 @@ MonoBehaviour:
     duracionBaseSegundos: 61843.584000000024
     factorDuracion: 1.6
     posicion: {x: -1, y: 25}
+    esNodoEspecial: 0
   - id: g_offm_1
     nombre: "Miner\xEDa Latente I"
     descripcion: + ganancia offline.
@@ -38616,6 +39436,7 @@ MonoBehaviour:
     duracionBaseSegundos: 30921.792000000012
     factorDuracion: 1.6
     posicion: {x: 0, y: 25}
+    esNodoEspecial: 0
   - id: g_try_1
     nombre: Acceso Prioritario I
     descripcion: "+ intentos de mazmorra (m\xE1x 5)."
@@ -38638,6 +39459,7 @@ MonoBehaviour:
     duracionBaseSegundos: 6184.358400000002
     factorDuracion: 1.6
     posicion: {x: 1, y: 25}
+    esNodoEspecial: 0
   - id: g_dps_7
     nombre: "Sobrecarga de Da\xF1o VII"
     descripcion: Multiplica el DPS global.
@@ -38662,6 +39484,7 @@ MonoBehaviour:
     duracionBaseSegundos: 17006.985600000007
     factorDuracion: 1.6
     posicion: {x: 0, y: 26}
+    esNodoEspecial: 0
   - id: g_dpc_7
     nombre: Pulso de Clic VII
     descripcion: "Multiplica el da\xF1o por clic."
@@ -38684,6 +39507,7 @@ MonoBehaviour:
     duracionBaseSegundos: 17006.985600000007
     factorDuracion: 1.6
     posicion: {x: -1, y: 27}
+    esNodoEspecial: 0
   - id: g_critd_3
     nombre: "Da\xF1o Cr\xEDtico III"
     descripcion: "+ da\xF1o de cr\xEDtico de clic."
@@ -38706,6 +39530,7 @@ MonoBehaviour:
     duracionBaseSegundos: 45351.961600000024
     factorDuracion: 1.6
     posicion: {x: 1, y: 27}
+    esNodoEspecial: 0
   - id: g_clicdps_2
     nombre: Sinapsis de Clic II
     descripcion: El clic gana un % del DPS pasivo.
@@ -38728,6 +39553,7 @@ MonoBehaviour:
     duracionBaseSegundos: 56689.95200000003
     factorDuracion: 1.6
     posicion: {x: -1, y: 28}
+    esNodoEspecial: 0
   - id: g_oro_7
     nombre: Saqueo de Datos VII
     descripcion: Multiplica el oro de enemigos.
@@ -38751,6 +39577,7 @@ MonoBehaviour:
     duracionBaseSegundos: 13605.588480000006
     factorDuracion: 1.6
     posicion: {x: 0, y: 28}
+    esNodoEspecial: 0
   - id: g_heroe_3
     nombre: Reclutamiento Optimizado III
     descripcion: "Reduce el coste de los h\xE9roes."
@@ -38773,6 +39600,7 @@ MonoBehaviour:
     duracionBaseSegundos: 40816.76544000002
     factorDuracion: 1.6
     posicion: {x: 1, y: 28}
+    esNodoEspecial: 0
   - id: g_cinv_5
     nombre: Compilador Eficiente V
     descripcion: "Reduce el coste de investigar (m\xE1x -50%)."
@@ -38796,6 +39624,7 @@ MonoBehaviour:
     duracionBaseSegundos: 68027.94240000003
     factorDuracion: 1.6
     posicion: {x: -1, y: 29}
+    esNodoEspecial: 0
   - id: g_tinv_4
     nombre: "Overclock de C\xF3mputo IV"
     descripcion: "Reduce el tiempo de investigar (m\xE1x -50%)."
@@ -38819,6 +39648,7 @@ MonoBehaviour:
     duracionBaseSegundos: 79365.93280000004
     factorDuracion: 1.6
     posicion: {x: 1, y: 29}
+    esNodoEspecial: 0
   - id: g_enem_7
     nombre: Cribado de Punks VII
     descripcion: "Reduce los enemigos por oleada (m\xEDn 2)."
@@ -38841,6 +39671,7 @@ MonoBehaviour:
     duracionBaseSegundos: 136055.88480000006
     factorDuracion: 1.6
     posicion: {x: -1, y: 30}
+    esNodoEspecial: 0
   - id: g_offh_2
     nombre: "B\xFAfer Persistente II"
     descripcion: "+ horas m\xE1ximas de acumulaci\xF3n offline."
@@ -38863,6 +39694,7 @@ MonoBehaviour:
     duracionBaseSegundos: 56689.95200000003
     factorDuracion: 1.6
     posicion: {x: 1, y: 30}
+    esNodoEspecial: 0
   - id: g_dps_8
     nombre: "Sobrecarga de Da\xF1o VIII"
     descripcion: Multiplica el DPS global.
@@ -38886,6 +39718,7 @@ MonoBehaviour:
     duracionBaseSegundos: 37415.36832000002
     factorDuracion: 1.6
     posicion: {x: 0, y: 31}
+    esNodoEspecial: 0
   - id: g_dpc_8
     nombre: Pulso de Clic VIII
     descripcion: "Multiplica el da\xF1o por clic."
@@ -38908,6 +39741,7 @@ MonoBehaviour:
     duracionBaseSegundos: 37415.36832000002
     factorDuracion: 1.6
     posicion: {x: -1, y: 32}
+    esNodoEspecial: 0
   - id: g_critp_4
     nombre: "Algoritmo Cr\xEDtico IV"
     descripcion: "+ probabilidad de cr\xEDtico de clic."
@@ -38930,6 +39764,7 @@ MonoBehaviour:
     duracionBaseSegundos: 99774.31552000006
     factorDuracion: 1.6
     posicion: {x: 1, y: 32}
+    esNodoEspecial: 0
   - id: g_auto_4
     nombre: "Macro Autom\xE1tica IV"
     descripcion: + autoclicks por segundo.
@@ -38952,6 +39787,7 @@ MonoBehaviour:
     duracionBaseSegundos: 112246.10496000007
     factorDuracion: 1.6
     posicion: {x: -1, y: 33}
+    esNodoEspecial: 0
   - id: g_oro_8
     nombre: Saqueo de Datos VIII
     descripcion: Multiplica el oro de enemigos.
@@ -38975,6 +39811,7 @@ MonoBehaviour:
     duracionBaseSegundos: 29932.29465600002
     factorDuracion: 1.6
     posicion: {x: 0, y: 33}
+    esNodoEspecial: 0
   - id: g_tinv_5
     nombre: "Overclock de C\xF3mputo V"
     descripcion: "Reduce el tiempo de investigar (m\xE1x -50%)."
@@ -38997,6 +39834,7 @@ MonoBehaviour:
     duracionBaseSegundos: 174605.0521600001
     factorDuracion: 1.6
     posicion: {x: 1, y: 33}
+    esNodoEspecial: 0
   - id: g_enem_8
     nombre: Cribado de Punks VIII
     descripcion: "Reduce los enemigos por oleada (m\xEDn 2)."
@@ -39020,6 +39858,7 @@ MonoBehaviour:
     duracionBaseSegundos: 299322.9465600002
     factorDuracion: 1.6
     posicion: {x: -1, y: 34}
+    esNodoEspecial: 0
   - id: g_offm_2
     nombre: "Miner\xEDa Latente II"
     descripcion: + ganancia offline.
@@ -39043,6 +39882,7 @@ MonoBehaviour:
     duracionBaseSegundos: 149661.4732800001
     factorDuracion: 1.6
     posicion: {x: 1, y: 34}
+    esNodoEspecial: 0
   - id: g_try_2
     nombre: Acceso Prioritario II
     descripcion: "+ intentos de mazmorra (m\xE1x 5)."
@@ -39066,10 +39906,11 @@ MonoBehaviour:
     duracionBaseSegundos: 29932.29465600002
     factorDuracion: 1.6
     posicion: {x: 0, y: 35}
+    esNodoEspecial: 0
   - id: h_h1_1
     nombre: Enfriamiento I
     descripcion: "Reduce el CD de Lluvia de Golpes (\u221230s por nodo)."
-    icono: {fileID: 0}
+    icono: {fileID: 1469890157589596234, guid: fee9f5d0e6cd1fb41a6b9a68960949af, type: 3}
     categoria: 2
     prerequisitos: []
     nivelRequeridoPrereq: 1
@@ -39087,10 +39928,11 @@ MonoBehaviour:
     duracionBaseSegundos: 180
     factorDuracion: 1.6
     posicion: {x: 0, y: 0}
+    esNodoEspecial: 0
   - id: h_h2_1
     nombre: "Ventana Cr\xEDtica I"
     descripcion: "+ duraci\xF3n de Golpe Cr\xEDtico Garantizado."
-    icono: {fileID: 0}
+    icono: {fileID: 430207034975924409, guid: fd11e962f8a98ba4c8800696f665e8f0, type: 3}
     categoria: 2
     prerequisitos:
     - h_h1_1
@@ -39109,10 +39951,11 @@ MonoBehaviour:
     duracionBaseSegundos: 180
     factorDuracion: 1.6
     posicion: {x: 0, y: 1}
+    esNodoEspecial: 0
   - id: h_h3_1
     nombre: Ventana de Hackeo I
     descripcion: "+ duraci\xF3n de Hackeo de Sistemas."
-    icono: {fileID: 0}
+    icono: {fileID: 3378741303045259624, guid: 561837ac85c496e4bb0c7573ceae121a, type: 3}
     categoria: 2
     prerequisitos:
     - h_h2_1
@@ -39131,10 +39974,11 @@ MonoBehaviour:
     duracionBaseSegundos: 180
     factorDuracion: 1.6
     posicion: {x: 0, y: 2}
+    esNodoEspecial: 0
   - id: h_h4_1
     nombre: Ventana de Marca I
     descripcion: "+ duraci\xF3n de Marca de Recompensa."
-    icono: {fileID: 0}
+    icono: {fileID: 989377929208720995, guid: 9d74dbecd19196948b276d1a28dba4fa, type: 3}
     categoria: 2
     prerequisitos:
     - h_h3_1
@@ -39153,10 +39997,11 @@ MonoBehaviour:
     duracionBaseSegundos: 180
     factorDuracion: 1.6
     posicion: {x: 0, y: 3}
+    esNodoEspecial: 0
   - id: h_h5_1
     nombre: Ventana de Sobrecarga I
     descripcion: "+ duraci\xF3n de Sobrecarga Heroica."
-    icono: {fileID: 0}
+    icono: {fileID: 8819316539483671208, guid: de90262986b2c4e478fc4caa9e299607, type: 3}
     categoria: 2
     prerequisitos:
     - h_h4_1
@@ -39175,10 +40020,11 @@ MonoBehaviour:
     duracionBaseSegundos: 180
     factorDuracion: 1.6
     posicion: {x: 0, y: 4}
+    esNodoEspecial: 0
   - id: h_h6_1
     nombre: Cosecha Sagrada I
     descripcion: + Esquirlas Sagradas de la Purga.
-    icono: {fileID: 0}
+    icono: {fileID: -3021542064715263723, guid: dcb7462ceab33c44f9556d54eb8c10ce, type: 3}
     categoria: 2
     prerequisitos:
     - h_h5_1
@@ -39197,11 +40043,12 @@ MonoBehaviour:
     duracionBaseSegundos: 180
     factorDuracion: 1.6
     posicion: {x: 0, y: 5}
+    esNodoEspecial: 0
   - id: h_gate_descarga
     nombre: Descarga Real
     descripcion: "Desbloquea: la Lluvia lanza 50 golpes de clic reales (heredan cr\xEDtico
       y da\xF1o por clic)."
-    icono: {fileID: 0}
+    icono: {fileID: 104477339828682435, guid: 79ae011ef9b18474d8a47b9f95d997cf, type: 3}
     categoria: 2
     prerequisitos:
     - h_h6_1
@@ -39220,10 +40067,11 @@ MonoBehaviour:
     duracionBaseSegundos: 700
     factorDuracion: 1.7
     posicion: {x: 0, y: 6}
+    esNodoEspecial: 1
   - id: h_h1_2
     nombre: Enfriamiento II
     descripcion: "Reduce el CD de Lluvia de Golpes (\u221230s por nodo)."
-    icono: {fileID: 0}
+    icono: {fileID: 1469890157589596234, guid: fee9f5d0e6cd1fb41a6b9a68960949af, type: 3}
     categoria: 2
     prerequisitos:
     - h_gate_descarga
@@ -39242,10 +40090,11 @@ MonoBehaviour:
     duracionBaseSegundos: 360
     factorDuracion: 1.6
     posicion: {x: 0, y: 7}
+    esNodoEspecial: 0
   - id: h_descn_2
     nombre: Descarga +N II
     descripcion: + golpes de la Descarga Real.
-    icono: {fileID: 0}
+    icono: {fileID: 104477339828682435, guid: 79ae011ef9b18474d8a47b9f95d997cf, type: 3}
     categoria: 2
     prerequisitos:
     - h_h1_2
@@ -39264,10 +40113,11 @@ MonoBehaviour:
     duracionBaseSegundos: 600
     factorDuracion: 1.6
     posicion: {x: 1, y: 7}
+    esNodoEspecial: 0
   - id: h_h2_2
     nombre: "Ventana Cr\xEDtica II"
     descripcion: "+ duraci\xF3n de Golpe Cr\xEDtico Garantizado."
-    icono: {fileID: 0}
+    icono: {fileID: 430207034975924409, guid: fd11e962f8a98ba4c8800696f665e8f0, type: 3}
     categoria: 2
     prerequisitos:
     - h_h1_2
@@ -39286,10 +40136,11 @@ MonoBehaviour:
     duracionBaseSegundos: 360
     factorDuracion: 1.6
     posicion: {x: 0, y: 8}
+    esNodoEspecial: 0
   - id: h_h3_2
     nombre: Ventana de Hackeo II
     descripcion: "+ duraci\xF3n de Hackeo de Sistemas."
-    icono: {fileID: 0}
+    icono: {fileID: 3378741303045259624, guid: 561837ac85c496e4bb0c7573ceae121a, type: 3}
     categoria: 2
     prerequisitos:
     - h_h2_2
@@ -39308,10 +40159,11 @@ MonoBehaviour:
     duracionBaseSegundos: 360
     factorDuracion: 1.6
     posicion: {x: 0, y: 9}
+    esNodoEspecial: 0
   - id: h_exploit_2
     nombre: Exploit Profundo II
     descripcion: "+ % de da\xF1o recibido por el enemigo."
-    icono: {fileID: 0}
+    icono: {fileID: 394154514011339205, guid: 3820f1b9a8df26240871ced37e137ec5, type: 3}
     categoria: 2
     prerequisitos:
     - h_h3_2
@@ -39330,10 +40182,11 @@ MonoBehaviour:
     duracionBaseSegundos: 600
     factorDuracion: 1.6
     posicion: {x: 1, y: 9}
+    esNodoEspecial: 0
   - id: h_h4_2
     nombre: Ventana de Marca II
     descripcion: "+ duraci\xF3n de Marca de Recompensa."
-    icono: {fileID: 0}
+    icono: {fileID: 989377929208720995, guid: 9d74dbecd19196948b276d1a28dba4fa, type: 3}
     categoria: 2
     prerequisitos:
     - h_h3_2
@@ -39352,10 +40205,11 @@ MonoBehaviour:
     duracionBaseSegundos: 360
     factorDuracion: 1.6
     posicion: {x: 0, y: 10}
+    esNodoEspecial: 0
   - id: h_botin_2
     nombre: "Bot\xEDn Ampliado II"
     descripcion: Multiplica el oro extra de la Marca.
-    icono: {fileID: 0}
+    icono: {fileID: -1980374326491871537, guid: c50d9dde440bf2a48a0aadf7cbcf7e1d, type: 3}
     categoria: 2
     prerequisitos:
     - h_h4_2
@@ -39374,10 +40228,11 @@ MonoBehaviour:
     duracionBaseSegundos: 600
     factorDuracion: 1.6
     posicion: {x: 1, y: 10}
+    esNodoEspecial: 0
   - id: h_h5_2
     nombre: Ventana de Sobrecarga II
     descripcion: "+ duraci\xF3n de Sobrecarga Heroica."
-    icono: {fileID: 0}
+    icono: {fileID: 8819316539483671208, guid: de90262986b2c4e478fc4caa9e299607, type: 3}
     categoria: 2
     prerequisitos:
     - h_h4_2
@@ -39396,10 +40251,11 @@ MonoBehaviour:
     duracionBaseSegundos: 360
     factorDuracion: 1.6
     posicion: {x: 0, y: 11}
+    esNodoEspecial: 0
   - id: h_cargas_2
     nombre: "Cargas de N\xFAcleos II"
     descripcion: + tope de cargas de Sobrecarga.
-    icono: {fileID: 0}
+    icono: {fileID: 8010035941562852027, guid: dcc9c3fe7044b284389d1c8e57520fa5, type: 3}
     categoria: 2
     prerequisitos:
     - h_h5_2
@@ -39418,10 +40274,11 @@ MonoBehaviour:
     duracionBaseSegundos: 600
     factorDuracion: 1.6
     posicion: {x: 1, y: 11}
+    esNodoEspecial: 0
   - id: h_bonus_2
     nombre: Cada Golpe Cuenta II
     descripcion: + DPS por carga de Sobrecarga.
-    icono: {fileID: 0}
+    icono: {fileID: -7005598956626405586, guid: f2366c6688db99e4386f1548591ded8b, type: 3}
     categoria: 2
     prerequisitos:
     - h_h5_2
@@ -39440,10 +40297,11 @@ MonoBehaviour:
     duracionBaseSegundos: 600
     factorDuracion: 1.6
     posicion: {x: -1, y: 11}
+    esNodoEspecial: 0
   - id: h_h6_2
     nombre: Cosecha Sagrada II
     descripcion: + Esquirlas Sagradas de la Purga.
-    icono: {fileID: 0}
+    icono: {fileID: -3021542064715263723, guid: dcb7462ceab33c44f9556d54eb8c10ce, type: 3}
     categoria: 2
     prerequisitos:
     - h_h5_2
@@ -39462,11 +40320,12 @@ MonoBehaviour:
     duracionBaseSegundos: 360
     factorDuracion: 1.6
     posicion: {x: 0, y: 12}
+    esNodoEspecial: 0
   - id: h_gate_danocrit
     nombre: "Da\xF1o Cr\xEDtico"
     descripcion: "Desbloquea: durante Golpe Cr\xEDtico, adem\xE1s de forzar cr\xEDticos,
       sube el da\xF1o cr\xEDtico."
-    icono: {fileID: 0}
+    icono: {fileID: -6756938669403409876, guid: c43c01a1baca9354e94660c57a36a8d9, type: 3}
     categoria: 2
     prerequisitos:
     - h_h6_2
@@ -39485,10 +40344,11 @@ MonoBehaviour:
     duracionBaseSegundos: 1400
     factorDuracion: 1.7
     posicion: {x: 0, y: 13}
+    esNodoEspecial: 1
   - id: h_h1_3
     nombre: Enfriamiento III
     descripcion: "Reduce el CD de Lluvia de Golpes (\u221230s por nodo)."
-    icono: {fileID: 0}
+    icono: {fileID: 1469890157589596234, guid: fee9f5d0e6cd1fb41a6b9a68960949af, type: 3}
     categoria: 2
     prerequisitos:
     - h_gate_danocrit
@@ -39507,10 +40367,11 @@ MonoBehaviour:
     duracionBaseSegundos: 720
     factorDuracion: 1.6
     posicion: {x: 0, y: 14}
+    esNodoEspecial: 0
   - id: h_descn_3
     nombre: Descarga +N III
     descripcion: + golpes de la Descarga Real.
-    icono: {fileID: 0}
+    icono: {fileID: 104477339828682435, guid: 79ae011ef9b18474d8a47b9f95d997cf, type: 3}
     categoria: 2
     prerequisitos:
     - h_h1_3
@@ -39529,10 +40390,11 @@ MonoBehaviour:
     duracionBaseSegundos: 1200
     factorDuracion: 1.6
     posicion: {x: 1, y: 14}
+    esNodoEspecial: 0
   - id: h_h2_3
     nombre: "Ventana Cr\xEDtica III"
     descripcion: "+ duraci\xF3n de Golpe Cr\xEDtico Garantizado."
-    icono: {fileID: 0}
+    icono: {fileID: 430207034975924409, guid: fd11e962f8a98ba4c8800696f665e8f0, type: 3}
     categoria: 2
     prerequisitos:
     - h_h1_3
@@ -39551,10 +40413,11 @@ MonoBehaviour:
     duracionBaseSegundos: 720
     factorDuracion: 1.6
     posicion: {x: 0, y: 15}
+    esNodoEspecial: 0
   - id: h_critdmg_3
     nombre: Filo Amplificado III
     descripcion: "+ da\xF1o cr\xEDtico mientras Golpe Cr\xEDtico est\xE1 activo."
-    icono: {fileID: 0}
+    icono: {fileID: -6756938669403409876, guid: c43c01a1baca9354e94660c57a36a8d9, type: 3}
     categoria: 2
     prerequisitos:
     - h_h2_3
@@ -39573,10 +40436,11 @@ MonoBehaviour:
     duracionBaseSegundos: 1200
     factorDuracion: 1.6
     posicion: {x: 1, y: 15}
+    esNodoEspecial: 0
   - id: h_h3_3
     nombre: Ventana de Hackeo III
     descripcion: "+ duraci\xF3n de Hackeo de Sistemas."
-    icono: {fileID: 0}
+    icono: {fileID: 3378741303045259624, guid: 561837ac85c496e4bb0c7573ceae121a, type: 3}
     categoria: 2
     prerequisitos:
     - h_h2_3
@@ -39595,10 +40459,11 @@ MonoBehaviour:
     duracionBaseSegundos: 720
     factorDuracion: 1.6
     posicion: {x: 0, y: 16}
+    esNodoEspecial: 0
   - id: h_exploit_3
     nombre: Exploit Profundo III
     descripcion: "+ % de da\xF1o recibido por el enemigo."
-    icono: {fileID: 0}
+    icono: {fileID: 394154514011339205, guid: 3820f1b9a8df26240871ced37e137ec5, type: 3}
     categoria: 2
     prerequisitos:
     - h_h3_3
@@ -39617,10 +40482,11 @@ MonoBehaviour:
     duracionBaseSegundos: 1200
     factorDuracion: 1.6
     posicion: {x: 1, y: 16}
+    esNodoEspecial: 0
   - id: h_h4_3
     nombre: Ventana de Marca III
     descripcion: "+ duraci\xF3n de Marca de Recompensa."
-    icono: {fileID: 0}
+    icono: {fileID: 989377929208720995, guid: 9d74dbecd19196948b276d1a28dba4fa, type: 3}
     categoria: 2
     prerequisitos:
     - h_h3_3
@@ -39639,10 +40505,11 @@ MonoBehaviour:
     duracionBaseSegundos: 720
     factorDuracion: 1.6
     posicion: {x: 0, y: 17}
+    esNodoEspecial: 0
   - id: h_botin_3
     nombre: "Bot\xEDn Ampliado III"
     descripcion: Multiplica el oro extra de la Marca.
-    icono: {fileID: 0}
+    icono: {fileID: -1980374326491871537, guid: c50d9dde440bf2a48a0aadf7cbcf7e1d, type: 3}
     categoria: 2
     prerequisitos:
     - h_h4_3
@@ -39661,10 +40528,11 @@ MonoBehaviour:
     duracionBaseSegundos: 1200
     factorDuracion: 1.6
     posicion: {x: 1, y: 17}
+    esNodoEspecial: 0
   - id: h_h5_3
     nombre: Ventana de Sobrecarga III
     descripcion: "+ duraci\xF3n de Sobrecarga Heroica."
-    icono: {fileID: 0}
+    icono: {fileID: 8819316539483671208, guid: de90262986b2c4e478fc4caa9e299607, type: 3}
     categoria: 2
     prerequisitos:
     - h_h4_3
@@ -39683,10 +40551,11 @@ MonoBehaviour:
     duracionBaseSegundos: 720
     factorDuracion: 1.6
     posicion: {x: 0, y: 18}
+    esNodoEspecial: 0
   - id: h_cargas_3
     nombre: "Cargas de N\xFAcleos III"
     descripcion: + tope de cargas de Sobrecarga.
-    icono: {fileID: 0}
+    icono: {fileID: 8010035941562852027, guid: dcc9c3fe7044b284389d1c8e57520fa5, type: 3}
     categoria: 2
     prerequisitos:
     - h_h5_3
@@ -39705,10 +40574,11 @@ MonoBehaviour:
     duracionBaseSegundos: 1200
     factorDuracion: 1.6
     posicion: {x: 1, y: 18}
+    esNodoEspecial: 0
   - id: h_bonus_3
     nombre: Cada Golpe Cuenta III
     descripcion: + DPS por carga de Sobrecarga.
-    icono: {fileID: 0}
+    icono: {fileID: -7005598956626405586, guid: f2366c6688db99e4386f1548591ded8b, type: 3}
     categoria: 2
     prerequisitos:
     - h_h5_3
@@ -39727,10 +40597,11 @@ MonoBehaviour:
     duracionBaseSegundos: 1200
     factorDuracion: 1.6
     posicion: {x: -1, y: 18}
+    esNodoEspecial: 0
   - id: h_h6_3
     nombre: Cosecha Sagrada III
     descripcion: + Esquirlas Sagradas de la Purga.
-    icono: {fileID: 0}
+    icono: {fileID: -3021542064715263723, guid: dcb7462ceab33c44f9556d54eb8c10ce, type: 3}
     categoria: 2
     prerequisitos:
     - h_h5_3
@@ -39749,11 +40620,12 @@ MonoBehaviour:
     duracionBaseSegundos: 720
     factorDuracion: 1.6
     posicion: {x: 0, y: 19}
+    esNodoEspecial: 0
   - id: h_gate_cascada
     nombre: Cascada de Fallos
     descripcion: "Desbloquea: durante el Hackeo, apilar clics multiplica el da\xF1o
       recibido (tope x2, sube al mejorar)."
-    icono: {fileID: 0}
+    icono: {fileID: 5274090904848472335, guid: f30243a859382da448933f4343d791dc, type: 3}
     categoria: 2
     prerequisitos:
     - h_h6_3
@@ -39772,10 +40644,11 @@ MonoBehaviour:
     duracionBaseSegundos: 2800
     factorDuracion: 1.7
     posicion: {x: 0, y: 20}
+    esNodoEspecial: 1
   - id: h_h1_4
     nombre: Enfriamiento IV
     descripcion: "Reduce el CD de Lluvia de Golpes (\u221230s por nodo)."
-    icono: {fileID: 0}
+    icono: {fileID: 1469890157589596234, guid: fee9f5d0e6cd1fb41a6b9a68960949af, type: 3}
     categoria: 2
     prerequisitos:
     - h_gate_cascada
@@ -39794,10 +40667,11 @@ MonoBehaviour:
     duracionBaseSegundos: 1440
     factorDuracion: 1.6
     posicion: {x: 0, y: 21}
+    esNodoEspecial: 0
   - id: h_descn_4
     nombre: Descarga +N IV
     descripcion: + golpes de la Descarga Real.
-    icono: {fileID: 0}
+    icono: {fileID: 104477339828682435, guid: 79ae011ef9b18474d8a47b9f95d997cf, type: 3}
     categoria: 2
     prerequisitos:
     - h_h1_4
@@ -39816,10 +40690,11 @@ MonoBehaviour:
     duracionBaseSegundos: 2400
     factorDuracion: 1.6
     posicion: {x: 1, y: 21}
+    esNodoEspecial: 0
   - id: h_h2_4
     nombre: "Ventana Cr\xEDtica IV"
     descripcion: "+ duraci\xF3n de Golpe Cr\xEDtico Garantizado."
-    icono: {fileID: 0}
+    icono: {fileID: 430207034975924409, guid: fd11e962f8a98ba4c8800696f665e8f0, type: 3}
     categoria: 2
     prerequisitos:
     - h_h1_4
@@ -39838,10 +40713,11 @@ MonoBehaviour:
     duracionBaseSegundos: 1440
     factorDuracion: 1.6
     posicion: {x: 0, y: 22}
+    esNodoEspecial: 0
   - id: h_critdmg_4
     nombre: Filo Amplificado IV
     descripcion: "+ da\xF1o cr\xEDtico mientras Golpe Cr\xEDtico est\xE1 activo."
-    icono: {fileID: 0}
+    icono: {fileID: -6756938669403409876, guid: c43c01a1baca9354e94660c57a36a8d9, type: 3}
     categoria: 2
     prerequisitos:
     - h_h2_4
@@ -39860,10 +40736,11 @@ MonoBehaviour:
     duracionBaseSegundos: 2400
     factorDuracion: 1.6
     posicion: {x: 1, y: 22}
+    esNodoEspecial: 0
   - id: h_h3_4
     nombre: Ventana de Hackeo IV
     descripcion: "+ duraci\xF3n de Hackeo de Sistemas."
-    icono: {fileID: 0}
+    icono: {fileID: 3378741303045259624, guid: 561837ac85c496e4bb0c7573ceae121a, type: 3}
     categoria: 2
     prerequisitos:
     - h_h2_4
@@ -39882,10 +40759,11 @@ MonoBehaviour:
     duracionBaseSegundos: 1440
     factorDuracion: 1.6
     posicion: {x: 0, y: 23}
+    esNodoEspecial: 0
   - id: h_exploit_4
     nombre: Exploit Profundo IV
     descripcion: "+ % de da\xF1o recibido por el enemigo."
-    icono: {fileID: 0}
+    icono: {fileID: 394154514011339205, guid: 3820f1b9a8df26240871ced37e137ec5, type: 3}
     categoria: 2
     prerequisitos:
     - h_h3_4
@@ -39904,10 +40782,11 @@ MonoBehaviour:
     duracionBaseSegundos: 2400
     factorDuracion: 1.6
     posicion: {x: 1, y: 23}
+    esNodoEspecial: 0
   - id: h_cascadam_4
     nombre: Cascada + IV
     descripcion: Dobla el tope de vulnerabilidad de la Cascada (x2 por nodo completo).
-    icono: {fileID: 0}
+    icono: {fileID: 5274090904848472335, guid: f30243a859382da448933f4343d791dc, type: 3}
     categoria: 2
     prerequisitos:
     - h_h3_4
@@ -39926,10 +40805,11 @@ MonoBehaviour:
     duracionBaseSegundos: 2400
     factorDuracion: 1.6
     posicion: {x: -1, y: 23}
+    esNodoEspecial: 0
   - id: h_h4_4
     nombre: Ventana de Marca IV
     descripcion: "+ duraci\xF3n de Marca de Recompensa."
-    icono: {fileID: 0}
+    icono: {fileID: 989377929208720995, guid: 9d74dbecd19196948b276d1a28dba4fa, type: 3}
     categoria: 2
     prerequisitos:
     - h_h3_4
@@ -39948,10 +40828,11 @@ MonoBehaviour:
     duracionBaseSegundos: 1440
     factorDuracion: 1.6
     posicion: {x: 0, y: 24}
+    esNodoEspecial: 0
   - id: h_botin_4
     nombre: "Bot\xEDn Ampliado IV"
     descripcion: Multiplica el oro extra de la Marca.
-    icono: {fileID: 0}
+    icono: {fileID: -1980374326491871537, guid: c50d9dde440bf2a48a0aadf7cbcf7e1d, type: 3}
     categoria: 2
     prerequisitos:
     - h_h4_4
@@ -39970,10 +40851,11 @@ MonoBehaviour:
     duracionBaseSegundos: 2400
     factorDuracion: 1.6
     posicion: {x: 1, y: 24}
+    esNodoEspecial: 0
   - id: h_h5_4
     nombre: Ventana de Sobrecarga IV
     descripcion: "+ duraci\xF3n de Sobrecarga Heroica."
-    icono: {fileID: 0}
+    icono: {fileID: 8819316539483671208, guid: de90262986b2c4e478fc4caa9e299607, type: 3}
     categoria: 2
     prerequisitos:
     - h_h4_4
@@ -39992,10 +40874,11 @@ MonoBehaviour:
     duracionBaseSegundos: 1440
     factorDuracion: 1.6
     posicion: {x: 0, y: 25}
+    esNodoEspecial: 0
   - id: h_cargas_4
     nombre: "Cargas de N\xFAcleos IV"
     descripcion: + tope de cargas de Sobrecarga.
-    icono: {fileID: 0}
+    icono: {fileID: 8010035941562852027, guid: dcc9c3fe7044b284389d1c8e57520fa5, type: 3}
     categoria: 2
     prerequisitos:
     - h_h5_4
@@ -40014,10 +40897,11 @@ MonoBehaviour:
     duracionBaseSegundos: 2400
     factorDuracion: 1.6
     posicion: {x: 1, y: 25}
+    esNodoEspecial: 0
   - id: h_bonus_4
     nombre: Cada Golpe Cuenta IV
     descripcion: + DPS por carga de Sobrecarga.
-    icono: {fileID: 0}
+    icono: {fileID: -7005598956626405586, guid: f2366c6688db99e4386f1548591ded8b, type: 3}
     categoria: 2
     prerequisitos:
     - h_h5_4
@@ -40036,10 +40920,11 @@ MonoBehaviour:
     duracionBaseSegundos: 2400
     factorDuracion: 1.6
     posicion: {x: -1, y: 25}
+    esNodoEspecial: 0
   - id: h_h6_4
     nombre: Cosecha Sagrada IV
     descripcion: + Esquirlas Sagradas de la Purga.
-    icono: {fileID: 0}
+    icono: {fileID: -3021542064715263723, guid: dcb7462ceab33c44f9556d54eb8c10ce, type: 3}
     categoria: 2
     prerequisitos:
     - h_h5_4
@@ -40058,11 +40943,12 @@ MonoBehaviour:
     duracionBaseSegundos: 1440
     factorDuracion: 1.6
     posicion: {x: 0, y: 26}
+    esNodoEspecial: 0
   - id: h_gate_orocrit
     nombre: "Oro Cr\xEDtico"
     descripcion: "Desbloquea: durante la Marca, prob. de bot\xEDn cr\xEDtico (x10
       oro; sube con mejoras)."
-    icono: {fileID: 0}
+    icono: {fileID: 8317937462330235989, guid: 260482a4dd6efd642986f138f56ae173, type: 3}
     categoria: 2
     prerequisitos:
     - h_h6_4
@@ -40081,10 +40967,11 @@ MonoBehaviour:
     duracionBaseSegundos: 5600
     factorDuracion: 1.7
     posicion: {x: 0, y: 27}
+    esNodoEspecial: 1
   - id: h_h1_5
     nombre: Descarga +N V
     descripcion: + golpes de la Descarga Real.
-    icono: {fileID: 0}
+    icono: {fileID: 104477339828682435, guid: 79ae011ef9b18474d8a47b9f95d997cf, type: 3}
     categoria: 2
     prerequisitos:
     - h_gate_orocrit
@@ -40103,10 +40990,11 @@ MonoBehaviour:
     duracionBaseSegundos: 2880
     factorDuracion: 1.6
     posicion: {x: 0, y: 28}
+    esNodoEspecial: 0
   - id: h_h2_5
     nombre: "Ventana Cr\xEDtica V"
     descripcion: "+ duraci\xF3n de Golpe Cr\xEDtico Garantizado."
-    icono: {fileID: 0}
+    icono: {fileID: 430207034975924409, guid: fd11e962f8a98ba4c8800696f665e8f0, type: 3}
     categoria: 2
     prerequisitos:
     - h_h1_5
@@ -40125,10 +41013,11 @@ MonoBehaviour:
     duracionBaseSegundos: 2880
     factorDuracion: 1.6
     posicion: {x: 0, y: 29}
+    esNodoEspecial: 0
   - id: h_critdmg_5
     nombre: Filo Amplificado V
     descripcion: "+ da\xF1o cr\xEDtico mientras Golpe Cr\xEDtico est\xE1 activo."
-    icono: {fileID: 0}
+    icono: {fileID: -6756938669403409876, guid: c43c01a1baca9354e94660c57a36a8d9, type: 3}
     categoria: 2
     prerequisitos:
     - h_h2_5
@@ -40147,10 +41036,11 @@ MonoBehaviour:
     duracionBaseSegundos: 4800
     factorDuracion: 1.6
     posicion: {x: 1, y: 29}
+    esNodoEspecial: 0
   - id: h_h3_5
     nombre: Ventana de Hackeo V
     descripcion: "+ duraci\xF3n de Hackeo de Sistemas."
-    icono: {fileID: 0}
+    icono: {fileID: 3378741303045259624, guid: 561837ac85c496e4bb0c7573ceae121a, type: 3}
     categoria: 2
     prerequisitos:
     - h_h2_5
@@ -40169,10 +41059,11 @@ MonoBehaviour:
     duracionBaseSegundos: 2880
     factorDuracion: 1.6
     posicion: {x: 0, y: 30}
+    esNodoEspecial: 0
   - id: h_exploit_5
     nombre: Exploit Profundo V
     descripcion: "+ % de da\xF1o recibido por el enemigo."
-    icono: {fileID: 0}
+    icono: {fileID: 394154514011339205, guid: 3820f1b9a8df26240871ced37e137ec5, type: 3}
     categoria: 2
     prerequisitos:
     - h_h3_5
@@ -40191,10 +41082,11 @@ MonoBehaviour:
     duracionBaseSegundos: 4800
     factorDuracion: 1.6
     posicion: {x: 1, y: 30}
+    esNodoEspecial: 0
   - id: h_cascadam_5
     nombre: Cascada + V
     descripcion: Dobla el tope de vulnerabilidad de la Cascada (x2 por nodo completo).
-    icono: {fileID: 0}
+    icono: {fileID: 5274090904848472335, guid: f30243a859382da448933f4343d791dc, type: 3}
     categoria: 2
     prerequisitos:
     - h_h3_5
@@ -40213,10 +41105,11 @@ MonoBehaviour:
     duracionBaseSegundos: 4800
     factorDuracion: 1.6
     posicion: {x: -1, y: 30}
+    esNodoEspecial: 0
   - id: h_h4_5
     nombre: Ventana de Marca V
     descripcion: "+ duraci\xF3n de Marca de Recompensa."
-    icono: {fileID: 0}
+    icono: {fileID: 989377929208720995, guid: 9d74dbecd19196948b276d1a28dba4fa, type: 3}
     categoria: 2
     prerequisitos:
     - h_h3_5
@@ -40235,10 +41128,11 @@ MonoBehaviour:
     duracionBaseSegundos: 2880
     factorDuracion: 1.6
     posicion: {x: 0, y: 31}
+    esNodoEspecial: 0
   - id: h_botin_5
     nombre: "Bot\xEDn Ampliado V"
     descripcion: Multiplica el oro extra de la Marca.
-    icono: {fileID: 0}
+    icono: {fileID: -1980374326491871537, guid: c50d9dde440bf2a48a0aadf7cbcf7e1d, type: 3}
     categoria: 2
     prerequisitos:
     - h_h4_5
@@ -40257,10 +41151,11 @@ MonoBehaviour:
     duracionBaseSegundos: 4800
     factorDuracion: 1.6
     posicion: {x: 1, y: 31}
+    esNodoEspecial: 0
   - id: h_orocritm_5
     nombre: "Oro Cr\xEDtico + V"
     descripcion: "Dobla el oro del bot\xEDn cr\xEDtico (x2 por nodo completo)."
-    icono: {fileID: 0}
+    icono: {fileID: 8317937462330235989, guid: 260482a4dd6efd642986f138f56ae173, type: 3}
     categoria: 2
     prerequisitos:
     - h_h4_5
@@ -40279,10 +41174,11 @@ MonoBehaviour:
     duracionBaseSegundos: 4800
     factorDuracion: 1.6
     posicion: {x: -1, y: 31}
+    esNodoEspecial: 0
   - id: h_h5_5
     nombre: Ventana de Sobrecarga V
     descripcion: "+ duraci\xF3n de Sobrecarga Heroica."
-    icono: {fileID: 0}
+    icono: {fileID: 8819316539483671208, guid: de90262986b2c4e478fc4caa9e299607, type: 3}
     categoria: 2
     prerequisitos:
     - h_h4_5
@@ -40301,10 +41197,11 @@ MonoBehaviour:
     duracionBaseSegundos: 2880
     factorDuracion: 1.6
     posicion: {x: 0, y: 32}
+    esNodoEspecial: 0
   - id: h_cargas_5
     nombre: "Cargas de N\xFAcleos V"
     descripcion: + tope de cargas de Sobrecarga.
-    icono: {fileID: 0}
+    icono: {fileID: 8010035941562852027, guid: dcc9c3fe7044b284389d1c8e57520fa5, type: 3}
     categoria: 2
     prerequisitos:
     - h_h5_5
@@ -40323,10 +41220,11 @@ MonoBehaviour:
     duracionBaseSegundos: 4800
     factorDuracion: 1.6
     posicion: {x: 1, y: 32}
+    esNodoEspecial: 0
   - id: h_bonus_5
     nombre: Cada Golpe Cuenta V
     descripcion: + DPS por carga de Sobrecarga.
-    icono: {fileID: 0}
+    icono: {fileID: -7005598956626405586, guid: f2366c6688db99e4386f1548591ded8b, type: 3}
     categoria: 2
     prerequisitos:
     - h_h5_5
@@ -40345,10 +41243,11 @@ MonoBehaviour:
     duracionBaseSegundos: 4800
     factorDuracion: 1.6
     posicion: {x: -1, y: 32}
+    esNodoEspecial: 0
   - id: h_h6_5
     nombre: Cosecha Sagrada V
     descripcion: + Esquirlas Sagradas de la Purga.
-    icono: {fileID: 0}
+    icono: {fileID: -3021542064715263723, guid: dcb7462ceab33c44f9556d54eb8c10ce, type: 3}
     categoria: 2
     prerequisitos:
     - h_h5_5
@@ -40367,10 +41266,11 @@ MonoBehaviour:
     duracionBaseSegundos: 2880
     factorDuracion: 1.6
     posicion: {x: 0, y: 33}
+    esNodoEspecial: 0
   - id: h_gate_arranque
     nombre: Arranque en Caliente
     descripcion: 'Desbloquea: Sobrecarga empieza con 100 cargas al activarse.'
-    icono: {fileID: 0}
+    icono: {fileID: -3281302488890758570, guid: ceae889c9d165034da60aa1fd52b054a, type: 3}
     categoria: 2
     prerequisitos:
     - h_h6_5
@@ -40389,10 +41289,11 @@ MonoBehaviour:
     duracionBaseSegundos: 11200
     factorDuracion: 1.7
     posicion: {x: 0, y: 34}
+    esNodoEspecial: 1
   - id: h_h1_6
     nombre: Descarga +N VI
     descripcion: + golpes de la Descarga Real.
-    icono: {fileID: 0}
+    icono: {fileID: 104477339828682435, guid: 79ae011ef9b18474d8a47b9f95d997cf, type: 3}
     categoria: 2
     prerequisitos:
     - h_gate_arranque
@@ -40411,10 +41312,11 @@ MonoBehaviour:
     duracionBaseSegundos: 5760
     factorDuracion: 1.6
     posicion: {x: 0, y: 35}
+    esNodoEspecial: 0
   - id: h_h2_6
     nombre: "Ventana Cr\xEDtica VI"
     descripcion: "+ duraci\xF3n de Golpe Cr\xEDtico Garantizado."
-    icono: {fileID: 0}
+    icono: {fileID: 430207034975924409, guid: fd11e962f8a98ba4c8800696f665e8f0, type: 3}
     categoria: 2
     prerequisitos:
     - h_h1_6
@@ -40433,10 +41335,11 @@ MonoBehaviour:
     duracionBaseSegundos: 5760
     factorDuracion: 1.6
     posicion: {x: 0, y: 36}
+    esNodoEspecial: 0
   - id: h_critdmg_6
     nombre: Filo Amplificado VI
     descripcion: "+ da\xF1o cr\xEDtico mientras Golpe Cr\xEDtico est\xE1 activo."
-    icono: {fileID: 0}
+    icono: {fileID: -6756938669403409876, guid: c43c01a1baca9354e94660c57a36a8d9, type: 3}
     categoria: 2
     prerequisitos:
     - h_h2_6
@@ -40455,10 +41358,11 @@ MonoBehaviour:
     duracionBaseSegundos: 9600
     factorDuracion: 1.6
     posicion: {x: 1, y: 36}
+    esNodoEspecial: 0
   - id: h_h3_6
     nombre: Ventana de Hackeo VI
     descripcion: "+ duraci\xF3n de Hackeo de Sistemas."
-    icono: {fileID: 0}
+    icono: {fileID: 3378741303045259624, guid: 561837ac85c496e4bb0c7573ceae121a, type: 3}
     categoria: 2
     prerequisitos:
     - h_h2_6
@@ -40477,10 +41381,11 @@ MonoBehaviour:
     duracionBaseSegundos: 5760
     factorDuracion: 1.6
     posicion: {x: 0, y: 37}
+    esNodoEspecial: 0
   - id: h_exploit_6
     nombre: Exploit Profundo VI
     descripcion: "+ % de da\xF1o recibido por el enemigo."
-    icono: {fileID: 0}
+    icono: {fileID: 394154514011339205, guid: 3820f1b9a8df26240871ced37e137ec5, type: 3}
     categoria: 2
     prerequisitos:
     - h_h3_6
@@ -40499,10 +41404,11 @@ MonoBehaviour:
     duracionBaseSegundos: 9600
     factorDuracion: 1.6
     posicion: {x: 1, y: 37}
+    esNodoEspecial: 0
   - id: h_cascadam_6
     nombre: Cascada + VI
     descripcion: Dobla el tope de vulnerabilidad de la Cascada (x2 por nodo completo).
-    icono: {fileID: 0}
+    icono: {fileID: 5274090904848472335, guid: f30243a859382da448933f4343d791dc, type: 3}
     categoria: 2
     prerequisitos:
     - h_h3_6
@@ -40521,10 +41427,11 @@ MonoBehaviour:
     duracionBaseSegundos: 9600
     factorDuracion: 1.6
     posicion: {x: -1, y: 37}
+    esNodoEspecial: 0
   - id: h_h4_6
     nombre: Ventana de Marca VI
     descripcion: "+ duraci\xF3n de Marca de Recompensa."
-    icono: {fileID: 0}
+    icono: {fileID: 989377929208720995, guid: 9d74dbecd19196948b276d1a28dba4fa, type: 3}
     categoria: 2
     prerequisitos:
     - h_h3_6
@@ -40543,10 +41450,11 @@ MonoBehaviour:
     duracionBaseSegundos: 5760
     factorDuracion: 1.6
     posicion: {x: 0, y: 38}
+    esNodoEspecial: 0
   - id: h_botin_6
     nombre: "Bot\xEDn Ampliado VI"
     descripcion: Multiplica el oro extra de la Marca.
-    icono: {fileID: 0}
+    icono: {fileID: -1980374326491871537, guid: c50d9dde440bf2a48a0aadf7cbcf7e1d, type: 3}
     categoria: 2
     prerequisitos:
     - h_h4_6
@@ -40565,10 +41473,11 @@ MonoBehaviour:
     duracionBaseSegundos: 9600
     factorDuracion: 1.6
     posicion: {x: 1, y: 38}
+    esNodoEspecial: 0
   - id: h_orocritm_6
     nombre: "Oro Cr\xEDtico + VI"
     descripcion: "Dobla el oro del bot\xEDn cr\xEDtico (x2 por nodo completo)."
-    icono: {fileID: 0}
+    icono: {fileID: 8317937462330235989, guid: 260482a4dd6efd642986f138f56ae173, type: 3}
     categoria: 2
     prerequisitos:
     - h_h4_6
@@ -40587,10 +41496,11 @@ MonoBehaviour:
     duracionBaseSegundos: 9600
     factorDuracion: 1.6
     posicion: {x: -1, y: 38}
+    esNodoEspecial: 0
   - id: h_h5_6
     nombre: Ventana de Sobrecarga VI
     descripcion: "+ duraci\xF3n de Sobrecarga Heroica."
-    icono: {fileID: 0}
+    icono: {fileID: 8819316539483671208, guid: de90262986b2c4e478fc4caa9e299607, type: 3}
     categoria: 2
     prerequisitos:
     - h_h4_6
@@ -40609,10 +41519,11 @@ MonoBehaviour:
     duracionBaseSegundos: 5760
     factorDuracion: 1.6
     posicion: {x: 0, y: 39}
+    esNodoEspecial: 0
   - id: h_cargas_6
     nombre: "Cargas de N\xFAcleos VI"
     descripcion: + tope de cargas de Sobrecarga.
-    icono: {fileID: 0}
+    icono: {fileID: 8010035941562852027, guid: dcc9c3fe7044b284389d1c8e57520fa5, type: 3}
     categoria: 2
     prerequisitos:
     - h_h5_6
@@ -40631,10 +41542,11 @@ MonoBehaviour:
     duracionBaseSegundos: 9600
     factorDuracion: 1.6
     posicion: {x: 1, y: 39}
+    esNodoEspecial: 0
   - id: h_bonus_6
     nombre: Cada Golpe Cuenta VI
     descripcion: + DPS por carga de Sobrecarga.
-    icono: {fileID: 0}
+    icono: {fileID: -7005598956626405586, guid: f2366c6688db99e4386f1548591ded8b, type: 3}
     categoria: 2
     prerequisitos:
     - h_h5_6
@@ -40653,10 +41565,11 @@ MonoBehaviour:
     duracionBaseSegundos: 9600
     factorDuracion: 1.6
     posicion: {x: -1, y: 39}
+    esNodoEspecial: 0
   - id: h_arranquem_6
     nombre: Arranque + VI
     descripcion: Dobla las cargas iniciales de Sobrecarga (x2 por nodo completo).
-    icono: {fileID: 0}
+    icono: {fileID: -3281302488890758570, guid: ceae889c9d165034da60aa1fd52b054a, type: 3}
     categoria: 2
     prerequisitos:
     - h_h5_6
@@ -40675,10 +41588,11 @@ MonoBehaviour:
     duracionBaseSegundos: 9600
     factorDuracion: 1.6
     posicion: {x: 2, y: 39}
+    esNodoEspecial: 0
   - id: h_h6_6
     nombre: Cosecha Sagrada VI
     descripcion: + Esquirlas Sagradas de la Purga.
-    icono: {fileID: 0}
+    icono: {fileID: -3021542064715263723, guid: dcb7462ceab33c44f9556d54eb8c10ce, type: 3}
     categoria: 2
     prerequisitos:
     - h_h5_6
@@ -40697,10 +41611,11 @@ MonoBehaviour:
     duracionBaseSegundos: 5760
     factorDuracion: 1.6
     posicion: {x: 0, y: 40}
+    esNodoEspecial: 0
   - id: h_gate_doblefilo
     nombre: Doble Filo
     descripcion: "Desbloquea: prob. de que un cr\xEDtico vuelva a critear."
-    icono: {fileID: 0}
+    icono: {fileID: 7730751341830208962, guid: e1819a233e8ebeb48812330c04d60ca0, type: 3}
     categoria: 2
     prerequisitos:
     - h_h6_6
@@ -40719,10 +41634,11 @@ MonoBehaviour:
     duracionBaseSegundos: 22400
     factorDuracion: 1.7
     posicion: {x: 0, y: 41}
+    esNodoEspecial: 1
   - id: h_h1_7
     nombre: Descarga +N VII
     descripcion: + golpes de la Descarga Real.
-    icono: {fileID: 0}
+    icono: {fileID: 104477339828682435, guid: 79ae011ef9b18474d8a47b9f95d997cf, type: 3}
     categoria: 2
     prerequisitos:
     - h_gate_doblefilo
@@ -40741,10 +41657,11 @@ MonoBehaviour:
     duracionBaseSegundos: 11520
     factorDuracion: 1.6
     posicion: {x: 0, y: 42}
+    esNodoEspecial: 0
   - id: h_h2_7
     nombre: "Ventana Cr\xEDtica VII"
     descripcion: "+ duraci\xF3n de Golpe Cr\xEDtico Garantizado."
-    icono: {fileID: 0}
+    icono: {fileID: 430207034975924409, guid: fd11e962f8a98ba4c8800696f665e8f0, type: 3}
     categoria: 2
     prerequisitos:
     - h_h1_7
@@ -40763,10 +41680,11 @@ MonoBehaviour:
     duracionBaseSegundos: 11520
     factorDuracion: 1.6
     posicion: {x: 0, y: 43}
+    esNodoEspecial: 0
   - id: h_critdmg_7
     nombre: Filo Amplificado VII
     descripcion: "+ da\xF1o cr\xEDtico mientras Golpe Cr\xEDtico est\xE1 activo."
-    icono: {fileID: 0}
+    icono: {fileID: -6756938669403409876, guid: c43c01a1baca9354e94660c57a36a8d9, type: 3}
     categoria: 2
     prerequisitos:
     - h_h2_7
@@ -40785,10 +41703,11 @@ MonoBehaviour:
     duracionBaseSegundos: 19200
     factorDuracion: 1.6
     posicion: {x: 1, y: 43}
+    esNodoEspecial: 0
   - id: h_recrit_7
     nombre: Doble Filo VII
     descripcion: "+ prob. de que un cr\xEDtico vuelva a critear."
-    icono: {fileID: 0}
+    icono: {fileID: 7730751341830208962, guid: e1819a233e8ebeb48812330c04d60ca0, type: 3}
     categoria: 2
     prerequisitos:
     - h_h2_7
@@ -40807,10 +41726,11 @@ MonoBehaviour:
     duracionBaseSegundos: 19200
     factorDuracion: 1.6
     posicion: {x: -1, y: 43}
+    esNodoEspecial: 0
   - id: h_h3_7
     nombre: Ventana de Hackeo VII
     descripcion: "+ duraci\xF3n de Hackeo de Sistemas."
-    icono: {fileID: 0}
+    icono: {fileID: 3378741303045259624, guid: 561837ac85c496e4bb0c7573ceae121a, type: 3}
     categoria: 2
     prerequisitos:
     - h_h2_7
@@ -40829,10 +41749,11 @@ MonoBehaviour:
     duracionBaseSegundos: 11520
     factorDuracion: 1.6
     posicion: {x: 0, y: 44}
+    esNodoEspecial: 0
   - id: h_exploit_7
     nombre: Exploit Profundo VII
     descripcion: "+ % de da\xF1o recibido por el enemigo."
-    icono: {fileID: 0}
+    icono: {fileID: 394154514011339205, guid: 3820f1b9a8df26240871ced37e137ec5, type: 3}
     categoria: 2
     prerequisitos:
     - h_h3_7
@@ -40851,10 +41772,11 @@ MonoBehaviour:
     duracionBaseSegundos: 19200
     factorDuracion: 1.6
     posicion: {x: 1, y: 44}
+    esNodoEspecial: 0
   - id: h_cascadam_7
     nombre: Cascada + VII
     descripcion: Dobla el tope de vulnerabilidad de la Cascada (x2 por nodo completo).
-    icono: {fileID: 0}
+    icono: {fileID: 5274090904848472335, guid: f30243a859382da448933f4343d791dc, type: 3}
     categoria: 2
     prerequisitos:
     - h_h3_7
@@ -40873,10 +41795,11 @@ MonoBehaviour:
     duracionBaseSegundos: 19200
     factorDuracion: 1.6
     posicion: {x: -1, y: 44}
+    esNodoEspecial: 0
   - id: h_h4_7
     nombre: Ventana de Marca VII
     descripcion: "+ duraci\xF3n de Marca de Recompensa."
-    icono: {fileID: 0}
+    icono: {fileID: 989377929208720995, guid: 9d74dbecd19196948b276d1a28dba4fa, type: 3}
     categoria: 2
     prerequisitos:
     - h_h3_7
@@ -40895,10 +41818,11 @@ MonoBehaviour:
     duracionBaseSegundos: 11520
     factorDuracion: 1.6
     posicion: {x: 0, y: 45}
+    esNodoEspecial: 0
   - id: h_botin_7
     nombre: "Bot\xEDn Ampliado VII"
     descripcion: Multiplica el oro extra de la Marca.
-    icono: {fileID: 0}
+    icono: {fileID: -1980374326491871537, guid: c50d9dde440bf2a48a0aadf7cbcf7e1d, type: 3}
     categoria: 2
     prerequisitos:
     - h_h4_7
@@ -40917,10 +41841,11 @@ MonoBehaviour:
     duracionBaseSegundos: 19200
     factorDuracion: 1.6
     posicion: {x: 1, y: 45}
+    esNodoEspecial: 0
   - id: h_orocritm_7
     nombre: "Oro Cr\xEDtico + VII"
     descripcion: "Dobla el oro del bot\xEDn cr\xEDtico (x2 por nodo completo)."
-    icono: {fileID: 0}
+    icono: {fileID: 8317937462330235989, guid: 260482a4dd6efd642986f138f56ae173, type: 3}
     categoria: 2
     prerequisitos:
     - h_h4_7
@@ -40939,10 +41864,11 @@ MonoBehaviour:
     duracionBaseSegundos: 19200
     factorDuracion: 1.6
     posicion: {x: -1, y: 45}
+    esNodoEspecial: 0
   - id: h_h5_7
     nombre: Ventana de Sobrecarga VII
     descripcion: "+ duraci\xF3n de Sobrecarga Heroica."
-    icono: {fileID: 0}
+    icono: {fileID: 8819316539483671208, guid: de90262986b2c4e478fc4caa9e299607, type: 3}
     categoria: 2
     prerequisitos:
     - h_h4_7
@@ -40961,10 +41887,11 @@ MonoBehaviour:
     duracionBaseSegundos: 11520
     factorDuracion: 1.6
     posicion: {x: 0, y: 46}
+    esNodoEspecial: 0
   - id: h_cargas_7
     nombre: "Cargas de N\xFAcleos VII"
     descripcion: + tope de cargas de Sobrecarga.
-    icono: {fileID: 0}
+    icono: {fileID: 8010035941562852027, guid: dcc9c3fe7044b284389d1c8e57520fa5, type: 3}
     categoria: 2
     prerequisitos:
     - h_h5_7
@@ -40983,10 +41910,11 @@ MonoBehaviour:
     duracionBaseSegundos: 19200
     factorDuracion: 1.6
     posicion: {x: 1, y: 46}
+    esNodoEspecial: 0
   - id: h_bonus_7
     nombre: Cada Golpe Cuenta VII
     descripcion: + DPS por carga de Sobrecarga.
-    icono: {fileID: 0}
+    icono: {fileID: -7005598956626405586, guid: f2366c6688db99e4386f1548591ded8b, type: 3}
     categoria: 2
     prerequisitos:
     - h_h5_7
@@ -41005,10 +41933,11 @@ MonoBehaviour:
     duracionBaseSegundos: 19200
     factorDuracion: 1.6
     posicion: {x: -1, y: 46}
+    esNodoEspecial: 0
   - id: h_arranquem_7
     nombre: Arranque + VII
     descripcion: Dobla las cargas iniciales de Sobrecarga (x2 por nodo completo).
-    icono: {fileID: 0}
+    icono: {fileID: -3281302488890758570, guid: ceae889c9d165034da60aa1fd52b054a, type: 3}
     categoria: 2
     prerequisitos:
     - h_h5_7
@@ -41027,10 +41956,11 @@ MonoBehaviour:
     duracionBaseSegundos: 19200
     factorDuracion: 1.6
     posicion: {x: 2, y: 46}
+    esNodoEspecial: 0
   - id: h_h6_7
     nombre: Cosecha Sagrada VII
     descripcion: + Esquirlas Sagradas de la Purga.
-    icono: {fileID: 0}
+    icono: {fileID: -3021542064715263723, guid: dcb7462ceab33c44f9556d54eb8c10ce, type: 3}
     categoria: 2
     prerequisitos:
     - h_h5_7
@@ -41049,11 +41979,12 @@ MonoBehaviour:
     duracionBaseSegundos: 11520
     factorDuracion: 1.6
     posicion: {x: 0, y: 47}
+    esNodoEspecial: 0
   - id: h_gate_objvalor
     nombre: Objetivo de Valor
     descripcion: "Desbloquea: prob. de aparici\xF3n de un enemigo de puro oro durante
       la Marca."
-    icono: {fileID: 0}
+    icono: {fileID: -6964554698895102591, guid: fa8204cd52d34d2478b6da0405a575f9, type: 3}
     categoria: 2
     prerequisitos:
     - h_h6_7
@@ -41072,10 +42003,11 @@ MonoBehaviour:
     duracionBaseSegundos: 44800
     factorDuracion: 1.7
     posicion: {x: 0, y: 48}
+    esNodoEspecial: 1
   - id: h_h1_8
     nombre: Descarga +N VIII
     descripcion: + golpes de la Descarga Real.
-    icono: {fileID: 0}
+    icono: {fileID: 104477339828682435, guid: 79ae011ef9b18474d8a47b9f95d997cf, type: 3}
     categoria: 2
     prerequisitos:
     - h_gate_objvalor
@@ -41094,10 +42026,11 @@ MonoBehaviour:
     duracionBaseSegundos: 23040
     factorDuracion: 1.6
     posicion: {x: 0, y: 49}
+    esNodoEspecial: 0
   - id: h_h2_8
     nombre: "Ventana Cr\xEDtica VIII"
     descripcion: "+ duraci\xF3n de Golpe Cr\xEDtico Garantizado."
-    icono: {fileID: 0}
+    icono: {fileID: 430207034975924409, guid: fd11e962f8a98ba4c8800696f665e8f0, type: 3}
     categoria: 2
     prerequisitos:
     - h_h1_8
@@ -41116,10 +42049,11 @@ MonoBehaviour:
     duracionBaseSegundos: 23040
     factorDuracion: 1.6
     posicion: {x: 0, y: 50}
+    esNodoEspecial: 0
   - id: h_critdmg_8
     nombre: Filo Amplificado VIII
     descripcion: "+ da\xF1o cr\xEDtico mientras Golpe Cr\xEDtico est\xE1 activo."
-    icono: {fileID: 0}
+    icono: {fileID: -6756938669403409876, guid: c43c01a1baca9354e94660c57a36a8d9, type: 3}
     categoria: 2
     prerequisitos:
     - h_h2_8
@@ -41138,10 +42072,11 @@ MonoBehaviour:
     duracionBaseSegundos: 38400
     factorDuracion: 1.6
     posicion: {x: 1, y: 50}
+    esNodoEspecial: 0
   - id: h_recrit_8
     nombre: Doble Filo VIII
     descripcion: "+ prob. de que un cr\xEDtico vuelva a critear."
-    icono: {fileID: 0}
+    icono: {fileID: 7730751341830208962, guid: e1819a233e8ebeb48812330c04d60ca0, type: 3}
     categoria: 2
     prerequisitos:
     - h_h2_8
@@ -41160,10 +42095,11 @@ MonoBehaviour:
     duracionBaseSegundos: 38400
     factorDuracion: 1.6
     posicion: {x: -1, y: 50}
+    esNodoEspecial: 0
   - id: h_h3_8
     nombre: Ventana de Hackeo VIII
     descripcion: "+ duraci\xF3n de Hackeo de Sistemas."
-    icono: {fileID: 0}
+    icono: {fileID: 3378741303045259624, guid: 561837ac85c496e4bb0c7573ceae121a, type: 3}
     categoria: 2
     prerequisitos:
     - h_h2_8
@@ -41182,10 +42118,11 @@ MonoBehaviour:
     duracionBaseSegundos: 23040
     factorDuracion: 1.6
     posicion: {x: 0, y: 51}
+    esNodoEspecial: 0
   - id: h_exploit_8
     nombre: Exploit Profundo VIII
     descripcion: "+ % de da\xF1o recibido por el enemigo."
-    icono: {fileID: 0}
+    icono: {fileID: 394154514011339205, guid: 3820f1b9a8df26240871ced37e137ec5, type: 3}
     categoria: 2
     prerequisitos:
     - h_h3_8
@@ -41204,10 +42141,11 @@ MonoBehaviour:
     duracionBaseSegundos: 38400
     factorDuracion: 1.6
     posicion: {x: 1, y: 51}
+    esNodoEspecial: 0
   - id: h_cascadam_8
     nombre: Cascada + VIII
     descripcion: Dobla el tope de vulnerabilidad de la Cascada (x2 por nodo completo).
-    icono: {fileID: 0}
+    icono: {fileID: 5274090904848472335, guid: f30243a859382da448933f4343d791dc, type: 3}
     categoria: 2
     prerequisitos:
     - h_h3_8
@@ -41226,10 +42164,11 @@ MonoBehaviour:
     duracionBaseSegundos: 38400
     factorDuracion: 1.6
     posicion: {x: -1, y: 51}
+    esNodoEspecial: 0
   - id: h_h4_8
     nombre: Ventana de Marca VIII
     descripcion: "+ duraci\xF3n de Marca de Recompensa."
-    icono: {fileID: 0}
+    icono: {fileID: 989377929208720995, guid: 9d74dbecd19196948b276d1a28dba4fa, type: 3}
     categoria: 2
     prerequisitos:
     - h_h3_8
@@ -41248,10 +42187,11 @@ MonoBehaviour:
     duracionBaseSegundos: 23040
     factorDuracion: 1.6
     posicion: {x: 0, y: 52}
+    esNodoEspecial: 0
   - id: h_botin_8
     nombre: "Bot\xEDn Ampliado VIII"
     descripcion: Multiplica el oro extra de la Marca.
-    icono: {fileID: 0}
+    icono: {fileID: -1980374326491871537, guid: c50d9dde440bf2a48a0aadf7cbcf7e1d, type: 3}
     categoria: 2
     prerequisitos:
     - h_h4_8
@@ -41270,10 +42210,11 @@ MonoBehaviour:
     duracionBaseSegundos: 38400
     factorDuracion: 1.6
     posicion: {x: 1, y: 52}
+    esNodoEspecial: 0
   - id: h_orocritm_8
     nombre: "Oro Cr\xEDtico + VIII"
     descripcion: "Dobla el oro del bot\xEDn cr\xEDtico (x2 por nodo completo)."
-    icono: {fileID: 0}
+    icono: {fileID: 8317937462330235989, guid: 260482a4dd6efd642986f138f56ae173, type: 3}
     categoria: 2
     prerequisitos:
     - h_h4_8
@@ -41292,10 +42233,11 @@ MonoBehaviour:
     duracionBaseSegundos: 38400
     factorDuracion: 1.6
     posicion: {x: -1, y: 52}
+    esNodoEspecial: 0
   - id: h_objvalm_8
     nombre: Objetivo + VIII
     descripcion: + prob. de enemigo de puro oro.
-    icono: {fileID: 0}
+    icono: {fileID: -6964554698895102591, guid: fa8204cd52d34d2478b6da0405a575f9, type: 3}
     categoria: 2
     prerequisitos:
     - h_h4_8
@@ -41314,10 +42256,11 @@ MonoBehaviour:
     duracionBaseSegundos: 38400
     factorDuracion: 1.6
     posicion: {x: 2, y: 52}
+    esNodoEspecial: 0
   - id: h_h5_8
     nombre: Ventana de Sobrecarga VIII
     descripcion: "+ duraci\xF3n de Sobrecarga Heroica."
-    icono: {fileID: 0}
+    icono: {fileID: 8819316539483671208, guid: de90262986b2c4e478fc4caa9e299607, type: 3}
     categoria: 2
     prerequisitos:
     - h_h4_8
@@ -41336,10 +42279,11 @@ MonoBehaviour:
     duracionBaseSegundos: 23040
     factorDuracion: 1.6
     posicion: {x: 0, y: 53}
+    esNodoEspecial: 0
   - id: h_cargas_8
     nombre: "Cargas de N\xFAcleos VIII"
     descripcion: + tope de cargas de Sobrecarga.
-    icono: {fileID: 0}
+    icono: {fileID: 8010035941562852027, guid: dcc9c3fe7044b284389d1c8e57520fa5, type: 3}
     categoria: 2
     prerequisitos:
     - h_h5_8
@@ -41358,10 +42302,11 @@ MonoBehaviour:
     duracionBaseSegundos: 38400
     factorDuracion: 1.6
     posicion: {x: 1, y: 53}
+    esNodoEspecial: 0
   - id: h_bonus_8
     nombre: Cada Golpe Cuenta VIII
     descripcion: + DPS por carga de Sobrecarga.
-    icono: {fileID: 0}
+    icono: {fileID: -7005598956626405586, guid: f2366c6688db99e4386f1548591ded8b, type: 3}
     categoria: 2
     prerequisitos:
     - h_h5_8
@@ -41380,10 +42325,11 @@ MonoBehaviour:
     duracionBaseSegundos: 38400
     factorDuracion: 1.6
     posicion: {x: -1, y: 53}
+    esNodoEspecial: 0
   - id: h_arranquem_8
     nombre: Arranque + VIII
     descripcion: Dobla las cargas iniciales de Sobrecarga (x2 por nodo completo).
-    icono: {fileID: 0}
+    icono: {fileID: -3281302488890758570, guid: ceae889c9d165034da60aa1fd52b054a, type: 3}
     categoria: 2
     prerequisitos:
     - h_h5_8
@@ -41402,10 +42348,11 @@ MonoBehaviour:
     duracionBaseSegundos: 38400
     factorDuracion: 1.6
     posicion: {x: 2, y: 53}
+    esNodoEspecial: 0
   - id: h_h6_8
     nombre: Cosecha Sagrada VIII
     descripcion: + Esquirlas Sagradas de la Purga.
-    icono: {fileID: 0}
+    icono: {fileID: -3021542064715263723, guid: dcb7462ceab33c44f9556d54eb8c10ce, type: 3}
     categoria: 2
     prerequisitos:
     - h_h5_8
@@ -41424,6 +42371,7 @@ MonoBehaviour:
     duracionBaseSegundos: 23040
     factorDuracion: 1.6
     posicion: {x: 0, y: 54}
+    esNodoEspecial: 0
   unaInvestigacionALaVez: 1
   multiplicadorDuracionDebug: 1
 --- !u!4 &1009672905
@@ -42978,8 +43926,13 @@ MonoBehaviour:
   popupRaiz: {fileID: 871142574}
   textoNombre: {fileID: 1450971759}
   textoIntentos: {fileID: 1319604157}
+  textoTipoRecompensa: {fileID: 192317005}
   botonVolver: {fileID: 1013741205}
   botonCerrarPopup: {fileID: 270195724}
+  raizLlaves: {fileID: 2109646857}
+  textoLlaves: {fileID: 925392890}
+  colorLlaves: {r: 1, g: 0.85, b: 0.3, a: 1}
+  colorLlavesCero: {r: 1, g: 1, b: 1, a: 0.35}
   textoNivel: {fileID: 641893032}
   textoEstadoNivel: {fileID: 1157259874}
   colorNoSuperado: {r: 1, g: 0.18, b: 0.18, a: 1}
@@ -43154,6 +44107,143 @@ CanvasRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1058843487}
+  m_CullTransparentMesh: 1
+--- !u!1 &1064563446
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1064563447}
+  - component: {fileID: 1064563449}
+  - component: {fileID: 1064563448}
+  m_Layer: 5
+  m_Name: Etiqueta
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1064563447
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1064563446}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 395361376}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1064563448
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1064563446}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: "\u20B5"
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: 0
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 62.999996
+  m_fontSizeBase: 62.999996
+  m_fontWeight: 400
+  m_enableAutoSizing: 0
+  m_fontSizeMin: 18
+  m_fontSizeMax: 72
+  m_fontStyle: 1
+  m_HorizontalAlignment: 2
+  m_VerticalAlignment: 512
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_characterHorizontalScale: 1
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 1
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656b
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!222 &1064563449
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1064563446}
   m_CullTransparentMesh: 1
 --- !u!1 &1064846574
 GameObject:
@@ -45572,81 +46662,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Mask
   m_ShowMaskGraphic: 0
---- !u!1 &1142549308
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1142549309}
-  - component: {fileID: 1142549311}
-  - component: {fileID: 1142549310}
-  m_Layer: 5
-  m_Name: Image
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &1142549309
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1142549308}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1912662747}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.1, y: 0.2}
-  m_AnchorMax: {x: 0.5, y: 0.8}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &1142549310
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1142549308}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0.95386857, b: 0.48584908, a: 1}
-  m_RaycastTarget: 1
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Sprite: {fileID: -3256628914240278144, guid: b71a24e3b79743142a4d9c228193b73f, type: 3}
-  m_Type: 0
-  m_PreserveAspect: 1
-  m_FillCenter: 1
-  m_FillMethod: 4
-  m_FillAmount: 1
-  m_FillClockwise: 1
-  m_FillOrigin: 0
-  m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
---- !u!222 &1142549311
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1142549308}
-  m_CullTransparentMesh: 1
 --- !u!1 &1142763651
 GameObject:
   m_ObjectHideFlags: 0
@@ -47311,7 +48326,7 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1912662747}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.2}
+  m_AnchorMin: {x: 0.1, y: 0.2}
   m_AnchorMax: {x: 0.9, y: 0.8}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
@@ -47336,7 +48351,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 3/3
+  m_text: 'Intentos: 3/3'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: e1b47624faa0ee34eb5b409de23f74c7, type: 2}
   m_sharedMaterial: {fileID: 8291960501860031777, guid: e1b47624faa0ee34eb5b409de23f74c7, type: 2}
@@ -47363,7 +48378,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 52.5
+  m_fontSize: 49.35
   m_fontSizeBase: 50
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -51160,7 +52175,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1291729250
 RectTransform:
   m_ObjectHideFlags: 0
@@ -51209,8 +52224,13 @@ MonoBehaviour:
   popupRaiz: {fileID: 871142574}
   textoNombre: {fileID: 1952417950}
   textoIntentos: {fileID: 1207379475}
+  textoTipoRecompensa: {fileID: 1955514276}
   botonVolver: {fileID: 1057878049}
   botonCerrarPopup: {fileID: 2026472020}
+  raizLlaves: {fileID: 489938000}
+  textoLlaves: {fileID: 461318672}
+  colorLlaves: {r: 1, g: 0.85, b: 0.3, a: 1}
+  colorLlavesCero: {r: 1, g: 1, b: 1, a: 0.35}
   textoNivel: {fileID: 1299550709}
   textoEstadoNivel: {fileID: 208672993}
   colorNoSuperado: {r: 1, g: 0.18, b: 0.18, a: 1}
@@ -51461,143 +52481,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1299550707}
   m_CullTransparentMesh: 1
---- !u!1 &1303322664
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1303322665}
-  - component: {fileID: 1303322667}
-  - component: {fileID: 1303322666}
-  m_Layer: 5
-  m_Name: Text (TMP)
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &1303322665
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1303322664}
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 155683109}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &1303322666
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1303322664}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
-  m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_text: Habilidades
-  m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_fontSharedMaterials: []
-  m_fontMaterial: {fileID: 0}
-  m_fontMaterials: []
-  m_fontColor32:
-    serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
-  m_enableVertexGradient: 0
-  m_colorMode: 3
-  m_fontColorGradient:
-    topLeft: {r: 1, g: 1, b: 1, a: 1}
-    topRight: {r: 1, g: 1, b: 1, a: 1}
-    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
-    bottomRight: {r: 1, g: 1, b: 1, a: 1}
-  m_fontColorGradientPreset: {fileID: 0}
-  m_spriteAsset: {fileID: 0}
-  m_tintAllSprites: 0
-  m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: -1183493901
-  m_overrideHtmlColors: 0
-  m_faceColor:
-    serializedVersion: 2
-    rgba: 4294967295
-  m_fontSize: 120
-  m_fontSizeBase: 120
-  m_fontWeight: 400
-  m_enableAutoSizing: 0
-  m_fontSizeMin: 18
-  m_fontSizeMax: 72
-  m_fontStyle: 0
-  m_HorizontalAlignment: 2
-  m_VerticalAlignment: 512
-  m_textAlignment: 65535
-  m_characterSpacing: 0
-  m_characterHorizontalScale: 1
-  m_wordSpacing: 0
-  m_lineSpacing: 0
-  m_lineSpacingMax: 0
-  m_paragraphSpacing: 0
-  m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
-  m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
-  m_linkedTextComponent: {fileID: 0}
-  parentLinkedComponent: {fileID: 0}
-  m_enableKerning: 0
-  m_ActiveFontFeatures: 6e72656b
-  m_enableExtraPadding: 0
-  checkPaddingRequired: 0
-  m_isRichText: 1
-  m_EmojiFallbackSupport: 1
-  m_parseCtrlCharacters: 1
-  m_isOrthographic: 1
-  m_isCullingEnabled: 0
-  m_horizontalMapping: 0
-  m_verticalMapping: 0
-  m_uvLineOffset: 0
-  m_geometrySortingOrder: 0
-  m_IsTextObjectScaleStatic: 0
-  m_VertexBufferAutoSizeReduction: 0
-  m_useMaxVisibleDescender: 1
-  m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: 0, w: 0}
-  m_isUsingLegacyAnimationComponent: 0
-  m_isVolumetricText: 0
-  m_hasFontAssetChanged: 0
-  m_baseMaterial: {fileID: 0}
-  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
---- !u!222 &1303322667
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1303322664}
-  m_CullTransparentMesh: 1
 --- !u!1 &1319604155
 GameObject:
   m_ObjectHideFlags: 0
@@ -51630,7 +52513,7 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 984864076}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.2}
+  m_AnchorMin: {x: 0.1, y: 0.2}
   m_AnchorMax: {x: 0.9, y: 0.8}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
@@ -51655,7 +52538,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 3/3
+  m_text: 'Intentos: 3/3'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: e1b47624faa0ee34eb5b409de23f74c7, type: 2}
   m_sharedMaterial: {fileID: 8291960501860031777, guid: e1b47624faa0ee34eb5b409de23f74c7, type: 2}
@@ -51682,12 +52565,12 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 52.5
+  m_fontSize: 49.35
   m_fontSizeBase: 50
   m_fontWeight: 400
   m_enableAutoSizing: 1
   m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_fontSizeMax: 50
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -56889,10 +57772,11 @@ RectTransform:
   - {fileID: 927714710}
   - {fileID: 113151878}
   - {fileID: 178082158}
+  - {fileID: 483509143}
   m_Father: {fileID: 365971008}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.51}
-  m_AnchorMax: {x: 1, y: 0.86}
+  m_AnchorMax: {x: 1, y: 0.88}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -58301,6 +59185,81 @@ CanvasRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1488832022}
+  m_CullTransparentMesh: 1
+--- !u!1 &1494514018
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1494514019}
+  - component: {fileID: 1494514021}
+  - component: {fileID: 1494514020}
+  m_Layer: 5
+  m_Name: Image
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1494514019
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1494514018}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 155683109}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.02, y: 0.05}
+  m_AnchorMax: {x: 0.42, y: 0.95}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1494514020
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1494514018}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 3169954310198166628, guid: ff1280f2ac10ea44b83807b548d5e0eb, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 1
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &1494514021
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1494514018}
   m_CullTransparentMesh: 1
 --- !u!1 &1496027532
 GameObject:
@@ -60267,10 +61226,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 113151878}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0.2}
-  m_AnchorMax: {x: 1, y: 1.5}
-  m_AnchoredPosition: {x: -25, y: -15}
-  m_SizeDelta: {x: 50, y: 30}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1545128675
 MonoBehaviour:
@@ -60350,10 +61309,10 @@ RectTransform:
   - {fileID: 1637890717}
   m_Father: {fileID: 2011851707}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 474.19998, y: -920}
-  m_SizeDelta: {x: 928.39996, y: 600}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 600}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1549366258
 MonoBehaviour:
@@ -61404,8 +62363,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 509020962}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.45, y: 0}
-  m_AnchorMax: {x: 0.9, y: 1}
+  m_AnchorMin: {x: 0.37, y: 0.1}
+  m_AnchorMax: {x: 0.95, y: 0.9}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -61456,12 +62415,12 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 120
+  m_fontSize: 110
   m_fontSizeBase: 120
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_fontSizeMax: 110
   m_fontStyle: 0
   m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
@@ -61875,10 +62834,10 @@ RectTransform:
   - {fileID: 757444980}
   m_Father: {fileID: 2011851707}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 474.19998, y: -300}
-  m_SizeDelta: {x: 928.39996, y: 600}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 600}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1585346208
 MonoBehaviour:
@@ -63808,43 +64767,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!84 &1635731708
-RenderTexture:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: RT_HeroeRig
-  m_ImageContentsHash:
-    serializedVersion: 2
-    Hash: 00000000000000000000000000000000
-  m_IsAlphaChannelOptional: 0
-  serializedVersion: 6
-  m_Width: 802
-  m_Height: 1171
-  m_AntiAliasing: 1
-  m_MipCount: -1
-  m_DepthStencilFormat: 90
-  m_ColorFormat: 4
-  m_MipMap: 0
-  m_GenerateMips: 1
-  m_SRGB: 1
-  m_UseDynamicScale: 0
-  m_UseDynamicScaleExplicit: 0
-  m_BindMS: 0
-  m_EnableCompatibleFormat: 1
-  m_EnableRandomWrite: 0
-  m_TextureSettings:
-    serializedVersion: 2
-    m_FilterMode: 1
-    m_Aniso: 1
-    m_MipBias: 0
-    m_WrapU: 1
-    m_WrapV: 1
-    m_WrapW: 1
-  m_Dimension: 2
-  m_VolumeDepth: 1
-  m_ShadowSamplingMode: 2
 --- !u!1 &1637890716
 GameObject:
   m_ObjectHideFlags: 0
@@ -67052,6 +67974,43 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1728538918}
   m_CullTransparentMesh: 1
+--- !u!84 &1731593758
+RenderTexture:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RT_HeroeRig
+  m_ImageContentsHash:
+    serializedVersion: 2
+    Hash: 00000000000000000000000000000000
+  m_IsAlphaChannelOptional: 0
+  serializedVersion: 6
+  m_Width: 802
+  m_Height: 1171
+  m_AntiAliasing: 1
+  m_MipCount: -1
+  m_DepthStencilFormat: 90
+  m_ColorFormat: 4
+  m_MipMap: 0
+  m_GenerateMips: 1
+  m_SRGB: 1
+  m_UseDynamicScale: 0
+  m_UseDynamicScaleExplicit: 0
+  m_BindMS: 0
+  m_EnableCompatibleFormat: 1
+  m_EnableRandomWrite: 0
+  m_TextureSettings:
+    serializedVersion: 2
+    m_FilterMode: 1
+    m_Aniso: 1
+    m_MipBias: 0
+    m_WrapU: 1
+    m_WrapV: 1
+    m_WrapW: 1
+  m_Dimension: 2
+  m_VolumeDepth: 1
+  m_ShadowSamplingMode: 2
 --- !u!1 &1733089849
 GameObject:
   m_ObjectHideFlags: 0
@@ -67183,6 +68142,81 @@ CanvasRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1733089849}
+  m_CullTransparentMesh: 1
+--- !u!1 &1733661406
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1733661407}
+  - component: {fileID: 1733661409}
+  - component: {fileID: 1733661408}
+  m_Layer: 0
+  m_Name: Icono
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1733661407
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1733661406}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2109646858}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.1}
+  m_AnchorMax: {x: 0.9, y: 0.9}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0, y: 0.5}
+--- !u!114 &1733661408
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1733661406}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 0, g: 0.9137255, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: -3256628914240278144, guid: 8a21faa5e218c12469fcbd4edbf87508, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 1
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &1733661409
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1733661406}
   m_CullTransparentMesh: 1
 --- !u!1 &1743782555
 GameObject:
@@ -67403,8 +68437,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 773371701}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.45, y: 0}
-  m_AnchorMax: {x: 0.9, y: 1}
+  m_AnchorMin: {x: 0.37, y: 0.1}
+  m_AnchorMax: {x: 0.95, y: 0.9}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -67458,9 +68492,9 @@ MonoBehaviour:
   m_fontSize: 120
   m_fontSizeBase: 120
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_fontSizeMax: 110
   m_fontStyle: 0
   m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
@@ -68029,6 +69063,82 @@ CanvasRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1787734227}
+  m_CullTransparentMesh: 1
+--- !u!1 &1789433886
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1789433887}
+  - component: {fileID: 1789433889}
+  - component: {fileID: 1789433888}
+  m_Layer: 5
+  m_Name: Marco
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1789433887
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1789433886}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2059873212}
+  m_Father: {fileID: 1893481954}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.1, y: 0.2}
+  m_AnchorMax: {x: 0.9, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1789433888
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1789433886}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.12, g: 0.12, b: 0.16, a: 0.85}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_PreserveAspect: 1
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &1789433889
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1789433886}
   m_CullTransparentMesh: 1
 --- !u!1 &1789532894
 GameObject:
@@ -71293,7 +72403,7 @@ MonoBehaviour:
     icono: {fileID: 3896605317216211830, guid: 97d78ef3b082f984a9ea3040a3aec007, type: 3}
     tipoEfecto: 0
     modoEfecto: 1
-    valorPorNivel: 1.5
+    valorPorNivel: 2
     habilidadObjetivo: 0
     sinTope: 1
     nivelMaximo: 0
@@ -71321,7 +72431,7 @@ MonoBehaviour:
     icono: {fileID: -3525669901259126860, guid: 4e8046bc8c46d1942b7f113af41bae8f, type: 3}
     tipoEfecto: 2
     modoEfecto: 1
-    valorPorNivel: 1.5
+    valorPorNivel: 2
     habilidadObjetivo: 0
     sinTope: 1
     nivelMaximo: 0
@@ -72845,6 +73955,143 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1867932282}
   m_CullTransparentMesh: 1
+--- !u!1 &1867999379
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1867999380}
+  - component: {fileID: 1867999382}
+  - component: {fileID: 1867999381}
+  m_Layer: 5
+  m_Name: Text (TMP) (2)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1867999380
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1867999379}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 155683109}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.45, y: 0.1}
+  m_AnchorMax: {x: 0.9, y: 0.62}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1867999381
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1867999379}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: "Mejora los atributos b\xE1sicos de los h\xE9roes y beneficios permanentes"
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4294836186
+  m_fontColor: {r: 0.85490197, g: 1, b: 0.99215686, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: -1183493901
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 30
+  m_fontSizeBase: 30
+  m_fontWeight: 400
+  m_enableAutoSizing: 0
+  m_fontSizeMin: 18
+  m_fontSizeMax: 72
+  m_fontStyle: 0
+  m_HorizontalAlignment: 1
+  m_VerticalAlignment: 256
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_characterHorizontalScale: 1
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 1
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656b
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!222 &1867999382
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1867999379}
+  m_CullTransparentMesh: 1
 --- !u!1 &1869094448
 GameObject:
   m_ObjectHideFlags: 0
@@ -73027,8 +74274,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1448588593}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.15, y: 0}
-  m_AnchorMax: {x: 0.85, y: 1}
+  m_AnchorMin: {x: 0.12, y: 0}
+  m_AnchorMax: {x: 0.88, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -73526,6 +74773,244 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1887619648}
   m_CullTransparentMesh: 1
+--- !u!1 &1893481953
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1893481954}
+  - component: {fileID: 1893481958}
+  - component: {fileID: 1893481957}
+  - component: {fileID: 1893481956}
+  - component: {fileID: 1893481955}
+  m_Layer: 5
+  m_Name: CofreActivo
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1893481954
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1893481953}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2018551980}
+  - {fileID: 1789433887}
+  - {fileID: 997621327}
+  m_Father: {fileID: 2125448562}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.82, y: 0.1}
+  m_AnchorMax: {x: 0.97, y: 0.65}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1893481955
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1893481953}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+  m_Navigation:
+    m_Mode: 3
+    m_WrapAround: 0
+    m_SelectOnUp: {fileID: 0}
+    m_SelectOnDown: {fileID: 0}
+    m_SelectOnLeft: {fileID: 0}
+    m_SelectOnRight: {fileID: 0}
+  m_Transition: 0
+  m_Colors:
+    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
+    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_ColorMultiplier: 1
+    m_FadeDuration: 0.1
+  m_SpriteState:
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 0}
+  m_AnimationTriggers:
+    m_NormalTrigger: Normal
+    m_HighlightedTrigger: Highlighted
+    m_PressedTrigger: Pressed
+    m_SelectedTrigger: Selected
+    m_DisabledTrigger: Disabled
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 1893481956}
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &1893481956
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1893481953}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 0, g: 0, b: 0, a: 0}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &1893481957
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1893481953}
+  m_CullTransparentMesh: 1
+--- !u!114 &1893481958
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1893481953}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a7cbd3b4d3b929459543776efb17637, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GestorCofresActivos
+  gameManager: {fileID: 0}
+  activeSkillManager: {fileID: 0}
+  duracionesSegundos:
+  - 180
+  - 300
+  - 360
+  - 480
+  - 540
+  - 540
+  - 600
+  - 600
+  recompensasPorCofre:
+  - tipo: 0
+    peso: 1
+    cantidadBase: 30
+    cantidadPorPiso: 0
+    multiplicador: 1
+    tierEquipo: 1
+    idMazmorraLlave: 
+    buffTipo: 0
+    buffMultiplicador: 2
+    buffSegundos: 180
+  - tipo: 0
+    peso: 1
+    cantidadBase: 45
+    cantidadPorPiso: 0
+    multiplicador: 1
+    tierEquipo: 1
+    idMazmorraLlave: 
+    buffTipo: 0
+    buffMultiplicador: 2
+    buffSegundos: 180
+  - tipo: 0
+    peso: 1
+    cantidadBase: 65
+    cantidadPorPiso: 0
+    multiplicador: 1
+    tierEquipo: 1
+    idMazmorraLlave: 
+    buffTipo: 0
+    buffMultiplicador: 2
+    buffSegundos: 180
+  - tipo: 0
+    peso: 1
+    cantidadBase: 90
+    cantidadPorPiso: 0
+    multiplicador: 1
+    tierEquipo: 1
+    idMazmorraLlave: 
+    buffTipo: 0
+    buffMultiplicador: 2
+    buffSegundos: 180
+  - tipo: 0
+    peso: 1
+    cantidadBase: 120
+    cantidadPorPiso: 0
+    multiplicador: 1
+    tierEquipo: 1
+    idMazmorraLlave: 
+    buffTipo: 0
+    buffMultiplicador: 2
+    buffSegundos: 180
+  - tipo: 0
+    peso: 1
+    cantidadBase: 160
+    cantidadPorPiso: 0
+    multiplicador: 1
+    tierEquipo: 2
+    idMazmorraLlave: 
+    buffTipo: 0
+    buffMultiplicador: 2
+    buffSegundos: 180
+  - tipo: 0
+    peso: 1
+    cantidadBase: 220
+    cantidadPorPiso: 0
+    multiplicador: 1
+    tierEquipo: 1
+    idMazmorraLlave: 
+    buffTipo: 1
+    buffMultiplicador: 2
+    buffSegundos: 300
+  - tipo: 2
+    peso: 1
+    cantidadBase: 25
+    cantidadPorPiso: 1
+    multiplicador: 1
+    tierEquipo: 1
+    idMazmorraLlave: 
+    buffTipo: 0
+    buffMultiplicador: 2
+    buffSegundos: 180
+  colorContando: {r: 1, g: 1, b: 1, a: 0.45}
+  colorDisponible: {r: 1, g: 1, b: 1, a: 1}
+  colorTerminado: {r: 1, g: 1, b: 1, a: 0.22}
+  raiz: {fileID: 1893481954}
+  boton: {fileID: 1893481955}
+  marco: {fileID: 1789433888}
+  imagenRecompensa: {fileID: 2059873214}
+  pulsadorRecompensa: {fileID: 2059873213}
+  textoCuenta: {fileID: 997621328}
+  textoTitulo: {fileID: 2018551981}
 --- !u!1 &1896848926
 GameObject:
   m_ObjectHideFlags: 0
@@ -73769,7 +75254,6 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1207379474}
-  - {fileID: 1142549309}
   m_Father: {fileID: 635968282}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.65, y: 0.03}
@@ -75231,7 +76715,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 52.5
+  m_fontSize: 43.9
   m_fontSizeBase: 30
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -77320,7 +78804,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UIPanelInvestigacion
   gameManager: {fileID: 1817002356}
   categoria: 0
-  textoNucleos: {fileID: 0}
+  textoNucleos: {fileID: 1498349056}
   lienzo: {fileID: 1135614776}
   contenedorNodos: {fileID: 0}
   contenedorLineas: {fileID: 0}
@@ -77329,6 +78813,7 @@ MonoBehaviour:
   popupDetalle: {fileID: 797577198}
   espaciado: {x: 325, y: 325}
   tamanoNodo: {x: 250, y: 250}
+  tamanoNodoEspecial: {x: 220, y: 220}
   margen: {x: 50, y: 50}
   grosorLinea: 6
   colorLineaDesbloqueada: {r: 0.56896484, g: 0.13665895, b: 0.7830189, a: 1}
@@ -77621,7 +79106,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 1220}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &2011851708
 MonoBehaviour:
@@ -77663,6 +79148,143 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
+--- !u!1 &2013033524
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2013033525}
+  - component: {fileID: 2013033527}
+  - component: {fileID: 2013033526}
+  m_Layer: 5
+  m_Name: Text (TMP) (1)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &2013033525
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2013033524}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 155683109}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.45, y: 0.7}
+  m_AnchorMax: {x: 0.9, y: 0.85}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &2013033526
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2013033524}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: Habilidades
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: e1b47624faa0ee34eb5b409de23f74c7, type: 2}
+  m_sharedMaterial: {fileID: 8291960501860031777, guid: e1b47624faa0ee34eb5b409de23f74c7, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4294836186
+  m_fontColor: {r: 0.85490197, g: 1, b: 0.99036485, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: -1183493901
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 50
+  m_fontSizeBase: 50
+  m_fontWeight: 400
+  m_enableAutoSizing: 0
+  m_fontSizeMin: 18
+  m_fontSizeMax: 72
+  m_fontStyle: 0
+  m_HorizontalAlignment: 1
+  m_VerticalAlignment: 512
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_characterHorizontalScale: 1
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 1
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656b
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!222 &2013033527
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2013033524}
+  m_CullTransparentMesh: 1
 --- !u!1 &2014853611
 GameObject:
   m_ObjectHideFlags: 0
@@ -77856,7 +79478,7 @@ Camera:
     serializedVersion: 2
     m_Bits: 128
   m_RenderingPath: -1
-  m_TargetTexture: {fileID: 1635731708}
+  m_TargetTexture: {fileID: 1731593758}
   m_TargetDisplay: 0
   m_TargetEye: 3
   m_HDR: 0
@@ -77866,6 +79488,218 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
+--- !u!1 &2018551979
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2018551980}
+  - component: {fileID: 2018551982}
+  - component: {fileID: 2018551981}
+  m_Layer: 5
+  m_Name: TextoTitulo
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &2018551980
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2018551979}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1893481954}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0.88}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &2018551981
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2018551979}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: Recompensa 1/8
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4294108902
+  m_fontColor: {r: 0.9, g: 0.9, b: 0.95, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: -1183493901
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 14.4
+  m_fontSizeBase: 14.4
+  m_fontWeight: 400
+  m_enableAutoSizing: 0
+  m_fontSizeMin: 18
+  m_fontSizeMax: 72
+  m_fontStyle: 1
+  m_HorizontalAlignment: 2
+  m_VerticalAlignment: 512
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_characterHorizontalScale: 1
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 1
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656b
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!222 &2018551982
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2018551979}
+  m_CullTransparentMesh: 1
+--- !u!1 &2023258765
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2023258766}
+  - component: {fileID: 2023258768}
+  - component: {fileID: 2023258767}
+  m_Layer: 5
+  m_Name: Icono
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &2023258766
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2023258765}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 395361376}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 82.5, y: 82.5}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &2023258767
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2023258765}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_PreserveAspect: 1
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &2023258768
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2023258765}
+  m_CullTransparentMesh: 1
 --- !u!1 &2025658303
 GameObject:
   m_ObjectHideFlags: 0
@@ -79068,11 +80902,101 @@ RectTransform:
   - {fileID: 1519534032}
   m_Father: {fileID: 833547156}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.2, y: 0.18}
-  m_AnchorMax: {x: 0.8, y: 0.5}
+  m_AnchorMin: {x: 0.1, y: 0.18}
+  m_AnchorMax: {x: 0.9, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &2059873211
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2059873212}
+  - component: {fileID: 2059873215}
+  - component: {fileID: 2059873214}
+  - component: {fileID: 2059873213}
+  m_Layer: 5
+  m_Name: ImagenRecompensa
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &2059873212
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2059873211}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1789433887}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.15, y: 0.15}
+  m_AnchorMax: {x: 0.85, y: 0.85}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &2059873213
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2059873211}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 514cf4b8366cb2241b8ceefc5b6435af, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PulsadorUI
+  amplitud: 0.08
+  velocidad: 5
+--- !u!114 &2059873214
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2059873211}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 0.45}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_PreserveAspect: 1
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &2059873215
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2059873211}
+  m_CullTransparentMesh: 1
 --- !u!1 &2068847215
 GameObject:
   m_ObjectHideFlags: 0
@@ -79919,6 +81843,83 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: -20, y: -20}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &2109646857
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2109646858}
+  - component: {fileID: 2109646860}
+  - component: {fileID: 2109646859}
+  m_Layer: 0
+  m_Name: PillLlaves
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &2109646858
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2109646857}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1733661407}
+  - {fileID: 925392889}
+  m_Father: {fileID: 562973457}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.4, y: 0.03}
+  m_AnchorMax: {x: 0.6, y: 0.16}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &2109646859
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2109646857}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.1254902, g: 0.70980394, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 9039097511502292378, guid: 48be4e56b7ecfe54ea704ce98eb42ff9, type: 3}
+  m_Type: 1
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &2109646860
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2109646857}
+  m_CullTransparentMesh: 1
 --- !u!1 &2111397285
 GameObject:
   m_ObjectHideFlags: 0
@@ -80766,6 +82767,7 @@ RectTransform:
   - {fileID: 1629931902}
   - {fileID: 1151994804}
   - {fileID: 1733089850}
+  - {fileID: 1893481954}
   m_Father: {fileID: 365971008}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.88}
@@ -81351,7 +83353,7 @@ RectTransform:
   m_Father: {fileID: 635968282}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.05, y: 0.03}
-  m_AnchorMax: {x: 0.45, y: 0.16}
+  m_AnchorMax: {x: 0.35, y: 0.16}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}

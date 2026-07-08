@@ -56,6 +56,9 @@ public class ConfigRecompensaMazmorra
 //       gasta intento. No cambia el nivel superado.
 // · 3 intentos diarios POR mazmorra; solo se gastan al ganar un Pelear o al
 //   hacer un Barrido. Perder no gasta. Reset por fecha UTC.
+// · LLAVES: cada mazmorra tiene SU llave (contador en el GameManager, por id).
+//   Sin intentos diarios, jugar cobra 1 llave EN EL MOMENTO de pelear/barrer
+//   (nunca se pre-convierte en intento → nada que el reset pueda pisar).
 // · El ESTADO persistente lo guarda el GameManager (sobrevive a la Purga); este
 //   controlador solo aplica la lógica. No toca el idle, el motor ni la demás
 //   serialización.
@@ -88,6 +91,8 @@ public class ControladorMazmorra : MonoBehaviour
     [SerializeField] private int nivelDebug = 1;
     [Tooltip("TEST: si está marcado, jugar NO gasta intentos (intentos infinitos).")]
     [SerializeField] private bool intentosInfinitos = false;
+    [Tooltip("Mazmorra objetivo del menú de debug de llaves (ej. \"equipo\" o \"nucleos\").")]
+    [SerializeField] private string idMazmorraDebug = ID_NUCLEOS;
 
     private GameManager gameManager;
 
@@ -155,10 +160,44 @@ public class ControladorMazmorra : MonoBehaviour
         return Mathf.Clamp(MAX_INTENTOS_MAZMORRA + extra, MAX_INTENTOS_MAZMORRA, 5);
     }
 
-    // Si se puede jugar AHORA (respeta el flag de test intentosInfinitos).
+    // Si se puede jugar AHORA: con intentos diarios o pagando una llave de ESTA
+    // mazmorra (respeta el flag de test intentosInfinitos).
     public bool PuedeJugar(string id)
     {
-        return intentosInfinitos || IntentosRestantes(id) > 0;
+        return intentosInfinitos || IntentosRestantes(id) > 0 || LlavesDisponibles(id) > 0;
+    }
+
+    // Llaves acumuladas de ESTA mazmorra (cada mazmorra tiene su propia llave).
+    public long LlavesDisponibles(string id)
+    {
+        return gameManager != null ? gameManager.ObtenerLlaves(id) : 0;
+    }
+
+    // True si jugar AHORA cobraría una llave (sin intentos diarios pero con llave).
+    // La UI lo usa para poner el precio en el botón ("Pelear · 1 Llave").
+    public bool JugariaConLlave(string id)
+    {
+        return !intentosInfinitos && IntentosRestantes(id) <= 0 && LlavesDisponibles(id) > 0;
+    }
+
+    // Ids de mazmorras conocidas (las dos fijas + cualquier config extra). Lo usan
+    // las recompensas para repartir llaves "de una mazmorra al azar".
+    public List<string> IdsMazmorras()
+    {
+        var ids = new List<string> { ID_EQUIPO, ID_NUCLEOS };
+        if (configsRecompensa != null)
+            foreach (var cfg in configsRecompensa)
+                if (cfg != null && !string.IsNullOrEmpty(cfg.id) && !ids.Contains(cfg.id))
+                    ids.Add(cfg.id);
+        return ids;
+    }
+
+    // DEBUG: regala una llave de 'idMazmorraDebug' para probar sin farmear.
+    [ContextMenu("Debug · +1 Llave (idMazmorraDebug)")]
+    private void DebugAnadirLlave()
+    {
+        if (gameManager == null) gameManager = FindAnyObjectByType<GameManager>();
+        if (gameManager != null) { gameManager.AnadirLlaves(idMazmorraDebug, 1); gameManager.GuardarPartida(); }
     }
 
     // Piso equivalente del que sale el botín de un nivel (para la UI de tabla).
@@ -194,12 +233,14 @@ public class ControladorMazmorra : MonoBehaviour
         int nivelABatir = estado.nivelSuperado + 1;
         nivel = Mathf.Clamp(nivel, 1, nivelABatir);
 
-        // Sin intentos → avisar y salir (ni Pelear ni Barrido).
-        // Con intentosInfinitos (test) saltamos este corte.
+        // Sin intentos diarios → se juega COBRANDO UNA LLAVE de esta mazmorra (el
+        // botón de la UI ya mostró el precio). Sin intentos NI llaves → avisar y
+        // salir. Con intentosInfinitos (test) saltamos este corte.
+        bool usaLlave = false;
         if (!intentosInfinitos && estado.intentos <= 0)
         {
-            OnSinIntentos?.Invoke();
-            return;
+            if (LlavesDisponibles(id) > 0) usaLlave = true;
+            else { OnSinIntentos?.Invoke(); return; }
         }
 
         bool esNuevo = (nivel == nivelABatir);
@@ -217,7 +258,7 @@ public class ControladorMazmorra : MonoBehaviour
 
             if (victoria)
             {
-                if (!intentosInfinitos) estado.intentos = Mathf.Max(0, estado.intentos - 1);
+                if (!intentosInfinitos) CobrarIntento(estado, usaLlave);
                 estado.nivelSuperado = nivel;             // sube el progreso
 
                 rm = new ResultadoMazmorra
@@ -244,7 +285,7 @@ public class ControladorMazmorra : MonoBehaviour
         else
         {
             // ── BARRIDO: instantáneo, sin simular ──
-            if (!intentosInfinitos) estado.intentos = Mathf.Max(0, estado.intentos - 1);
+            if (!intentosInfinitos) CobrarIntento(estado, usaLlave);
 
             rm = new ResultadoMazmorra
             {
@@ -259,6 +300,21 @@ public class ControladorMazmorra : MonoBehaviour
         rm.id = id; // marca de qué mazmorra es este resultado
         OnResultado?.Invoke(rm);
         OnEstadoCambiado?.Invoke();
+    }
+
+    // Cobra el coste de jugar: 1 intento diario o, si se jugó "con llave", 1 llave
+    // de esta mazmorra. Solo se llama en Victoria y Barrido (perder no cobra, ni
+    // siquiera la llave: reintento gratis como con los intentos normales).
+    private void CobrarIntento(EstadoMazmorra estado, bool usaLlave)
+    {
+        if (usaLlave)
+        {
+            if (gameManager != null) gameManager.GastarLlaves(estado.id, 1);
+        }
+        else
+        {
+            estado.intentos = Mathf.Max(0, estado.intentos - 1);
+        }
     }
 
     // ─── Recompensa según el tipo de la mazmorra ─────────────────────────────
