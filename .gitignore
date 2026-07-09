@@ -45,3 +45,5 @@ sysinfo.txt
 .utmp/
 .vscode/
 *.sln
+# Volcados de depuración locales
+DumpInventario.txt
