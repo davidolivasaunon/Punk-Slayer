@@ -123,6 +123,65 @@ public static class ConstructorLlavesMazmorra
                   "' (texto: '" + tmp.gameObject.name + "'). El número ya lo pinta el código.");
     }
 
+    // ─────────────────────────────────────────────────────────────────────────
+    // PILLS EN LAS TARJETAS de la pantalla de selección: crea una pill de llaves
+    // junto al chip de intentos de CADA UIBotonMazmorra (copiando su geometría,
+    // desplazada a la izquierda) y la cablea (raizLlaves/textoLlaves). Idempotente.
+    // De paso corrige el texto del temporizador de reset si aún dice "llaves"
+    // (lo que se renueva a diario son los INTENTOS; las Llaves son permanentes).
+    // ─────────────────────────────────────────────────────────────────────────
+    [MenuItem("Punk Slayer/Mazmorras/Crear pills de llaves en tarjetas (selección de mazmorras)")]
+    public static void CrearPillsEnTarjetas()
+    {
+        int creadas = 0;
+        foreach (UIBotonMazmorra tarjeta in Object.FindObjectsByType<UIBotonMazmorra>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            SerializedObject so = new SerializedObject(tarjeta);
+
+            // Las tarjetas reales tienen botón; cualquier resto intruso, no.
+            var propBoton = so.FindProperty("boton");
+            if (propBoton == null || propBoton.objectReferenceValue == null) continue;
+
+            // Referencia de geometría: el chip de intentos de la tarjeta.
+            var propPillIntentos = so.FindProperty("objetoPill");
+            GameObject pillIntentos = propPillIntentos != null ? propPillIntentos.objectReferenceValue as GameObject : null;
+            RectTransform refRect = pillIntentos != null ? pillIntentos.GetComponent<RectTransform>() : null;
+            Transform padre = refRect != null ? refRect.parent : tarjeta.transform;
+
+            Transform previa = padre.Find(NOMBRE_PILL);
+            if (previa != null) Object.DestroyImmediate(previa.gameObject);
+
+            // A la IZQUIERDA del chip de intentos (a la derecha está el borde).
+            Vector2 offset = refRect != null ? new Vector2(-(refRect.rect.width + 8f), 0f) : Vector2.zero;
+            GameObject pill = ConstruirPill(padre, refRect, offset, out TextMeshProUGUI tmp);
+
+            so.FindProperty("raizLlaves").objectReferenceValue = pill;
+            so.FindProperty("textoLlaves").objectReferenceValue = tmp;
+            so.ApplyModifiedProperties();
+
+            Undo.RegisterCreatedObjectUndo(pill, "Crear pill de llaves (tarjeta)");
+            EditorSceneManager.MarkSceneDirty(pill.scene);
+            creadas++;
+        }
+
+        // Temporizador: "Las llaves se renuevan..." → "Los intentos se renuevan...".
+        foreach (UITemporizadorResetMazmorras timer in Object.FindObjectsByType<UITemporizadorResetMazmorras>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            SerializedObject soT = new SerializedObject(timer);
+            var propFormato = soT.FindProperty("formato");
+            if (propFormato != null && propFormato.stringValue.ToLowerInvariant().Contains("llaves"))
+            {
+                propFormato.stringValue = "Los intentos se renuevan en {0}";
+                soT.ApplyModifiedProperties();
+                EditorSceneManager.MarkSceneDirty(timer.gameObject.scene);
+                Debug.Log("[Llaves] Texto del temporizador corregido: ahora habla de intentos, no de llaves.");
+            }
+        }
+
+        EditorUtility.DisplayDialog("Pills de llaves en tarjetas",
+            creadas + " pill(s) creadas y cableadas en las tarjetas. Ajusta posición/arte a gusto.", "Ok");
+    }
+
     [MenuItem("Punk Slayer/Mazmorras/Crear pill de llaves (selección)")]
     public static void CrearPill()
     {
@@ -158,56 +217,9 @@ public static class ConstructorLlavesMazmorra
         Transform previa = padre.Find(NOMBRE_PILL);
         if (previa != null) Object.DestroyImmediate(previa.gameObject);
 
-        // ── Pill: fondo redondeable (sprite null = color sólido) ──
-        GameObject pill = new GameObject(NOMBRE_PILL, typeof(RectTransform), typeof(Image));
-        pill.transform.SetParent(padre, false);
-        Image fondo = pill.GetComponent<Image>();
-        fondo.color = new Color(0f, 0f, 0f, 0.35f);
-        fondo.raycastTarget = false;
-
-        RectTransform rt = pill.GetComponent<RectTransform>();
-        if (refRect != null)
-        {
-            // Copia la geometría de la pill de intentos y se pone a su derecha.
-            rt.anchorMin = refRect.anchorMin;
-            rt.anchorMax = refRect.anchorMax;
-            rt.pivot = refRect.pivot;
-            rt.sizeDelta = refRect.sizeDelta;
-            rt.anchoredPosition = refRect.anchoredPosition + new Vector2(refRect.rect.width + 12f, 0f);
-        }
-        else
-        {
-            rt.anchorMin = rt.anchorMax = new Vector2(1f, 1f);
-            rt.pivot = new Vector2(1f, 1f);
-            rt.anchoredPosition = new Vector2(-24f, -24f);
-            rt.sizeDelta = new Vector2(140f, 48f);
-        }
-
-        // ── Icono de llave (placeholder dorado; el usuario le pone el arte) ──
-        GameObject icono = new GameObject("Icono", typeof(RectTransform), typeof(Image));
-        icono.transform.SetParent(pill.transform, false);
-        Image imgIcono = icono.GetComponent<Image>();
-        imgIcono.color = new Color(1f, 0.85f, 0.3f);
-        imgIcono.raycastTarget = false;
-        RectTransform rtIcono = icono.GetComponent<RectTransform>();
-        rtIcono.anchorMin = rtIcono.anchorMax = new Vector2(0f, 0.5f);
-        rtIcono.pivot = new Vector2(0f, 0.5f);
-        rtIcono.anchoredPosition = new Vector2(8f, 0f);
-        rtIcono.sizeDelta = new Vector2(28f, 28f);
-
-        // ── Número de llaves (lo pinta UIMazmorra) ──
-        GameObject texto = new GameObject("Texto", typeof(RectTransform));
-        texto.transform.SetParent(pill.transform, false);
-        TextMeshProUGUI tmp = texto.AddComponent<TextMeshProUGUI>();
-        tmp.text = "0";
-        tmp.fontSize = 28f;
-        tmp.alignment = TextAlignmentOptions.Center;
-        tmp.raycastTarget = false;
-        RectTransform rtTexto = texto.GetComponent<RectTransform>();
-        rtTexto.anchorMin = new Vector2(0f, 0f);
-        rtTexto.anchorMax = new Vector2(1f, 1f);
-        rtTexto.offsetMin = new Vector2(40f, 0f);   // hueco para el icono
-        rtTexto.offsetMax = new Vector2(-8f, 0f);
+        // A la DERECHA de la pill de intentos (en la cabecera del detalle hay hueco).
+        Vector2 offset = refRect != null ? new Vector2(refRect.rect.width + 12f, 0f) : Vector2.zero;
+        GameObject pill = ConstruirPill(padre, refRect, offset, out TextMeshProUGUI tmp);
 
         // ── Cableado en UIMazmorra ──
         so.FindProperty("raizLlaves").objectReferenceValue = pill;
@@ -218,6 +230,67 @@ public static class ConstructorLlavesMazmorra
         EditorSceneManager.MarkSceneDirty(pill.scene);
         Selection.activeGameObject = pill;
         Debug.Log("[Llaves] PillLlaves creada y cableada en UIMazmorra (padre: " + padre.name + "). Ajusta posición/arte a gusto.");
+    }
+
+    // Construye una pill de llaves (fondo + icono placeholder dorado + número TMP)
+    // bajo 'padre'. Si hay 'refRect' (pill de intentos), copia su geometría y se
+    // desplaza 'offset'; si no, esquina superior derecha por defecto. El número y
+    // su color los pinta el componente cableado (UIMazmorra / UIBotonMazmorra).
+    private static GameObject ConstruirPill(Transform padre, RectTransform refRect, Vector2 offset, out TextMeshProUGUI tmp)
+    {
+        GameObject pill = new GameObject(NOMBRE_PILL, typeof(RectTransform), typeof(Image));
+        pill.layer = padre.gameObject.layer;
+        pill.transform.SetParent(padre, false);
+        Image fondo = pill.GetComponent<Image>();
+        fondo.color = new Color(0f, 0f, 0f, 0.35f);
+        fondo.raycastTarget = false;
+
+        RectTransform rt = pill.GetComponent<RectTransform>();
+        if (refRect != null)
+        {
+            rt.anchorMin = refRect.anchorMin;
+            rt.anchorMax = refRect.anchorMax;
+            rt.pivot = refRect.pivot;
+            rt.sizeDelta = refRect.sizeDelta;
+            rt.anchoredPosition = refRect.anchoredPosition + offset;
+        }
+        else
+        {
+            rt.anchorMin = rt.anchorMax = new Vector2(1f, 1f);
+            rt.pivot = new Vector2(1f, 1f);
+            rt.anchoredPosition = new Vector2(-24f, -24f);
+            rt.sizeDelta = new Vector2(140f, 48f);
+        }
+
+        // Icono de llave (placeholder dorado; ponle el arte en el Inspector).
+        GameObject icono = new GameObject("Icono", typeof(RectTransform), typeof(Image));
+        icono.layer = pill.layer;
+        icono.transform.SetParent(pill.transform, false);
+        Image imgIcono = icono.GetComponent<Image>();
+        imgIcono.color = new Color(1f, 0.85f, 0.3f);
+        imgIcono.raycastTarget = false;
+        RectTransform rtIcono = icono.GetComponent<RectTransform>();
+        rtIcono.anchorMin = rtIcono.anchorMax = new Vector2(0f, 0.5f);
+        rtIcono.pivot = new Vector2(0f, 0.5f);
+        rtIcono.anchoredPosition = new Vector2(8f, 0f);
+        rtIcono.sizeDelta = new Vector2(28f, 28f);
+
+        // Número de llaves.
+        GameObject texto = new GameObject("Texto", typeof(RectTransform));
+        texto.layer = pill.layer;
+        texto.transform.SetParent(pill.transform, false);
+        tmp = texto.AddComponent<TextMeshProUGUI>();
+        tmp.text = "0";
+        tmp.fontSize = 28f;
+        tmp.alignment = TextAlignmentOptions.Center;
+        tmp.raycastTarget = false;
+        RectTransform rtTexto = texto.GetComponent<RectTransform>();
+        rtTexto.anchorMin = new Vector2(0f, 0f);
+        rtTexto.anchorMax = new Vector2(1f, 1f);
+        rtTexto.offsetMin = new Vector2(40f, 0f);   // hueco para el icono
+        rtTexto.offsetMax = new Vector2(-8f, 0f);
+
+        return pill;
     }
 
     // UIMazmorra desde la selección (padre o hijos, incluye inactivos) o, si no

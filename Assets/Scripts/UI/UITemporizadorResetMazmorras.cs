@@ -4,7 +4,7 @@ using UnityEngine;
 using TMPro;
 
 // ─────────────────────────────────────────────────────────────────────────────
-// CUENTA ATRÁS HASTA EL RESET DIARIO DE LLAVES  (panel de lista de mazmorras)
+// CUENTA ATRÁS HASTA EL RESET DIARIO DE INTENTOS  (panel de lista de mazmorras)
 // · Puramente visual: no lee ni escribe el estado de ninguna mazmorra, solo
 //   calcula el tiempo hasta la próxima medianoche UTC (mismo criterio que
 //   ControladorMazmorra.ComprobarResetDiario).
@@ -14,7 +14,9 @@ public class UITemporizadorResetMazmorras : MonoBehaviour
 {
     [SerializeField] private TextMeshProUGUI textoCuentaAtras;
     [Tooltip("Formato del texto; {0} es el HH:mm:ss restante.")]
-    [SerializeField] private string formato = "Las llaves se renuevan en {0}";
+    // "Intentos", no "llaves": las Llaves reales (moneda permanente) NO se renuevan;
+    // lo que rellena el reset diario son los intentos.
+    [SerializeField] private string formato = "Los intentos se renuevan en {0}";
 
     private Coroutine rutina;
 

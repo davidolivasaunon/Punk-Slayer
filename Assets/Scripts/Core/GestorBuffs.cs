@@ -80,6 +80,13 @@ public class GestorBuffs : MonoBehaviour
         return 0f;
     }
 
+    // ── Debug (en Play: menú contextual del GameObject "GestorBuffs") ────────────
+    [ContextMenu("Debug · ×2 Oro 60s")]
+    private void DebugBuffOro() { ActivarBuff(TipoBuff.Oro, 2.0, 60f); }
+
+    [ContextMenu("Debug · ×2 Daño 60s")]
+    private void DebugBuffDano() { ActivarBuff(TipoBuff.Dano, 2.0, 60f); }
+
     // ── Persistencia (store-static, como el equipo/cofres) ───────────────────────
     public static void AplicarEstadoCargado(List<BuffSaveData> data)
     {

@@ -20,6 +20,7 @@ public static class ConstructorMecanicasAtencion
     private const string PADRE_POPUP = "EnemyArea";
     private const string NOMBRE_COFRE = "CofreActivo";
     private const string NOMBRE_POPUP = "GestorPopupFugaz";
+    private const string NOMBRE_CHIPS = "ChipsBuffs";
 
     [MenuItem("Punk Slayer/Recompensas/Crear cofre (en TopHUD)")]
     public static void CrearCofre()
@@ -82,6 +83,46 @@ public static class ConstructorMecanicasAtencion
     {
         CrearCofre();
         CrearPopup();
+    }
+
+    // Chips de buffs activos ("×2 · 2:34"): arriba-izquierda de EnemyArea, en fila.
+    // Ocultos sin buffs; UIBuffsActivos los enciende/apaga solo.
+    [MenuItem("Punk Slayer/Recompensas/Crear chips de buffs (en EnemyArea)")]
+    public static void CrearChipsBuffs()
+    {
+        RectTransform padre = BuscarRect(PADRE_POPUP);
+        if (padre == null)
+        {
+            Debug.LogError($"[MecánicasAtención] No encontré '{PADRE_POPUP}' en la escena.");
+            return;
+        }
+
+        EliminarHijo(padre, NOMBRE_CHIPS);
+
+        GameObject go = new GameObject(NOMBRE_CHIPS, typeof(RectTransform));
+        go.layer = padre.gameObject.layer;
+        Undo.RegisterCreatedObjectUndo(go, "Crear chips de buffs");
+        RectTransform rt = go.GetComponent<RectTransform>();
+        rt.SetParent(padre, false);
+        // Esquina superior izquierda de EnemyArea. Ajústalo a mano.
+        rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
+        rt.pivot = new Vector2(0f, 1f);
+        rt.anchoredPosition = new Vector2(10f, -6f);
+        rt.sizeDelta = new Vector2(300f, 44f);
+
+        // En fila: si solo hay un buff activo, su chip se pega a la izquierda.
+        HorizontalLayoutGroup layout = go.AddComponent<HorizontalLayoutGroup>();
+        layout.spacing = 8f;
+        layout.childAlignment = TextAnchor.MiddleLeft;
+        layout.childControlWidth = false;
+        layout.childControlHeight = false;
+        layout.childForceExpandWidth = false;
+        layout.childForceExpandHeight = false;
+
+        UIBuffsActivos comp = go.AddComponent<UIBuffsActivos>();
+        comp.ConstruirUI();
+
+        Finalizar(go, comp, "Chips de buffs creados en EnemyArea (arriba-izq). Se encienden solos al activar un buff.");
     }
 
     // Añade el latido (PulsadorUI) al icono de "botín nuevo" (el cofre de abajo-izq del

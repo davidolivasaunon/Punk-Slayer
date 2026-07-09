@@ -20,9 +20,18 @@ public class UIBotonMazmorra : MonoBehaviour
     [Header("Refs")]
     [SerializeField] private UIMazmorra pantallaMazmorra; // pantalla a abrir
     [SerializeField] private Button boton;
-    [SerializeField] private TextMeshProUGUI textoPill;   // "3/3"
+    [SerializeField] private TextMeshProUGUI textoPill;   // "Intentos: 3/3"
     [SerializeField] private GameObject objetoPill;       // pill (se oculta si no disponible)
     [SerializeField] private GameObject objetoCandado;    // candado (se muestra si no disponible)
+
+    [Header("Llaves (saldo de ESTA mazmorra)")]
+    [Tooltip("Pill del contador de llaves en la tarjeta. Opcional; se oculta si la mazmorra no está disponible.")]
+    [SerializeField] private GameObject raizLlaves;
+    [SerializeField] private TextMeshProUGUI textoLlaves;
+    [Tooltip("Color del número con llaves disponibles (dorado).")]
+    [SerializeField] private Color colorLlaves = new Color(1f, 0.85f, 0.3f);
+    [Tooltip("Color del número a 0 llaves (pill apagada).")]
+    [SerializeField] private Color colorLlavesCero = new Color(1f, 1f, 1f, 0.35f);
 
     [Header("Arte del jefe (visual, manual por mazmorra)")]
     [Tooltip("Banner superior con el arte del jefe/enemigo de esta mazmorra.")]
@@ -37,6 +46,7 @@ public class UIBotonMazmorra : MonoBehaviour
     [SerializeField] private TextMeshProUGUI textoTipoRecompensa;  // "Equipamiento" / "Núcleos de datos"
 
     private ControladorMazmorra controlador;
+    private GameManager gameManager;
 
     private void Awake()
     {
@@ -56,6 +66,11 @@ public class UIBotonMazmorra : MonoBehaviour
             controlador = ControladorMazmorra.Instance;
         if (controlador != null)
             controlador.OnEstadoCambiado += Refrescar;
+
+        // Las llaves pueden cambiar con la tarjeta a la vista (recompensas de atención).
+        if (gameManager == null) gameManager = FindAnyObjectByType<GameManager>();
+        if (gameManager != null) gameManager.OnLlavesCambiadas += Refrescar;
+
         Refrescar();
     }
 
@@ -63,6 +78,8 @@ public class UIBotonMazmorra : MonoBehaviour
     {
         if (controlador != null)
             controlador.OnEstadoCambiado -= Refrescar;
+        if (gameManager != null)
+            gameManager.OnLlavesCambiadas -= Refrescar;
     }
 
     private void Pulsar()
@@ -80,7 +97,16 @@ public class UIBotonMazmorra : MonoBehaviour
         if (disponible && textoPill != null && controlador != null)
         {
             int intentos = controlador.IntentosRestantes(idMazmorra);
-            textoPill.text = $"{intentos}/{controlador.IntentosMaximos()}";
+            textoPill.text = $"Intentos: {intentos}/{controlador.IntentosMaximos()}";
+        }
+
+        // Pill de llaves de ESTA mazmorra (dorada con saldo, apagada a 0).
+        if (raizLlaves != null) raizLlaves.SetActive(disponible);
+        if (disponible && textoLlaves != null && controlador != null)
+        {
+            long llaves = controlador.LlavesDisponibles(idMazmorra);
+            textoLlaves.text = llaves.ToString();
+            textoLlaves.color = llaves > 0 ? colorLlaves : colorLlavesCero;
         }
 
         if (imagenJefe != null)
