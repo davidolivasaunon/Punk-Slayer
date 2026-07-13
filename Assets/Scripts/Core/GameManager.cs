@@ -226,7 +226,10 @@ public class GameManager : MonoBehaviour
         PrepararEstadoInicialHeroes();
         await CargarPartida();      // antes: CargarPartidaSiExiste();
         if (GestorNube.Instancia != null)
+        {
             GestorNube.Instancia.AlVincularCuenta += OnCuentaRecuperada;
+            GestorNube.Instancia.AlCerrarSesion += OnSesionCerrada;
+        }
 
     // Creación física de los prefabs
     for (int i = 0; i < listaHeroes.Count; i++)
@@ -354,6 +357,25 @@ public class GameManager : MonoBehaviour
             puedeGuardar = false;
             Debug.LogWarning("[GameManager] Recuperación fallida por conexión. Guardado DESACTIVADO.");
         }
+    }
+
+    // Tras cerrar sesión se EMPIEZA PARTIDA NUEVA: la partida de la cuenta
+    // antigua queda intacta en SU nube (se recupera volviendo a entrar con ese
+    // correo) y aquí no debe quedar rastro. En vez de resetear sistema a sistema
+    // (frágil), borramos la copia local y recargamos la escena: el arranque
+    // normal verá "sin local + nube (de la identidad anónima nueva) vacía" y
+    // pasará por el camino ya probado de "jugador nuevo confirmado".
+    // Este evento solo se dispara si el cambio de identidad terminó bien, así
+    // que borrar aquí nunca toca datos de una sesión que siga viva.
+    private void OnSesionCerrada()
+    {
+        puedeGuardar = false;      // que nada escriba el estado de la cuenta vieja
+        ticksNubeConocida = 0;
+        SaveManager.BorrarGuardado();
+        Debug.Log("[GameManager] Sesión cerrada. Borrado el guardado local; recargando escena para partida nueva.");
+
+        UnityEngine.SceneManagement.SceneManager.LoadScene(
+            UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex);
     }
 
     private async void OnCuentaVinculadaORecuperada()
@@ -3209,6 +3231,18 @@ public class GameManager : MonoBehaviour
     {
         GuardarPartida();
         SubirGuardadoANube();
+    }
+
+    // GestorNube sobrevive a la recarga de escena (DontDestroyOnLoad): hay que
+    // soltar sus eventos o quedarían apuntando a este GameManager destruido.
+    private void OnDestroy()
+    {
+        if (GestorNube.Instancia != null)
+        {
+            GestorNube.Instancia.AlVincularCuenta -= OnCuentaRecuperada;
+            GestorNube.Instancia.AlCerrarSesion -= OnSesionCerrada;
+            GestorNube.Instancia.AlConectar -= OnNubeConectada;
+        }
     }
 
     private void MarcarGuardadoPendiente()

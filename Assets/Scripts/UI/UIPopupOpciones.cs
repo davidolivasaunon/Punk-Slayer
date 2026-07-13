@@ -45,14 +45,19 @@ public class UIPopupOpciones : MonoBehaviour
     [SerializeField] private TextMeshProUGUI textoMensaje;
     [SerializeField] private Button botonVincularCuenta;
     [SerializeField] private Button botonRecuperarCuenta;
+    [SerializeField] private Button botonCerrarSesion;
     [SerializeField] private TextMeshProUGUI textoBotonVincular;
     [SerializeField] private TextMeshProUGUI textoBotonRecuperar;
+    [SerializeField] private TextMeshProUGUI textoBotonCerrarSesion;
 
     [Header("Cerrar")]
     [SerializeField] private Button botonCerrar;
 
     private bool _operacionEnCurso = false;
     private bool _cableado = false;
+
+    // Doble toque para cerrar sesión: hasta cuándo vale la confirmación armada.
+    private float _confirmarCierreHasta = -1f;
 
     private void Awake()
     {
@@ -74,6 +79,7 @@ public class UIPopupOpciones : MonoBehaviour
         if (botonRanking != null) botonRanking.onClick.AddListener(AbrirRanking);
         if (botonVincularCuenta != null) botonVincularCuenta.onClick.AddListener(OnBotonVincular);
         if (botonRecuperarCuenta != null) botonRecuperarCuenta.onClick.AddListener(OnBotonRecuperar);
+        if (botonCerrarSesion != null) botonCerrarSesion.onClick.AddListener(OnBotonCerrarSesion);
         if (botonAvatar != null) botonAvatar.onClick.AddListener(AbrirSelectorAvatar);
     }
 
@@ -84,6 +90,7 @@ public class UIPopupOpciones : MonoBehaviour
         if (GestorNube.Instancia != null)
         {
             GestorNube.Instancia.AlVincularCuenta += OnCuentaVinculada;
+            GestorNube.Instancia.AlCerrarSesion += OnSesionCerrada;
             GestorNube.Instancia.AlOcurrirError += OnError;
         }
         if (gameManager != null)
@@ -101,6 +108,7 @@ public class UIPopupOpciones : MonoBehaviour
         if (GestorNube.Instancia != null)
         {
             GestorNube.Instancia.AlVincularCuenta -= OnCuentaVinculada;
+            GestorNube.Instancia.AlCerrarSesion -= OnSesionCerrada;
             GestorNube.Instancia.AlOcurrirError -= OnError;
         }
         if (gameManager != null)
@@ -204,6 +212,44 @@ public class UIPopupOpciones : MonoBehaviour
         ActualizarEstado();
     }
 
+    // ── Cerrar sesión (doble toque para confirmar) ──────────────────────
+    private async void OnBotonCerrarSesion()
+    {
+        if (_operacionEnCurso || GestorNube.Instancia == null) return;
+
+        // Primer toque: solo avisa. El segundo (antes de 5 s) ejecuta.
+        if (Time.unscaledTime > _confirmarCierreHasta)
+        {
+            _confirmarCierreHasta = Time.unscaledTime + 5f;
+            if (textoBotonCerrarSesion != null) textoBotonCerrarSesion.text = "¿SEGURO?";
+            MostrarMensaje("Saldrás de esta cuenta y empezarás una PARTIDA NUEVA. Tu progreso queda a salvo en la cuenta. Toca de nuevo para confirmar.");
+            return;
+        }
+
+        _confirmarCierreHasta = -1f;
+        _operacionEnCurso = true;
+        MostrarMensaje("Cerrando sesión...");
+        ActualizarBotones(false);
+
+        await GestorNube.Instancia.CerrarSesion();
+
+        // Si fue bien, el GameManager recarga la escena (partida nueva) y este
+        // popup puede haber sido destruido: no tocar nada. Seguimos solo si
+        // hubo error (la sesión sigue viva y el popup también).
+        if (this == null) return;
+
+        _operacionEnCurso = false;
+        ActualizarBotones(true);
+        ActualizarEstado();
+    }
+
+    // Se cierra sesión → partida nueva vía recarga de escena. Solo dejamos
+    // constancia; la escena (y este popup) se reinician de inmediato.
+    private void OnSesionCerrada()
+    {
+        MostrarMensaje("✓ Sesión cerrada. Empezando partida nueva...");
+    }
+
     private void OnCuentaVinculada()
     {
         MostrarMensaje("✓ Cuenta vinculada. Tu progreso está protegido.");
@@ -229,23 +275,35 @@ public class UIPopupOpciones : MonoBehaviour
                 ? "Estado: Cuenta guardada ✓"
                 : "Estado: Sesión anónima (sin cuenta)";
 
+        // Sin cuenta: GUARDAR + RECUPERAR. Con cuenta: solo CERRAR SESIÓN
+        // (el viejo "CAMBIAR CUENTA" reutilizaba el token cacheado y no dejaba
+        // elegir otro correo; ahora el cambio es: cerrar sesión → recuperar).
         if (botonVincularCuenta != null)
             botonVincularCuenta.gameObject.SetActive(!vinculada);
 
         if (botonRecuperarCuenta != null)
-            botonRecuperarCuenta.gameObject.SetActive(true);
+            botonRecuperarCuenta.gameObject.SetActive(!vinculada);
+
+        if (botonCerrarSesion != null)
+            botonCerrarSesion.gameObject.SetActive(vinculada);
 
         if (textoBotonVincular != null)
             textoBotonVincular.text = "GUARDAR CUENTA";
 
         if (textoBotonRecuperar != null)
-            textoBotonRecuperar.text = vinculada ? "CAMBIAR CUENTA" : "RECUPERAR CUENTA";
+            textoBotonRecuperar.text = "RECUPERAR CUENTA";
+
+        // Desarma la confirmación de cierre pendiente, si la había.
+        _confirmarCierreHasta = -1f;
+        if (textoBotonCerrarSesion != null)
+            textoBotonCerrarSesion.text = "CERRAR SESIÓN";
     }
 
     private void ActualizarBotones(bool activos)
     {
         if (botonVincularCuenta != null) botonVincularCuenta.interactable = activos;
         if (botonRecuperarCuenta != null) botonRecuperarCuenta.interactable = activos;
+        if (botonCerrarSesion != null) botonCerrarSesion.interactable = activos;
         if (botonCerrar != null) botonCerrar.interactable = activos;
     }
 
