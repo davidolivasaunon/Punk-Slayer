@@ -1142,7 +1142,7 @@ public static class ConstructorArbolInvestigacion
             SerializedProperty baseN = cfg.FindPropertyRelative("nucleosBase");
             SerializedProperty factor = cfg.FindPropertyRelative("nucleosFactor");
             if (baseN.longValue <= 0) { baseN.longValue = 50; tocado = true; }
-            if (factor.doubleValue <= 1.0) { factor.doubleValue = 1.14; tocado = true; }
+            if (factor.doubleValue <= 1.0) { factor.doubleValue = 1.09; tocado = true; }
         }
 
         if (tocado)

@@ -15,6 +15,21 @@ public class GestorInvestigacion : MonoBehaviour
 {
     public static GestorInvestigacion Instance { get; private set; }
 
+    // ANTI-WIPE: true cuando el estado en memoria (niveles + en-curso) es
+    // AUTORITATIVO, es decir, o se cargó de un save (ImportarEstado) o se confirmó
+    // "jugador nuevo" (ConfirmarEstadoCargado). Mientras sea false, el estado NO
+    // refleja el guardado bueno (timing de arranque, singleton aún sin poblar) y
+    // NO debe persistirse encima del save: lo machacaría con vacío. Lo consulta
+    // GameManager.ConstruirSaveData antes de volcar la investigación.
+    public bool EstadoCargado { get; private set; }
+
+    // Estado pendiente de aplicar/confirmar si el singleton todavía no existía
+    // cuando el GameManager cargó la partida. Estáticos para sobrevivir al hueco
+    // temporal entre AplicarSaveData y el Awake de este gestor.
+    private static List<InvestigacionSaveData> _pendienteDatos;
+    private static bool _hayCargaPendiente;
+    private static bool _hayConfirmacionPendiente;
+
     [Header("Catálogo de nodos (todos los árboles)")]
     [SerializeField] private List<NodoInvestigacion> nodos = new List<NodoInvestigacion>();
 
@@ -40,6 +55,55 @@ public class GestorInvestigacion : MonoBehaviour
     {
         if (Instance != null && Instance != this) { Destroy(this); return; }
         Instance = this;
+
+        // Consumimos cualquier carga/confirmación que llegara ANTES de que este
+        // singleton existiera (el GameManager cargó la partida con Instance==null).
+        if (_hayCargaPendiente)
+        {
+            ImportarEstado(_pendienteDatos);
+            _pendienteDatos = null;
+            _hayCargaPendiente = false;
+            _hayConfirmacionPendiente = false;
+        }
+        else if (_hayConfirmacionPendiente)
+        {
+            EstadoCargado = true;
+            _hayConfirmacionPendiente = false;
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance != this) return;
+        Instance = null;
+    }
+
+    // ─── API estática anti-wipe (no depende de que Instance exista ahora) ─────
+    // Aplica un estado de investigación CARGADO de un save. Si el singleton aún no
+    // existe (timing de arranque), lo ALMACENA y se aplicará en su Awake, en vez
+    // de descartarlo en silencio. Marca el estado como autoritativo (EstadoCargado).
+    public static void AplicarEstadoCargado(List<InvestigacionSaveData> datos)
+    {
+        if (Instance != null)
+        {
+            Instance.ImportarEstado(datos);
+        }
+        else
+        {
+            _pendienteDatos = datos;
+            _hayCargaPendiente = true;
+            _hayConfirmacionPendiente = false;
+        }
+    }
+
+    // Confirma que el estado ACTUAL en memoria es autoritativo (caso "jugador
+    // nuevo" o "cuenta sin partida previa": no había nada que cargar y el estado
+    // actual —vacío o no— es el real). No borra nada; solo habilita persistirlo.
+    // Si el singleton aún no existe, se confirma en su Awake.
+    public static void ConfirmarEstadoCargado()
+    {
+        if (Instance != null) Instance.EstadoCargado = true;
+        else if (!_hayCargaPendiente) _hayConfirmacionPendiente = true;
     }
 
     private void Start()
@@ -363,6 +427,9 @@ public class GestorInvestigacion : MonoBehaviour
         nivelesPorId.Clear();
         finInvestigacionPorId.Clear();
 
+        // El estado en memoria pasa a ser AUTORITATIVO: ya se puede persistir.
+        EstadoCargado = true;
+
         long ahora = DateTime.UtcNow.Ticks;
         if (datos != null)
         {
@@ -390,6 +457,8 @@ public class GestorInvestigacion : MonoBehaviour
     {
         nivelesPorId.Clear();
         finInvestigacionPorId.Clear();
+        // Wipe explícito pedido por el usuario: el vacío es intencionado y persistible.
+        EstadoCargado = true;
         if (GM != null) GM.GuardarPartida();
         OnCambiado?.Invoke();
         Debug.Log("Investigación reseteada (todos los nodos a nivel 0).");

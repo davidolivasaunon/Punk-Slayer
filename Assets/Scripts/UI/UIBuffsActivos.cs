@@ -21,9 +21,15 @@ public class UIBuffsActivos : MonoBehaviour
         public GameObject raiz;          // chip entero (se muestra/oculta solo)
         public Image icono;              // placeholder de color sólido; ponle arte
         public TextMeshProUGUI texto;    // "×2 · 2:34"
+
+        // Para el parpadeo de caducidad; se crea en runtime si el chip no lo trae.
+        [System.NonSerialized] public CanvasGroup grupo;
     }
 
     [SerializeField] private Chip[] chips = new Chip[0];
+
+    [Tooltip("En los últimos segundos del buff el chip parpadea como aviso. 0 = sin parpadeo.")]
+    [SerializeField] private float segundosParpadeo = 10f;
 
     // Cache del segundo pintado por chip: el string solo se regenera al cambiar.
     private int[] ultimoSegundo;
@@ -47,7 +53,23 @@ public class UIBuffsActivos : MonoBehaviour
             if (c.raiz.activeSelf != activo) c.raiz.SetActive(activo);
             if (!activo) { ultimoSegundo[i] = -1; continue; }
 
-            int seg = Mathf.CeilToInt(g.SegundosRestantes(c.tipo));
+            float restante = g.SegundosRestantes(c.tipo);
+
+            // Aviso de caducidad: parpadeo del chip entero (esto va por frame,
+            // fuera del cache por segundo del texto).
+            if (segundosParpadeo > 0f)
+            {
+                if (c.grupo == null)
+                {
+                    c.grupo = c.raiz.GetComponent<CanvasGroup>();
+                    if (c.grupo == null) c.grupo = c.raiz.AddComponent<CanvasGroup>();
+                }
+                c.grupo.alpha = restante <= segundosParpadeo
+                    ? 0.35f + 0.65f * Mathf.PingPong(Time.time * 2.5f, 1f)
+                    : 1f;
+            }
+
+            int seg = Mathf.CeilToInt(restante);
             if (seg == ultimoSegundo[i] || c.texto == null) continue;
             ultimoSegundo[i] = seg;
 
@@ -81,7 +103,7 @@ public class UIBuffsActivos : MonoBehaviour
         Image fondo = go.GetComponent<Image>();
         fondo.color = new Color(0f, 0f, 0f, 0.45f);
         fondo.raycastTarget = false;
-        go.GetComponent<RectTransform>().sizeDelta = new Vector2(132f, 40f);
+        go.GetComponent<RectTransform>().sizeDelta = new Vector2(230f, 68f);
 
         GameObject icono = new GameObject("Icono", typeof(RectTransform), typeof(Image));
         icono.layer = go.layer;
@@ -92,23 +114,23 @@ public class UIBuffsActivos : MonoBehaviour
         RectTransform rtIcono = icono.GetComponent<RectTransform>();
         rtIcono.anchorMin = rtIcono.anchorMax = new Vector2(0f, 0.5f);
         rtIcono.pivot = new Vector2(0f, 0.5f);
-        rtIcono.anchoredPosition = new Vector2(6f, 0f);
-        rtIcono.sizeDelta = new Vector2(26f, 26f);
+        rtIcono.anchoredPosition = new Vector2(8f, 0f);
+        rtIcono.sizeDelta = new Vector2(50f, 50f);
 
         GameObject texto = new GameObject("Texto", typeof(RectTransform));
         texto.layer = go.layer;
         texto.transform.SetParent(go.transform, false);
         TextMeshProUGUI tmp = texto.AddComponent<TextMeshProUGUI>();
         tmp.text = "×2 · 0:00";
-        tmp.fontSize = 22f;
+        tmp.fontSize = 36f;
         tmp.alignment = TextAlignmentOptions.Center;
         tmp.color = color;
         tmp.raycastTarget = false;
         RectTransform rtTexto = texto.GetComponent<RectTransform>();
         rtTexto.anchorMin = new Vector2(0f, 0f);
         rtTexto.anchorMax = new Vector2(1f, 1f);
-        rtTexto.offsetMin = new Vector2(36f, 0f);
-        rtTexto.offsetMax = new Vector2(-6f, 0f);
+        rtTexto.offsetMin = new Vector2(64f, 0f);
+        rtTexto.offsetMax = new Vector2(-10f, 0f);
 
         return new Chip { tipo = tipo, raiz = go, icono = imgIcono, texto = tmp };
     }

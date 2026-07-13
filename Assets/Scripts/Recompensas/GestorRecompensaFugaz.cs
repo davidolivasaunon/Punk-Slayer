@@ -8,6 +8,10 @@ using UnityEngine.UI;
 // segundos. Si el jugador lo pulsa a tiempo, recibe una recompensa aleatoria (oro,
 // chatarra, núcleos o la activación gratis de una habilidad). Si no lo pulsa, desaparece.
 //
+// El popup NO enseña el premio: es SIEMPRE la misma baliza de misterio (así todos los
+// popups valen la pena pulsarse y la silueta se reconoce al instante). El icono del
+// premio se revela al reclamar, durante la animación de salida.
+//
 // Este componente vive en un contenedor estirado sobre EnemyArea (SIEMPRE activo, para
 // que el temporizador corra aunque el burbuja esté oculto). El burbuja es un objeto REAL
 // de la escena (persistente, con arte) e hijo de este contenedor: lo crea la herramienta
@@ -34,16 +38,31 @@ public class GestorRecompensaFugaz : MonoBehaviour
     [SerializeField, Range(0f, 0.45f)] private float margenPantalla = 0.14f;
 
     [Header("Tabla de recompensas (ponderada)")]
+    // Calibrada MUY por debajo de la cadena de cofres (que da 1 run / 0.5 runs / 1 Purga,
+    // pero solo una vez al día): el popup sale cada pocos minutos. Chatarra/Núcleos/
+    // Esquirlas van ligadas a su fuente (mejor nivel de mazmorra o Purga del piso máx).
+    // En Esquirlas, cantidadBase solo alimenta el fallback a Oro pre-piso-100
+    // (80 × 0.25 = oro de 20 enemigos, el mismo premio que la entrada de Oro).
     [SerializeField]
     private List<EntradaRecompensa> tabla = new List<EntradaRecompensa>
     {
-        new EntradaRecompensa { tipo = TipoRecompensaAtencion.Oro,                peso = 5f, cantidadBase = 40 },
-        new EntradaRecompensa { tipo = TipoRecompensaAtencion.Chatarra,           peso = 3f, cantidadBase = 20, cantidadPorPiso = 2 },
-        new EntradaRecompensa { tipo = TipoRecompensaAtencion.Nucleos,            peso = 3f, cantidadBase = 5, cantidadPorPiso = 0.5 },
+        new EntradaRecompensa { tipo = TipoRecompensaAtencion.Oro,                peso = 5f, cantidadBase = 20 },
+        new EntradaRecompensa { tipo = TipoRecompensaAtencion.Chatarra,           peso = 3f, ligarAFuente = true, multiplicador = 0.15 },
+        new EntradaRecompensa { tipo = TipoRecompensaAtencion.Nucleos,            peso = 3f, ligarAFuente = true, multiplicador = 0.1 },
         new EntradaRecompensa { tipo = TipoRecompensaAtencion.HabilidadAleatoria, peso = 3f },
-        new EntradaRecompensa { tipo = TipoRecompensaAtencion.Buff,               peso = 2f, buffTipo = TipoBuff.Oro, buffMultiplicador = 2, buffSegundos = 180 },
-        new EntradaRecompensa { tipo = TipoRecompensaAtencion.Esquirlas,          peso = 1f, cantidadBase = 1, cantidadPorPiso = 0.2 },
+        new EntradaRecompensa { tipo = TipoRecompensaAtencion.Buff,               peso = 1f, buffTipo = TipoBuff.Oro,  buffMultiplicador = 2, buffSegundos = 60 },
+        new EntradaRecompensa { tipo = TipoRecompensaAtencion.Buff,               peso = 1f, buffTipo = TipoBuff.Dano, buffMultiplicador = 2, buffSegundos = 60 },
+        new EntradaRecompensa { tipo = TipoRecompensaAtencion.Esquirlas,          peso = 1f, cantidadBase = 80, ligarAFuente = true, multiplicador = 0.25 },
     };
+
+    [Header("Iconos de premio, solo para la revelación (menú 'Cablear iconos de loot')")]
+    [SerializeField] private IconosRecompensaAtencion iconos = new IconosRecompensaAtencion();
+
+    [Header("Aspecto (baliza de misterio)")]
+    [Tooltip("Arte de la baliza (siempre la misma; el premio es sorpresa hasta reclamarlo). Sin arte: color plano + '?'.")]
+    [SerializeField] private Sprite spriteBaliza;
+    [Tooltip("Tinte del fondo cuando no hay arte de baliza.")]
+    [SerializeField] private Color colorBaliza = new Color(0.96f, 0.76f, 0.16f);
 
     [Header("UI (la cablea la herramienta de editor)")]
     [SerializeField] private RectTransform raiz;      // el burbuja (hijo de este contenedor)
@@ -124,14 +143,15 @@ public class GestorRecompensaFugaz : MonoBehaviour
         }
     }
 
-    private void MostrarPopup()
+    // 'forzada' (solo pruebas): fija el premio en vez de tirar la tabla.
+    private void MostrarPopup(EntradaRecompensa forzada = null)
     {
         if (gameManager == null) { ProgramarProximo(false); return; }
 
-        recompensaPendiente = RecompensasAtencion.TirarPonderada(tabla);
+        recompensaPendiente = forzada ?? RecompensasAtencion.TirarPonderada(tabla);
         if (recompensaPendiente == null) { ProgramarProximo(false); return; }
 
-        AplicarAspecto(recompensaPendiente.tipo);
+        AplicarAspectoBaliza();
         ColocarAleatorio();
 
         raiz.localScale = Vector3.one;
@@ -154,32 +174,25 @@ public class GestorRecompensaFugaz : MonoBehaviour
         raiz.anchoredPosition = new Vector2(Random.Range(-rangoX, rangoX), Random.Range(-rangoY, rangoY));
     }
 
-    private void AplicarAspecto(TipoRecompensaAtencion tipo)
+    // Aspecto FIJO: baliza de misterio con '?'. Con arte, la baliza va al fondo y el
+    // '?' se posa en su centro hueco; sin arte, color plano. El premio no se enseña
+    // aquí a propósito: se revela en OnClickPopup.
+    private void AplicarAspectoBaliza()
     {
-        if (fondo != null) fondo.enabled = true;
-
-        Color color; string simbolo;
-        switch (tipo)
+        bool hayArte = spriteBaliza != null;
+        if (fondo != null)
         {
-            case TipoRecompensaAtencion.Chatarra:
-                color = new Color(0.55f, 0.60f, 0.68f); simbolo = "CH"; break;
-            case TipoRecompensaAtencion.Nucleos:
-                color = new Color(0.20f, 0.80f, 0.90f); simbolo = "Nú"; break;
-            case TipoRecompensaAtencion.HabilidadAleatoria:
-                color = new Color(0.72f, 0.32f, 0.92f); simbolo = "★"; break;
-            default:
-                color = new Color(0.96f, 0.76f, 0.16f); simbolo = "₵"; break;
+            fondo.enabled = true;
+            fondo.sprite = hayArte ? spriteBaliza : null;
+            fondo.color = hayArte ? Color.white : colorBaliza;
+            fondo.preserveAspect = true;
         }
-
-        if (fondo != null) fondo.color = color;
-
-        // Si hay arte en el icono se respeta; si no, se muestra el símbolo de texto.
-        bool hayArte = iconoImg != null && iconoImg.sprite != null;
-        if (iconoImg != null) iconoImg.enabled = hayArte;
+        if (iconoImg != null) { iconoImg.enabled = false; iconoImg.sprite = null; }
         if (etiqueta != null)
         {
             etiqueta.enabled = true;
-            etiqueta.text = hayArte ? "" : simbolo;
+            etiqueta.text = "?";
+            etiqueta.alignment = TextAlignmentOptions.Center;
             etiqueta.color = Color.white;
             etiqueta.fontSize = Mathf.Max(20f, raiz.rect.height * 0.42f);
         }
@@ -215,13 +228,21 @@ public class GestorRecompensaFugaz : MonoBehaviour
 
         string etq = RecompensasAtencion.Otorgar(recompensaPendiente, gameManager, activeSkillManager);
 
+        // Revelación: la baliza desaparece y se descubre el premio (icono + etiqueta)
+        // mientras sube y se desvanece.
+        Sprite arte = iconos != null ? iconos.SpriteDe(recompensaPendiente) : null;
         if (fondo != null) fondo.enabled = false;
-        if (iconoImg != null) iconoImg.enabled = false;
+        if (iconoImg != null)
+        {
+            iconoImg.sprite = arte;
+            iconoImg.enabled = arte != null;
+        }
         if (etiqueta != null)
         {
             etiqueta.enabled = true;
             etiqueta.text = etq;
-            etiqueta.fontSize = Mathf.Max(16f, raiz.rect.height * 0.28f);
+            etiqueta.alignment = arte != null ? TextAlignmentOptions.Bottom : TextAlignmentOptions.Center;
+            etiqueta.fontSize = Mathf.Max(16f, raiz.rect.height * (arte != null ? 0.20f : 0.28f));
             etiqueta.color = new Color(1f, 0.95f, 0.6f);
         }
 
@@ -232,6 +253,15 @@ public class GestorRecompensaFugaz : MonoBehaviour
     }
 
 #if UNITY_EDITOR
+    // ── Solo pruebas (las usa la ventana Punk Slayer/Recompensas/Probador) ───
+    public List<EntradaRecompensa> DebugTabla => tabla;
+
+    // Hace aparecer el popup YA; con 'entrada' fija el premio (null = tirada normal).
+    public void DebugForzarPopup(EntradaRecompensa entrada)
+    {
+        MostrarPopup(entrada);
+    }
+
     // Construye el burbuja como hijo de este contenedor y cablea las referencias.
     // La invoca la herramienta de editor. El componente vive en el contenedor (estirado
     // sobre EnemyArea), NO en el burbuja.
@@ -288,7 +318,7 @@ public class GestorRecompensaFugaz : MonoBehaviour
         etiqueta.fontSize = tamanoPx * 0.42f;
         etiqueta.fontStyle = FontStyles.Bold;
         etiqueta.raycastTarget = false;
-        etiqueta.text = "₵";
+        etiqueta.text = "?";
 
         vis.SetActive(false);
     }

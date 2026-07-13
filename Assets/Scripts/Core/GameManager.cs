@@ -342,9 +342,10 @@ public class GameManager : MonoBehaviour
         else if (!GestorNube.Instancia.UltimaDescargaFallo)
         {
             // El estado ACTUAL (sesión anónima) se conserva y pasa a ser el de la
-            // cuenta. Confirmamos el equipo en memoria como autoritativo: sin esto,
-            // ConstruirSaveData lo trataría como "no fiable" y no lo guardaría.
-            GestorEquipoDios.ConfirmarEstadoCargado();
+            // cuenta. Confirmamos los sistemas de escena en memoria como
+            // autoritativos: sin esto, ConstruirSaveData los trataría como "no
+            // fiables" y no los guardaría.
+            ConfirmarEstadoSistemasDeEscena();
             puedeGuardar = true;
             Debug.Log("[GameManager] Cuenta sin partida previa. Guardado ACTIVADO con estado actual.");
         }
@@ -2583,10 +2584,12 @@ public class GameManager : MonoBehaviour
         // Núcleos de Datos (sobreviven a la Purga). Retrocompatible: save antiguo = 0.
         nucleosDatos = Math.Max(0, data.nucleosDatos);
 
-        // Investigación: niveles por nodo. Lo aplica el gestor (sobrevive a la Purga).
-        // Retrocompatible: save antiguo trae la lista vacía → todos los nodos a nivel 0.
-        if (GestorInvestigacion.Instance != null)
-            GestorInvestigacion.Instance.ImportarEstado(data.investigacion);
+        // Investigación: niveles por nodo (sobrevive a la Purga). Vía estática que
+        // ALMACENA el estado si el singleton aún no existe al cargar (igual que el
+        // equipo) → no se descarta en silencio por timing de arranque y queda
+        // marcado como autoritativo (EstadoCargado). Retrocompatible: save antiguo
+        // trae la lista vacía → todos los nodos a nivel 0.
+        GestorInvestigacion.AplicarEstadoCargado(data.investigacion);
 
         // Cofres de sesión activa: vía estática que ALMACENA el estado si el singleton
         // aún no existe al cargar (se genera después en Start) → así no se pierde el
@@ -2731,8 +2734,8 @@ public class GameManager : MonoBehaviour
         {
             // La nube respondió y está vacía => jugador nuevo de verdad.
             playerId = Guid.NewGuid().ToString();
-            // Equipo vacío de un jugador nuevo: es el estado REAL → autoritativo.
-            GestorEquipoDios.ConfirmarEstadoCargado();
+            // Estado vacío de un jugador nuevo: es el REAL → autoritativo.
+            ConfirmarEstadoSistemasDeEscena();
             puedeGuardar = true;
             Debug.Log("[GameManager] Jugador nuevo confirmado. Guardado ACTIVADO.");
         }
@@ -2799,8 +2802,8 @@ public class GameManager : MonoBehaviour
             // Nube accesible y vacía: jugador nuevo confirmado.
             if (string.IsNullOrEmpty(playerId))
                 playerId = Guid.NewGuid().ToString();
-            // Equipo actual (vacío) es el real → autoritativo.
-            GestorEquipoDios.ConfirmarEstadoCargado();
+            // Estado actual (vacío) es el real → autoritativo.
+            ConfirmarEstadoSistemasDeEscena();
             puedeGuardar = true;
             Debug.Log("[GameManager] Reverificación: jugador nuevo. Guardado ACTIVADO.");
         }
@@ -2913,6 +2916,31 @@ public class GameManager : MonoBehaviour
         tiempoDesdeUltimoGuardado = 0f;
     }
 
+    // ── ANTI-WIPE: confirmación de "jugador nuevo / cuenta sin partida" ─────────
+    // Marca como AUTORITATIVO el estado en memoria de todos los sistemas que viven
+    // en singletons de escena (no en campos de este GameManager). Se llama cuando
+    // se confirma que NO hay partida que cargar: el estado actual (vacío o no) es
+    // el real y ya puede persistirse. Sin esto, ConstruirSaveData los trataría
+    // como "no fiables" para siempre y nunca guardaría sus cambios.
+    //
+    // ⚠ REGLA PARA SISTEMAS FUTUROS: cualquier progreso persistente que viva en un
+    // singleton de escena necesita el patrón anti-wipe completo desde el día 1:
+    //   1. Flag EstadoCargado + estáticas AplicarEstadoCargado/ConfirmarEstadoCargado
+    //      (con carga diferida si el singleton aún no existe) + OnDestroy que limpia
+    //      Instance. Espejo: GestorInvestigacion.
+    //   2. AplicarSaveData carga por la vía estática (nunca `if (Instance != null)`
+    //      a secas: descartaría el estado en silencio).
+    //   3. ConstruirSaveData: si no es fiable, PRESERVAR su bloque de PrevioLocal()
+    //      en vez de escribir el default vacío.
+    //   4. Añadir su ConfirmarEstadoCargado() AQUÍ.
+    private void ConfirmarEstadoSistemasDeEscena()
+    {
+        GestorEquipoDios.ConfirmarEstadoCargado();
+        GestorInvestigacion.ConfirmarEstadoCargado();
+        GestorCofresActivos.ConfirmarEstadoCargado();
+        GestorBuffs.ConfirmarEstadoCargado();
+    }
+
     public SaveData ConstruirSaveData()
     {
         if (string.IsNullOrEmpty(playerId))
@@ -2921,6 +2949,24 @@ public class GameManager : MonoBehaviour
         }
 
         SaveData data = new SaveData();
+
+        // ── SALVAGUARDA ANTI-WIPE (compartida) ────────────────────────────────
+        // Varios sistemas (equipo, investigación, cofres, buffs, habilidades)
+        // viven en singletons/objetos de escena, NO en campos de este GameManager.
+        // Si alguno no es fiable al guardar (destruido en el teardown de salir de
+        // Play / OnApplicationQuit-Pause, o aún sin cargar su estado), volcarlo
+        // escribiría su DEFAULT (vacío) y machacaría el progreso bueno (local y,
+        // peor, nube → permanente). En ese caso cada bloque PRESERVA su parte del
+        // guardado local previo. Este Cargar() es PEREZOSO y compartido: una sola
+        // lectura de disco aunque fallen varios sistemas a la vez.
+        SaveData previoLocal = null;
+        bool previoLocalLeido = false;
+        SaveData PrevioLocal()
+        {
+            if (!previoLocalLeido) { previoLocalLeido = true; previoLocal = SaveManager.Cargar(); }
+            return previoLocal;
+        }
+
         data.playerId = playerId;
         data.nick = nick;
         data.avatarSeleccionado = avatarSeleccionado;
@@ -2935,22 +2981,63 @@ public class GameManager : MonoBehaviour
         // Núcleos de Datos (sobreviven a la Purga).
         data.nucleosDatos = Math.Max(0, nucleosDatos);
 
-        // Investigación: niveles por nodo (sobrevive a la Purga).
-        data.investigacion = GestorInvestigacion.Instance != null
-            ? GestorInvestigacion.Instance.ExportarEstado()
-            : new List<InvestigacionSaveData>();
+        // Investigación: niveles por nodo (sobrevive a la Purga). ANTI-WIPE: si el
+        // gestor no es fiable, preservamos la del guardado previo (ver arriba).
+        GestorInvestigacion gi = GestorInvestigacion.Instance;
+        if (gi != null && gi.EstadoCargado)
+        {
+            data.investigacion = gi.ExportarEstado();
+        }
+        else
+        {
+            SaveData previoInv = PrevioLocal();
+            data.investigacion = previoInv != null && previoInv.investigacion != null
+                ? previoInv.investigacion
+                : new List<InvestigacionSaveData>();
+            Debug.LogWarning($"[Anti-wipe] Investigación NO fiable al guardar (Instance={(gi != null)}, " +
+                             $"EstadoCargado={(gi != null && gi.EstadoCargado)}). " +
+                             $"Preservados {data.investigacion.Count} nodos del guardado previo en vez de escribir vacío.");
+        }
 
-        // Cofres de sesión activa (progreso diario). Si el gestor no está presente,
-        // escribimos un estado por defecto (etapa 0).
-        data.cofres = GestorCofresActivos.Instance != null
-            ? GestorCofresActivos.Instance.ExportarEstado()
-            : new CofresActivosSaveData();
+        // Cofres de sesión activa (progreso diario). ANTI-WIPE: si el gestor no es
+        // fiable, preservamos el estado del guardado previo (no resetear la cadena).
+        GestorCofresActivos gc = GestorCofresActivos.Instance;
+        if (gc != null && gc.EstadoCargado)
+        {
+            data.cofres = gc.ExportarEstado();
+        }
+        else
+        {
+            SaveData previoCofres = PrevioLocal();
+            data.cofres = previoCofres != null && previoCofres.cofres != null
+                ? previoCofres.cofres
+                : new CofresActivosSaveData();
+            Debug.LogWarning($"[Anti-wipe] Cofres NO fiables al guardar (Instance={(gc != null)}, " +
+                             $"EstadoCargado={(gc != null && gc.EstadoCargado)}). " +
+                             "Preservado el estado del guardado previo en vez de escribir el default.");
+        }
 
-        // Llaves (moneda permanente, por mazmorra) y buffs temporales activos.
+        // Llaves (moneda permanente, por mazmorra): viven en campos de este
+        // GameManager, así que no necesitan salvaguarda.
         data.llavesMazmorra = ExportarLlaves();
-        data.buffs = GestorBuffs.Instance != null
-            ? GestorBuffs.Instance.Exportar()
-            : new List<BuffSaveData>();
+
+        // Buffs temporales activos. ANTI-WIPE: si el gestor no es fiable,
+        // preservamos los del guardado previo (caducan solos por marca UTC).
+        GestorBuffs gb = GestorBuffs.Instance;
+        if (gb != null && gb.EstadoCargado)
+        {
+            data.buffs = gb.Exportar();
+        }
+        else
+        {
+            SaveData previoBuffs = PrevioLocal();
+            data.buffs = previoBuffs != null && previoBuffs.buffs != null
+                ? previoBuffs.buffs
+                : new List<BuffSaveData>();
+            Debug.LogWarning($"[Anti-wipe] Buffs NO fiables al guardar (Instance={(gb != null)}, " +
+                             $"EstadoCargado={(gb != null && gb.EstadoCargado)}). " +
+                             $"Preservados {data.buffs.Count} buffs del guardado previo en vez de escribir vacío.");
+        }
 
         // Progreso de Mazmorras (sobrevive a la Purga). Copia de la lista de estados.
         data.mazmorras = mazmorras != null
@@ -3001,7 +3088,7 @@ public class GameManager : MonoBehaviour
 
             if (LogEquipo && data.equipoInventario.Count == 0)
             {
-                SaveData prevTrip = SaveManager.Cargar();
+                SaveData prevTrip = PrevioLocal();
                 if (prevTrip != null && prevTrip.equipoInventario != null && prevTrip.equipoInventario.Count > 0)
                     Debug.LogWarning($"[Anti-wipe] Guardando equipo VACÍO (fiable) sobre {prevTrip.equipoInventario.Count} piezas previas. " +
                                      "Si NO vendiste todo, hay un vaciado en memoria que investigar.");
@@ -3010,7 +3097,7 @@ public class GameManager : MonoBehaviour
         else
         {
             // Estado de equipo NO fiable: conservamos lo último guardado para no borrarlo.
-            SaveData previo = SaveManager.Cargar();
+            SaveData previo = PrevioLocal();
             if (previo != null)
             {
                 data.equipoInventario = previo.equipoInventario ?? new List<ItemEquipo>();
@@ -3060,6 +3147,17 @@ public class GameManager : MonoBehaviour
         if (activeSkillManager != null)
         {
             activeSkillManager.EscribirEnSaveData(data);
+        }
+        else
+        {
+            // ANTI-WIPE: sin el manager (teardown), escribir el default resetearía
+            // los cooldowns de habilidades (explotable reiniciando el juego).
+            // Preservamos los del guardado previo (caducan solos por marca UTC).
+            SaveData previoHab = PrevioLocal();
+            if (previoHab != null && previoHab.habilidadesActivas != null)
+                data.habilidadesActivas = previoHab.habilidadesActivas;
+            Debug.LogWarning("[Anti-wipe] ActiveSkillManager ausente al guardar. " +
+                             "Preservados los cooldowns del guardado previo en vez de resetearlos.");
         }
 
         SaveManager.Guardar(data);

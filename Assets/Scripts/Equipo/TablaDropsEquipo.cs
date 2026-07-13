@@ -132,8 +132,14 @@ public static class TablaDropsEquipo
     public static long PrecioVenta(ItemEquipo item)
     {
         if (item == null) return 0;
+        return PrecioVentaTier(item.tier);
+    }
 
-        double precio = 5.0 * Math.Pow(2.5, (int)item.tier);
+    // Precio por tier sin necesitar un item (lo usan las estimaciones de valor,
+    // p.ej. la recompensa de chatarra de los cofres ligada a esta mazmorra).
+    public static long PrecioVentaTier(TierEquipo tier)
+    {
+        double precio = 5.0 * Math.Pow(2.5, (int)tier);
         return (long)Math.Max(1, Math.Floor(precio));
     }
 }

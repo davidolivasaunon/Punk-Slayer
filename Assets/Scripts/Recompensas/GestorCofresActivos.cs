@@ -43,6 +43,9 @@ public class GestorCofresActivos : MonoBehaviour
         new EntradaRecompensa { tipo = TipoRecompensaAtencion.Llave,     cantidadBase = 1 },
     };
 
+    [Header("Iconos de premio (los cablea el menú 'Cablear iconos de loot')")]
+    [SerializeField] private IconosRecompensaAtencion iconos = new IconosRecompensaAtencion();
+
     [Header("Colores de la imagen de recompensa por estado")]
     [SerializeField] private Color colorContando = new Color(1f, 1f, 1f, 0.45f);   // atenuada
     [SerializeField] private Color colorDisponible = Color.white;
@@ -59,7 +62,15 @@ public class GestorCofresActivos : MonoBehaviour
 
     // ── Estado persistente ──────────────────────────────────────────────────────
     private CofresActivosSaveData datos = new CofresActivosSaveData();
+
+    // ANTI-WIPE (patrón de GestorEquipoDios/GestorInvestigacion): true cuando el
+    // estado en memoria es AUTORITATIVO (se cargó de un save o se confirmó jugador
+    // nuevo). Mientras sea false, GameManager.ConstruirSaveData NO lo vuelca:
+    // preserva el del guardado previo en vez de escribir el default (etapa 0).
+    public bool EstadoCargado { get; private set; }
+
     private static CofresActivosSaveData estadoPendiente;   // store si el singleton aún no existe al cargar
+    private static bool _hayConfirmacionPendiente;
 
     private float tempReset;
 
@@ -77,6 +88,13 @@ public class GestorCofresActivos : MonoBehaviour
         {
             datos = Clonar(estadoPendiente);
             estadoPendiente = null;
+            EstadoCargado = true;
+            _hayConfirmacionPendiente = false;
+        }
+        else if (_hayConfirmacionPendiente)
+        {
+            EstadoCargado = true;
+            _hayConfirmacionPendiente = false;
         }
     }
 
@@ -107,12 +125,22 @@ public class GestorCofresActivos : MonoBehaviour
     public static void AplicarEstadoCargado(CofresActivosSaveData data)
     {
         if (Instance != null) Instance.ImportarEstado(data);
-        else estadoPendiente = Clonar(data);
+        else { estadoPendiente = Clonar(data); _hayConfirmacionPendiente = false; }
+    }
+
+    // Confirma que el estado ACTUAL en memoria es autoritativo (jugador nuevo /
+    // cuenta sin partida previa). Si el singleton aún no existe, se confirma en Awake.
+    public static void ConfirmarEstadoCargado()
+    {
+        if (Instance != null) Instance.EstadoCargado = true;
+        else if (estadoPendiente == null) _hayConfirmacionPendiente = true;
     }
 
     public void ImportarEstado(CofresActivosSaveData data)
     {
         datos = Clonar(data);
+        // El estado en memoria pasa a ser AUTORITATIVO: ya se puede persistir.
+        EstadoCargado = true;
         ComprobarResetDiario();
         RefrescarUI();
     }
@@ -213,6 +241,8 @@ public class GestorCofresActivos : MonoBehaviour
     {
         if (raiz == null) return;
 
+        AplicarIconoEtapa();
+
         if (TodoReclamadoHoy())
         {
             if (pulsadorRecompensa != null) pulsadorRecompensa.enabled = false;
@@ -232,11 +262,8 @@ public class GestorCofresActivos : MonoBehaviour
         {
             if (pulsadorRecompensa != null) pulsadorRecompensa.enabled = true;   // solo la imagen late
             if (imagenRecompensa != null) imagenRecompensa.color = colorDisponible;
-            if (textoCuenta != null)
-            {
-                textoCuenta.color = new Color(0.96f, 0.82f, 0.30f);
-                textoCuenta.text = "¡Reclama!";
-            }
+            // Disponible: sin texto — el latido de la imagen ya lo comunica.
+            if (textoCuenta != null) textoCuenta.text = "";
         }
         else
         {
@@ -248,6 +275,17 @@ public class GestorCofresActivos : MonoBehaviour
                 textoCuenta.text = FormatearTiempo(DuracionEtapa(datos.etapaActual) - (float)datos.segundosActivosAcumulados);
             }
         }
+    }
+
+    // Pone en la imagen del marco el icono del premio de la etapa en curso (si hay
+    // arte). Con todo reclamado se queda el de la última etapa, atenuado.
+    private void AplicarIconoEtapa()
+    {
+        if (imagenRecompensa == null || NumCofres == 0) return;
+
+        int etapa = Mathf.Min(datos.etapaActual, NumCofres - 1);
+        Sprite arte = iconos != null ? iconos.SpriteDe(RecompensaEtapa(etapa)) : null;
+        if (arte != null) imagenRecompensa.sprite = arte;
     }
 
     // Refresca el texto que corre cada frame (la cuenta atrás del cofre o la de mañana).

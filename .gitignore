@@ -47,3 +47,7 @@ sysinfo.txt
 *.sln
 # Volcados de depuración locales
 DumpInventario.txt
+
+# Copias de recuperación que crea Unity tras un cierre forzoso
+Assets/_Recovery/
+Assets/_Recovery.meta

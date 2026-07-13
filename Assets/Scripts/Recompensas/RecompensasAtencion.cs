@@ -37,6 +37,14 @@ public class EntradaRecompensa
     [Tooltip("Multiplicador global de la cantidad (los cofres lo usan para escalar por etapa).")]
     public double multiplicador = 1;
 
+    [Header("Escalado ligado a fuente (cadena de cofres)")]
+    [Tooltip("Si está marcado, ignora cantidadBase/cantidadPorPiso y la cantidad se liga a su fuente natural:\n" +
+             "· Chatarra → valor de venta medio del botín de UNA run de la mazmorra de equipo a tu mejor nivel.\n" +
+             "· Núcleos → drop de UNA run del Nexo a tu mejor nivel.\n" +
+             "· Esquirlas → lo que daría UNA Purga con tu piso máximo (si aún no daría nada, cae a Oro).\n" +
+             "El resultado se escala con 'multiplicador' (0.5 = media run/Purga).")]
+    public bool ligarAFuente = false;
+
     [Header("Solo tipo Equipo")]
     [Tooltip("Rareza de la pieza de equipo a soltar (el slot es aleatorio; el nivel = piso máx).")]
     public TierEquipo tierEquipo = TierEquipo.Tier2;
@@ -51,6 +59,45 @@ public class EntradaRecompensa
     public double buffMultiplicador = 2.0;
     [Tooltip("Duración del buff en segundos.")]
     public float buffSegundos = 180f;
+}
+
+// Mapeo icono-por-premio compartido por las dos mecánicas (popup fugaz y cofres).
+// Los sprites los asigna el menú "Punk Slayer/Recompensas/Cablear iconos de loot"
+// (lee los PNG de Assets/UI/Loot) o a mano en el Inspector.
+[Serializable]
+public class IconosRecompensaAtencion
+{
+    public Sprite oro;
+    public Sprite chatarra;
+    public Sprite nucleos;
+    public Sprite esquirlas;
+    public Sprite habilidad;
+    public Sprite equipo;
+    public Sprite buffOro;
+    public Sprite buffDano;
+    public Sprite llaveEquipo;
+    public Sprite llaveNucleos;
+
+    // Sprite del premio de una entrada (null si no hay arte para ese premio).
+    // Llave sin mazmorra fija ("" = al azar) enseña la de equipo como genérica.
+    public Sprite SpriteDe(EntradaRecompensa e)
+    {
+        if (e == null) return null;
+        switch (e.tipo)
+        {
+            case TipoRecompensaAtencion.Oro:                return oro;
+            case TipoRecompensaAtencion.Chatarra:           return chatarra;
+            case TipoRecompensaAtencion.Nucleos:            return nucleos;
+            case TipoRecompensaAtencion.Esquirlas:          return esquirlas;
+            case TipoRecompensaAtencion.HabilidadAleatoria: return habilidad;
+            case TipoRecompensaAtencion.Equipo:             return equipo;
+            case TipoRecompensaAtencion.Buff:
+                return e.buffTipo == TipoBuff.Dano ? buffDano : buffOro;
+            case TipoRecompensaAtencion.Llave:
+                return e.idMazmorraLlave == ControladorMazmorra.ID_NUCLEOS ? llaveNucleos : llaveEquipo;
+        }
+        return null;
+    }
 }
 
 // Resolutor sin estado: otorga una recompensa y tira de la tabla ponderada.
@@ -74,6 +121,12 @@ public static class RecompensasAtencion
             tipo = TipoRecompensaAtencion.Oro; // fallback
         }
 
+        // Esquirlas ligadas a fuente: si una Purga ahora mismo no daría ninguna
+        // (piso por debajo del mínimo), cae a Oro para que el cofre no salga vacío.
+        if (tipo == TipoRecompensaAtencion.Esquirlas && e.ligarAFuente &&
+            gm.CalcularEsquirlasGanadasPorPurga() < 1)
+            tipo = TipoRecompensaAtencion.Oro;
+
         int pisoMax = Mathf.Max(1, gm.nivelMaximoDesbloqueado);
 
         switch (tipo)
@@ -88,19 +141,29 @@ public static class RecompensasAtencion
             }
             case TipoRecompensaAtencion.Chatarra:
             {
-                long cantidad = ClampLong((e.cantidadBase + e.cantidadPorPiso * pisoMax) * mult);
+                double bruta = e.ligarAFuente
+                    ? ChatarraDeUnaRunEquipo()
+                    : e.cantidadBase + e.cantidadPorPiso * pisoMax;
+                long cantidad = ClampLong(bruta * mult);
                 gm.AnadirChatarra(cantidad);
                 return "+" + gm.FormatearNumero(cantidad) + " Chatarra";
             }
             case TipoRecompensaAtencion.Nucleos:
             {
-                long cantidad = ClampLong((e.cantidadBase + e.cantidadPorPiso * pisoMax) * mult);
+                double bruta = e.cantidadBase + e.cantidadPorPiso * pisoMax;
+                if (e.ligarAFuente && ControladorMazmorra.Instance != null)
+                    bruta = ControladorMazmorra.Instance.PreviewNucleos(
+                        ControladorMazmorra.ID_NUCLEOS, NivelMazmorra(ControladorMazmorra.ID_NUCLEOS));
+                long cantidad = ClampLong(bruta * mult);
                 gm.AnadirNucleos(cantidad);
                 return "+" + gm.FormatearNumero(cantidad) + " Núcleos";
             }
             case TipoRecompensaAtencion.Esquirlas:
             {
-                long cantidad = ClampLong((e.cantidadBase + e.cantidadPorPiso * pisoMax) * mult);
+                double bruta = e.ligarAFuente
+                    ? gm.CalcularEsquirlasGanadasPorPurga()
+                    : e.cantidadBase + e.cantidadPorPiso * pisoMax;
+                long cantidad = ClampLong(bruta * mult);
                 gm.AnadirEsquirlasSagradas(cantidad);
                 return "+" + gm.FormatearNumero(cantidad) + " Esquirlas";
             }
@@ -143,6 +206,33 @@ public static class RecompensasAtencion
         GestorEquipoDios.Instance.AnadirAlInventario(item);
         GestorEquipoDios.Instance.NotificarDrop(item);
         return "¡Equipo nuevo!";
+    }
+
+    // Mejor nivel superado (mínimo 1) de una mazmorra, para valorar recompensas
+    // ligadas a fuente. Si no hay controlador/estado, vale 1 (nivel de entrada).
+    private static int NivelMazmorra(string id)
+    {
+        EstadoMazmorra estado = ControladorMazmorra.Instance != null
+            ? ControladorMazmorra.Instance.ObtenerEstado(id)
+            : null;
+        return Math.Max(1, estado != null ? estado.nivelSuperado : 1);
+    }
+
+    // Valor de venta ESPERADO (en chatarra) del botín de UNA run de la mazmorra de
+    // equipo a tu mejor nivel: piezas medias × precio medio por pieza según la tabla
+    // de drops real (con boost de superjefe). Así la recompensa del cofre queda
+    // balanceada por construcción con lo que da esa mazmorra.
+    private static double ChatarraDeUnaRunEquipo()
+    {
+        int nivel = NivelMazmorra(ControladorMazmorra.ID_EQUIPO);
+        int piso = GeneradorJefeMazmorra.PisoEquivalente(nivel);
+
+        double precioMedio = 0;
+        foreach (var kv in TablaDropsEquipo.ProbabilidadesPorTier(piso, esSuperjefe: true))
+            precioMedio += kv.Value / 100.0 * TablaDropsEquipo.PrecioVentaTier(kv.Key);
+
+        double piezasMedias = (ControladorMazmorra.PIEZAS_MIN + ControladorMazmorra.PIEZAS_MAX) / 2.0;
+        return piezasMedias * precioMedio;
     }
 
     // Mazmorra cuya llave se entrega: la configurada en la entrada o, si va vacía,
