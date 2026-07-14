@@ -656,6 +656,19 @@ public class ActiveSkillManager : MonoBehaviour
         return ObtenerEfectoRestante(tipo) > 0f;
     }
 
+    // true si la recompensa "habilidad aleatoria" tiene alguna candidata desbloqueada
+    // (no Purga). Consulta SIN efectos: sirve para prever su fallback a Oro (icono).
+    public bool HayHabilidadGratisCandidata()
+    {
+        for (int i = 0; i < habilidadesAMostrar.Count; i++)
+        {
+            TipoHabilidadActiva tipo = habilidadesAMostrar[i];
+            if (tipo == TipoHabilidadActiva.PurgaSagrada) continue;
+            if (EstaDesbloqueada(tipo)) return true;
+        }
+        return false;
+    }
+
     // Recompensa "activar habilidad aleatoria" (popup fugaz de atención): elige una
     // habilidad DESBLOQUEADA (excluye la Purga Sagrada, que es de prestigio) y la
     // lanza GRATIS ignorando su cooldown. Prueba varias por si alguna no es usable

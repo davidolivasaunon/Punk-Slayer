@@ -278,13 +278,18 @@ public class GestorCofresActivos : MonoBehaviour
     }
 
     // Pone en la imagen del marco el icono del premio de la etapa en curso (si hay
-    // arte). Con todo reclamado se queda el de la última etapa, atenuado.
+    // arte). Con todo reclamado se queda el de la última etapa, atenuado. El icono se
+    // elige con el tipo PREVISTO (mismos fallbacks a Oro que Otorgar) para no anunciar
+    // mecánicas aún bloqueadas cuando el cofre realmente dará oro.
     private void AplicarIconoEtapa()
     {
         if (imagenRecompensa == null || NumCofres == 0) return;
 
         int etapa = Mathf.Min(datos.etapaActual, NumCofres - 1);
-        Sprite arte = iconos != null ? iconos.SpriteDe(RecompensaEtapa(etapa)) : null;
+        EntradaRecompensa rec = RecompensaEtapa(etapa);
+        Sprite arte = iconos != null
+            ? iconos.SpriteDe(rec, RecompensasAtencion.TipoPrevisto(rec, gameManager, activeSkillManager))
+            : null;
         if (arte != null) imagenRecompensa.sprite = arte;
     }
 

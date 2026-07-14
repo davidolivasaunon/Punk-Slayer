@@ -226,11 +226,14 @@ public class GestorRecompensaFugaz : MonoBehaviour
     {
         if (estado != Estado.Visible) return;
 
-        string etq = RecompensasAtencion.Otorgar(recompensaPendiente, gameManager, activeSkillManager);
+        TipoRecompensaAtencion tipoReal;
+        string etq = RecompensasAtencion.Otorgar(recompensaPendiente, gameManager, activeSkillManager,
+                                                 out tipoReal);
 
         // Revelación: la baliza desaparece y se descubre el premio (icono + etiqueta)
-        // mientras sube y se desvanece.
-        Sprite arte = iconos != null ? iconos.SpriteDe(recompensaPendiente) : null;
+        // mientras sube y se desvanece. El icono es el del premio REALMENTE entregado
+        // (los fallbacks de Otorgar pueden convertir la tirada en Oro).
+        Sprite arte = iconos != null ? iconos.SpriteDe(recompensaPendiente, tipoReal) : null;
         if (fondo != null) fondo.enabled = false;
         if (iconoImg != null)
         {

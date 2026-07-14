@@ -82,8 +82,17 @@ public class IconosRecompensaAtencion
     // Llave sin mazmorra fija ("" = al azar) enseña la de equipo como genérica.
     public Sprite SpriteDe(EntradaRecompensa e)
     {
+        return e != null ? SpriteDe(e, e.tipo) : null;
+    }
+
+    // Variante con el tipo REALMENTE entregado: los fallbacks de Otorgar pueden
+    // convertir la entrada en Oro (habilidad sin desbloquear, Purga a cero...) y el
+    // icono debe enseñar lo que se da, no lo que la tabla pedía. Buff/Llave siguen
+    // leyendo su subtipo de la entrada.
+    public Sprite SpriteDe(EntradaRecompensa e, TipoRecompensaAtencion tipoReal)
+    {
         if (e == null) return null;
-        switch (e.tipo)
+        switch (tipoReal)
         {
             case TipoRecompensaAtencion.Oro:                return oro;
             case TipoRecompensaAtencion.Chatarra:           return chatarra;
@@ -107,6 +116,17 @@ public static class RecompensasAtencion
     // 'skills' puede ser null (entonces HabilidadAleatoria cae a Oro).
     public static string Otorgar(EntradaRecompensa e, GameManager gm, ActiveSkillManager skills)
     {
+        TipoRecompensaAtencion ignorado;
+        return Otorgar(e, gm, skills, out ignorado);
+    }
+
+    // Variante que informa del tipo REALMENTE entregado (los fallbacks internos pueden
+    // acabar dando Oro): el llamante debe elegir el icono del feedback con ese tipo,
+    // no con e.tipo, para no enseñar mecánicas aún bloqueadas.
+    public static string Otorgar(EntradaRecompensa e, GameManager gm, ActiveSkillManager skills,
+                                 out TipoRecompensaAtencion tipoOtorgado)
+    {
+        tipoOtorgado = e != null ? e.tipo : TipoRecompensaAtencion.Oro;
         if (e == null || gm == null) return "";
 
         TipoRecompensaAtencion tipo = e.tipo;
@@ -127,6 +147,7 @@ public static class RecompensasAtencion
             gm.CalcularEsquirlasGanadasPorPurga() < 1)
             tipo = TipoRecompensaAtencion.Oro;
 
+        tipoOtorgado = tipo;
         int pisoMax = Mathf.Max(1, gm.nivelMaximoDesbloqueado);
 
         switch (tipo)
@@ -176,7 +197,7 @@ public static class RecompensasAtencion
                 return prefijo + NombreLlave(idMazmorra);
             }
             case TipoRecompensaAtencion.Equipo:
-                return OtorgarEquipo(e, gm);
+                return OtorgarEquipo(e, gm, ref tipoOtorgado);
             case TipoRecompensaAtencion.Buff:
             {
                 if (GestorBuffs.Instance != null)
@@ -187,12 +208,36 @@ public static class RecompensasAtencion
         return "";
     }
 
+    // Tipo que 'e' ENTREGARÍA ahora mismo, aplicando los mismos fallbacks a Oro que
+    // Otorgar pero SIN efectos secundarios. Para iconos que se enseñan por adelantado
+    // (cadena de cofres); al reclamar, el out de Otorgar es la verdad exacta.
+    public static TipoRecompensaAtencion TipoPrevisto(EntradaRecompensa e, GameManager gm,
+                                                      ActiveSkillManager skills)
+    {
+        if (e == null) return TipoRecompensaAtencion.Oro;
+
+        if (e.tipo == TipoRecompensaAtencion.HabilidadAleatoria &&
+            (skills == null || !skills.HayHabilidadGratisCandidata()))
+            return TipoRecompensaAtencion.Oro;
+
+        if (e.tipo == TipoRecompensaAtencion.Esquirlas && e.ligarAFuente &&
+            gm != null && gm.CalcularEsquirlasGanadasPorPurga() < 1)
+            return TipoRecompensaAtencion.Oro;
+
+        if (e.tipo == TipoRecompensaAtencion.Equipo && GestorEquipoDios.Instance == null)
+            return TipoRecompensaAtencion.Oro;
+
+        return e.tipo;
+    }
+
     // Genera una pieza de equipo del tier indicado (slot aleatorio, nivel = piso máx),
     // la mete al inventario y enciende el aviso de botín nuevo. Si no se puede, cae a Oro.
-    private static string OtorgarEquipo(EntradaRecompensa e, GameManager gm)
+    private static string OtorgarEquipo(EntradaRecompensa e, GameManager gm,
+                                        ref TipoRecompensaAtencion tipoOtorgado)
     {
         if (GestorEquipoDios.Instance == null)
         {
+            tipoOtorgado = TipoRecompensaAtencion.Oro;
             double oro = gm.OroDeUnEnemigoPisoActual() * 30;
             gm.AnadirOro(oro < 1 ? 1 : oro);
             return "+" + gm.FormatearNumero(oro) + " ₵";
