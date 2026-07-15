@@ -23,11 +23,21 @@ public class UIArena : MonoBehaviour
     [Header("Pestaña Arena (pantalla 1)")]
     [SerializeField] private GameObject panelArena;        // la pestaña en sí
     [SerializeField] private GameObject popupRaiz;         // todo el popup (botón salir)
-    [SerializeField] private TextMeshProUGUI textoMiPuesto;  // "Tu puesto: #5 · 1023 pts"
+    [SerializeField] private TextMeshProUGUI textoMiPuesto;  // "Tu puesto: #5 · 1023 pts" (pill antigua, opcional)
     [SerializeField] private TextMeshProUGUI textoCombates;  // "3/5"
     [SerializeField] private Button botonPelear;           // abre el popup de selección
     [SerializeField] private Button botonRefrescar;        // opcional
     [SerializeField] private Button botonSalir;            // cierra todo el popup
+
+    [Header("Tarjeta 'Tu puesto' (fija sobre el ranking; la monta el menú Punk Slayer/Arena)")]
+    // Si la tarjeta está cableada, tu fila deja de añadirse al final del scroll:
+    // vives siempre en la tarjeta (y resaltado en la lista si entras en el top).
+    [SerializeField] private GameObject tarjetaMiPuesto;
+    [SerializeField] private TextMeshProUGUI textoMiPuestoNum; // "#27"
+    [SerializeField] private TextMeshProUGUI textoMiNombre;
+    [SerializeField] private TextMeshProUGUI textoMiPoder;     // "Poder 1.2M"
+    [SerializeField] private TextMeshProUGUI textoMiPuntos;    // "1000 pts"
+    [SerializeField] private Image imagenMiAvatar;
 
     [Header("Ranking de arena")]
     [SerializeField] private Transform contenedorRanking;  // Content del ScrollView
@@ -39,7 +49,9 @@ public class UIArena : MonoBehaviour
     [Header("Selección de rival (pantalla 2)")]
     [SerializeField] private GameObject panelSeleccionRival;
     [SerializeField] private Transform contenedorRivales;
-    [SerializeField] private UIFilaRivalArena prefabFilaRival;
+    [Tooltip("Reutiliza el MISMO prefab de fila del ranking: los rivales se ven idénticos " +
+             "(puesto, avatar, nombre, poder, pts). La fila entera pelea al tocarla.")]
+    [SerializeField] private UIFilaRanking prefabFilaRival;
     [SerializeField] private GameObject textoCargandoRivales;
     [SerializeField] private GameObject textoVacioRivales;
     [SerializeField] private Button botonCerrarSeleccion;
@@ -62,7 +74,7 @@ public class UIArena : MonoBehaviour
     [SerializeField] private FichaCombatiente fichaRivalPorDefecto;
 
     private ResultadoArena resultadoPendiente; // resultado a pintar tras la animación
-    private readonly List<UIFilaRivalArena> filasRival = new List<UIFilaRivalArena>();
+    private readonly List<UIFilaRanking> filasRival = new List<UIFilaRanking>();
     private List<GestorRankingArena.EntradaArena> rivalesCacheados = null;
     private int tokenRanking = 0;
     private int tokenRivales = 0;
@@ -72,6 +84,9 @@ public class UIArena : MonoBehaviour
     {
         if (controlador == null) controlador = FindAnyObjectByType<ControladorArena>();
         if (gameManager == null) gameManager = FindAnyObjectByType<GameManager>();
+
+        // El nick puede ser larguísimo: una línea con elipsis en la tarjeta fija.
+        UIFilaRanking.SinDesbordes(textoMiNombre);
 
         if (botonPelear != null) botonPelear.onClick.AddListener(AbrirSeleccion);
         if (botonRefrescar != null) botonRefrescar.onClick.AddListener(Refrescar);
@@ -145,12 +160,37 @@ public class UIArena : MonoBehaviour
 
     private async System.Threading.Tasks.Task RefrescarMiPuesto()
     {
-        if (GestorRankingArena.Instance == null || textoMiPuesto == null) return;
+        if (GestorRankingArena.Instance == null) return;
         var mia = await GestorRankingArena.Instance.ObtenerMiEntrada();
-        if (mia.HasValue)
-            textoMiPuesto.text = $"Tu puesto: #{mia.Value.puesto}  ·  {(long)mia.Value.rating} pts";
-        else
-            textoMiPuesto.text = "Aún no estás en la arena";
+
+        // Pill antigua (se mantiene por si la tarjeta no está montada).
+        if (textoMiPuesto != null)
+        {
+            textoMiPuesto.text = mia.HasValue
+                ? $"Tu puesto: #{mia.Value.puesto}  ·  {(long)mia.Value.rating} pts"
+                : "Aún no estás en la arena";
+        }
+
+        // Tarjeta fija: puesto/nombre/pts del leaderboard; poder y avatar LOCALES
+        // (siempre al día, aunque el snapshot subido sea más viejo).
+        if (textoMiPuestoNum != null) textoMiPuestoNum.text = mia.HasValue ? $"#{mia.Value.puesto}" : "—";
+        if (textoMiNombre != null)
+            textoMiNombre.text = mia.HasValue ? UIFilaRanking.AcortarNick(mia.Value.nombre) : "Tú";
+        if (textoMiPuntos != null) textoMiPuntos.text = mia.HasValue ? $"{(long)mia.Value.rating} pts" : "Sin ranking";
+        if (textoMiPoder != null) textoMiPoder.text = PoderPropio();
+        if (imagenMiAvatar != null)
+        {
+            Sprite sp = ResolverIconoAvatar(PerfilJugador.Instance != null ? PerfilJugador.Instance.AvatarId : "");
+            imagenMiAvatar.sprite = sp;
+            imagenMiAvatar.enabled = sp != null;
+        }
+    }
+
+    // "Poder 1.2M" con el equipo actual (o "" si no hay gestor de equipo).
+    private string PoderPropio()
+    {
+        if (GestorEquipoDios.Instance == null) return "";
+        return "Poder " + Fmt(GestorEquipoDios.Instance.CalcularPoderEquipo());
     }
 
     // ─── Ranking de arena (pantalla 1) ───────────────────────────────────────
@@ -172,10 +212,11 @@ public class UIArena : MonoBehaviour
 
         if (miToken != tokenRanking) return; // entró otro refresco
 
-        // Si el jugador local no está dentro del top visible, añade su fila al final.
+        // Sin tarjeta fija (montaje antiguo): si no estás en el top visible, tu fila
+        // se añade al final. Con la tarjeta, tú ya vives siempre encima de la lista.
         bool yoEnTop = false;
         foreach (var e in top) { if (e.esYo) { yoEnTop = true; break; } }
-        if (!yoEnTop && miEntrada.HasValue) top.Add(miEntrada.Value);
+        if (tarjetaMiPuesto == null && !yoEnTop && miEntrada.HasValue) top.Add(miEntrada.Value);
 
         LimpiarHijos(contenedorRanking);
         if (textoCargandoRanking != null) textoCargandoRanking.SetActive(false);
@@ -184,12 +225,15 @@ public class UIArena : MonoBehaviour
         {
             foreach (var e in top)
             {
-                // Mi fila usa mi avatar local (lo más actual); el resto, el del snapshot.
+                // Mi fila usa mis datos locales (lo más actual); el resto, su snapshot.
                 string idAvatar = e.esYo
                     ? (PerfilJugador.Instance != null ? PerfilJugador.Instance.AvatarId : "")
                     : (e.snapshot != null ? e.snapshot.avatarId : "");
+                string poder = e.esYo
+                    ? PoderPropio()
+                    : (e.snapshot != null && e.snapshot.poder > 0 ? "Poder " + Fmt(e.snapshot.poder) : "");
                 UIFilaRanking fila = Instantiate(prefabFilaRanking, contenedorRanking);
-                fila.Configurar(e.puesto, e.nombre, $"{(long)e.rating} pts", e.esYo, ResolverIconoAvatar(idAvatar));
+                fila.Configurar(e.puesto, e.nombre, $"{(long)e.rating} pts", e.esYo, ResolverIconoAvatar(idAvatar), poder);
             }
         }
 
@@ -244,12 +288,18 @@ public class UIArena : MonoBehaviour
         int idx = 0;
         for (; idx < opciones.Count; idx++)
         {
-            UIFilaRivalArena fila = ObtenerFilaRival(idx);
+            UIFilaRanking fila = ObtenerFilaRival(idx);
             if (fila == null) continue;
 
             GestorRankingArena.EntradaArena rival = opciones[idx]; // captura por valor
-            fila.Configurar(rival, gameManager, () => Pelear(rival));
-            fila.SetInteractable(puede);
+
+            // Misma info y formato que el ranking: puesto, avatar, nombre, poder, pts.
+            string idAvatar = rival.snapshot != null ? rival.snapshot.avatarId : "";
+            string poder = rival.snapshot != null && rival.snapshot.poder > 0
+                ? "Poder " + Fmt(rival.snapshot.poder) : "";
+            fila.Configurar(rival.puesto, rival.nombre, $"{(long)rival.rating} pts",
+                            rival.esYo, ResolverIconoAvatar(idAvatar), poder);
+            fila.ConfigurarBotonPelear(() => Pelear(rival), puede);
         }
 
         for (int i = idx; i < filasRival.Count; i++)
@@ -258,7 +308,7 @@ public class UIArena : MonoBehaviour
         if (textoVacioRivales != null) textoVacioRivales.SetActive(opciones.Count == 0);
     }
 
-    private UIFilaRivalArena ObtenerFilaRival(int idx)
+    private UIFilaRanking ObtenerFilaRival(int idx)
     {
         if (prefabFilaRival == null || contenedorRivales == null) return null;
 
@@ -268,7 +318,7 @@ public class UIArena : MonoBehaviour
             return filasRival[idx];
         }
 
-        UIFilaRivalArena nueva = Instantiate(prefabFilaRival, contenedorRivales);
+        UIFilaRanking nueva = Instantiate(prefabFilaRival, contenedorRivales);
         nueva.gameObject.SetActive(true);
         filasRival.Add(nueva);
         return nueva;

@@ -32,9 +32,11 @@ public class ControladorArena : MonoBehaviour
 
     // ─── Constantes de balance ───────────────────────────────────────────────
     public const int MAX_COMBATES_ARENA = 5;   // combates diarios
-    public const int RANGO_VECINOS = 5;        // hasta 5 por encima y 5 por debajo
-    private const int OPCIONES_ARRIBA = 2;     // rivales propuestos por encima
-    private const int OPCIONES_ABAJO = 2;      // rivales propuestos por debajo
+    // Pedimos 6 por lado para que, si estás en un extremo del ranking, el otro lado
+    // pueda cubrir los 6 rivales por sí solo (rellenado en ObtenerOpciones).
+    public const int RANGO_VECINOS = 6;        // hasta 6 por encima y 6 por debajo
+    private const int OPCIONES_ARRIBA = 3;     // rivales propuestos por encima
+    private const int OPCIONES_ABAJO = 3;      // rivales propuestos por debajo
 
     // ─── Eventos para la UI ──────────────────────────────────────────────────
     public event Action<ResultadoArena> OnResultado;
@@ -146,6 +148,10 @@ public class ControladorArena : MonoBehaviour
         TomarHasta(resultado, abajo, OPCIONES_ABAJO);
         TomarHasta(resultado, abajo, total - resultado.Count);
         TomarHasta(resultado, arriba, total - resultado.Count);
+
+        // La SELECCIÓN es aleatoria (barajado arriba), pero se MUESTRAN en orden de
+        // ranking (puesto ascendente), como pidió el diseño.
+        resultado.Sort((a, b) => a.puesto.CompareTo(b.puesto));
 
         return resultado;
     }

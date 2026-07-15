@@ -28,7 +28,10 @@ public class UIFilaRivalArena : MonoBehaviour
     {
         alPelear = alPelearRival;
 
-        if (textoNombre != null) textoNombre.text = rival.nombre;
+        // Mismo trato que las filas del ranking: nick acotado y texto que se
+        // encoge con elipsis en vez de desbordar la tarjeta.
+        UIFilaRanking.SinDesbordes(textoNombre);
+        if (textoNombre != null) textoNombre.text = UIFilaRanking.AcortarNick(rival.nombre);
         if (textoPuesto != null) textoPuesto.text = "#" + rival.puesto;
 
         ArenaSnapshot s = rival.snapshot;
