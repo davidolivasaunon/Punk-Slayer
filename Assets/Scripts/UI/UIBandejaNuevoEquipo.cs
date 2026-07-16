@@ -41,8 +41,8 @@ public class UIBandejaNuevoEquipo : MonoBehaviour
     [SerializeField] private TextMeshProUGUI textoTotalVenta;     // "+540 Chatarra"
     [SerializeField] private GameObject panelConfirmarVenta;      // diálogo "¿Vender N?"
     [SerializeField] private TextMeshProUGUI textoConfirmarVenta;
-    [Tooltip("Desplegable \"Marcar hasta rareza\": se puebla solo con los tiers presentes en la bandeja.")]
-    [SerializeField] private TMP_Dropdown dropdownMarcarHasta;
+    [Tooltip("Fila de botones de rareza (#42, sustituye al desplegable): un toggle por tier presente en la bandeja. La crea Tools/Idle/Botones de rareza en venta.")]
+    [SerializeField] private UIBotonesRarezaVenta botonesRareza;
 
     [Header("Refs")]
     [SerializeField] private GameManager gameManager;
@@ -54,14 +54,7 @@ public class UIBandejaNuevoEquipo : MonoBehaviour
     private bool modoVentaMultiple;
     private readonly HashSet<ItemEquipo> marcadosVenta = new HashSet<ItemEquipo>();
 
-    private bool repoblandoDropdown;                                 // guarda para no disparar el callback al repoblar
-    private readonly List<TierEquipo> tiersDropdown = new List<TierEquipo>();
-
-    private void Awake()
-    {
-        if (dropdownMarcarHasta != null)
-            dropdownMarcarHasta.onValueChanged.AddListener(OnDropdownMarcarHasta);
-    }
+    private readonly List<TierEquipo> tiersPresentes = new List<TierEquipo>(); // buffer para los botones de rareza
 
     public void Abrir()
     {
@@ -168,75 +161,49 @@ public class UIBandejaNuevoEquipo : MonoBehaviour
         Refrescar();
     }
 
-    // Selector "Marcar hasta rareza X": deja marcadas EXACTAMENTE las piezas de tier
-    // ≤ tope (no equipadas). Reemplaza la selección actual (es un filtro, no suma).
-    public void MarcarHasta(TierEquipo tope)
+    // Botón de rareza (#42): alterna TODA esa rareza. Si todas sus piezas vendibles
+    // ya están marcadas, las desmarca; si no, las marca (aditivo entre rarezas).
+    public void MarcarRareza(TierEquipo tier)
     {
         if (!modoVentaMultiple || GestorEquipoDios.Instance == null) return;
-        marcadosVenta.Clear();
+
+        bool todasMarcadas = RarezaMarcada(tier);
         foreach (ItemEquipo it in GestorEquipoDios.Instance.DropsNuevos)
-            if (PuedeMarcar(it) && it.tier <= tope) marcadosVenta.Add(it);
+        {
+            if (!PuedeMarcar(it) || it.tier != tier) continue;
+            if (todasMarcadas) marcadosVenta.Remove(it);
+            else marcadosVenta.Add(it);
+        }
         CerrarConfirmacion();
         Refrescar();
     }
 
-    // Callback del TMP_Dropdown. El índice 0 es el texto guía ("Marcar hasta…") y no hace nada.
-    private void OnDropdownMarcarHasta(int index)
+    // ¿Están marcadas TODAS las piezas vendibles de esa rareza? (con al menos una)
+    private bool RarezaMarcada(TierEquipo tier)
     {
-        if (repoblandoDropdown) return;
-        if (index <= 0 || index - 1 >= tiersDropdown.Count) return;
+        if (GestorEquipoDios.Instance == null) return false;
 
-        MarcarHasta(tiersDropdown[index - 1]);
-        // Es un selector de acción, no un estado: vuelve al texto guía.
-        SeleccionarOpcionDropdown(0);
-    }
-
-    // Puebla el desplegable solo con los tiers presentes en la bandeja, en orden.
-    // Solo reconstruye si cambió el conjunto de rarezas (evita parpadeo en cada clic).
-    private void RepoblarDropdownMarcado()
-    {
-        if (dropdownMarcarHasta == null || GestorEquipoDios.Instance == null) return;
-
-        var presentes = new List<TierEquipo>();
+        bool hay = false;
         foreach (ItemEquipo it in GestorEquipoDios.Instance.DropsNuevos)
-            if (PuedeMarcar(it) && !presentes.Contains(it.tier)) presentes.Add(it.tier);
-        presentes.Sort((a, b) => ((int)a).CompareTo((int)b));
-
-        if (MismaLista(presentes, tiersDropdown)) return;
-
-        tiersDropdown.Clear();
-        tiersDropdown.AddRange(presentes);
-
-        var opciones = new List<string> { "Marcar hasta rareza…" };
-        foreach (TierEquipo t in tiersDropdown)
         {
-            string hex = ColorUtility.ToHtmlStringRGB(EquipoTextos.ColorDeTier(t));
-            opciones.Add($"Hasta <color=#{hex}>{EquipoTextos.EtiquetaTier(t)}</color>");
+            if (!PuedeMarcar(it) || it.tier != tier) continue;
+            hay = true;
+            if (!marcadosVenta.Contains(it)) return false;
         }
-
-        repoblandoDropdown = true;
-        dropdownMarcarHasta.ClearOptions();
-        dropdownMarcarHasta.AddOptions(opciones);
-        dropdownMarcarHasta.interactable = tiersDropdown.Count > 0;
-        repoblandoDropdown = false;
-        SeleccionarOpcionDropdown(0);
+        return hay;
     }
 
-    private static bool MismaLista(List<TierEquipo> a, List<TierEquipo> b)
+    // Repinta la fila de botones de rareza con los tiers presentes en la bandeja.
+    private void RefrescarBotonesRareza()
     {
-        if (a.Count != b.Count) return false;
-        for (int i = 0; i < a.Count; i++)
-            if (a[i] != b[i]) return false;
-        return true;
-    }
+        if (botonesRareza == null || GestorEquipoDios.Instance == null) return;
 
-    private void SeleccionarOpcionDropdown(int index)
-    {
-        if (dropdownMarcarHasta == null) return;
-        repoblandoDropdown = true;
-        dropdownMarcarHasta.SetValueWithoutNotify(index);
-        dropdownMarcarHasta.RefreshShownValue();
-        repoblandoDropdown = false;
+        tiersPresentes.Clear();
+        foreach (ItemEquipo it in GestorEquipoDios.Instance.DropsNuevos)
+            if (PuedeMarcar(it) && !tiersPresentes.Contains(it.tier)) tiersPresentes.Add(it.tier);
+        tiersPresentes.Sort((a, b) => ((int)a).CompareTo((int)b));
+
+        botonesRareza.Refrescar(tiersPresentes, RarezaMarcada, MarcarRareza);
     }
 
     public void MarcarNinguno()
@@ -329,7 +296,7 @@ public class UIBandejaNuevoEquipo : MonoBehaviour
             return;
         }
 
-        RepoblarDropdownMarcado();
+        RefrescarBotonesRareza();
 
         if (textoConteoVenta != null)
             textoConteoVenta.text = n == 1 ? "1 seleccionado" : $"{n} seleccionados";
