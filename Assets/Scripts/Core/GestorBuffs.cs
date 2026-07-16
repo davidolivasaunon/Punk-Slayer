@@ -53,26 +53,28 @@ public class GestorBuffs : MonoBehaviour
         if (Instance == this) Instance = null;
     }
 
-    // Activa (o mejora/extiende) un buff. Si ya hay uno del mismo tipo, se queda con el
-    // mayor multiplicador y la mayor duración restante (no se pisan a la baja).
+    // Activa o EXTIENDE un buff (#51): con uno del mismo tipo en marcha, la duración
+    // nueva se SUMA a su tiempo restante (un popup de +10 min sobre un cofre de 30
+    // deja 40, y al revés igual) y se conserva el mayor multiplicador. Sin buff
+    // activo, empieza uno nuevo desde ahora.
     public void ActivarBuff(TipoBuff tipo, double mult, float segundos)
     {
         if (mult <= 1.0 || segundos <= 0f) return;
 
         long ahora = DateTime.UtcNow.Ticks;
-        long fin = DateTime.UtcNow.AddSeconds(segundos).Ticks;
+        long extra = (long)(segundos * TimeSpan.TicksPerSecond);
 
         if (activos.TryGetValue(tipo, out BuffActivo prev) && prev.finTicks > ahora)
         {
             activos[tipo] = new BuffActivo
             {
                 mult = Math.Max(prev.mult, mult),
-                finTicks = Math.Max(prev.finTicks, fin)
+                finTicks = prev.finTicks + extra
             };
         }
         else
         {
-            activos[tipo] = new BuffActivo { mult = mult, finTicks = fin };
+            activos[tipo] = new BuffActivo { mult = mult, finTicks = ahora + extra };
         }
     }
 

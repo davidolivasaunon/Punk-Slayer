@@ -35,11 +35,11 @@ public class GestorCofresActivos : MonoBehaviour
     {
         new EntradaRecompensa { tipo = TipoRecompensaAtencion.Nucleos,   cantidadBase = 8,  cantidadPorPiso = 0.5 },
         new EntradaRecompensa { tipo = TipoRecompensaAtencion.Nucleos,   cantidadBase = 14, cantidadPorPiso = 0.8 },
-        new EntradaRecompensa { tipo = TipoRecompensaAtencion.Buff,      buffTipo = TipoBuff.Oro,  buffMultiplicador = 2, buffSegundos = 180 },
+        new EntradaRecompensa { tipo = TipoRecompensaAtencion.Buff,      buffTipo = TipoBuff.Oro,  buffMultiplicador = 2, buffSegundos = 1800 },
         new EntradaRecompensa { tipo = TipoRecompensaAtencion.Equipo,    tierEquipo = TierEquipo.Tier2 },
         new EntradaRecompensa { tipo = TipoRecompensaAtencion.Nucleos,   cantidadBase = 30, cantidadPorPiso = 1.5 },
         new EntradaRecompensa { tipo = TipoRecompensaAtencion.Equipo,    tierEquipo = TierEquipo.Tier3 },
-        new EntradaRecompensa { tipo = TipoRecompensaAtencion.Buff,      buffTipo = TipoBuff.Dano, buffMultiplicador = 2, buffSegundos = 300 },
+        new EntradaRecompensa { tipo = TipoRecompensaAtencion.Buff,      buffTipo = TipoBuff.Dano, buffMultiplicador = 2, buffSegundos = 1800 },
         new EntradaRecompensa { tipo = TipoRecompensaAtencion.Llave,     cantidadBase = 1 },
         // 9ª y última (decisión 2026-07-16): el premio gordo del día es un Ticket de Arena.
         new EntradaRecompensa { tipo = TipoRecompensaAtencion.TicketArena, cantidadBase = 1 },

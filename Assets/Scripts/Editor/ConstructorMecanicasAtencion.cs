@@ -409,6 +409,63 @@ public static class ConstructorMecanicasAtencion
                   $"Ticket de Arena ({dur.arraySize} etapas en total).");
     }
 
+    // ─────────────────────────────────────────────────────────────────────────
+    // BUFFS MÁS LARGOS (#51, decisión 2026-07-16): pone la duración nueva a TODAS
+    // las entradas de tipo Buff en la ESCENA — 30 min en la cadena de cofres y
+    // 10 min en el popup (que ahora SUMAN al buff activo en vez de sustituirlo,
+    // ver GestorBuffs.ActivarBuff). Reejecutable.
+    // ─────────────────────────────────────────────────────────────────────────
+    private const float BUFF_SEGUNDOS_COFRE = 1800f;
+    private const float BUFF_SEGUNDOS_POPUP = 600f;
+
+    [MenuItem("Punk Slayer/Recompensas/Actualizar duración de buffs (30min cofres, 10min popup)")]
+    public static void ActualizarDuracionBuffs()
+    {
+        int nPopup = PonerDuracionBuffs(BuscarComponente<GestorRecompensaFugaz>(), "tabla", BUFF_SEGUNDOS_POPUP);
+        int nCofre = PonerDuracionBuffs(BuscarComponente<GestorCofresActivos>(), "recompensasPorCofre", BUFF_SEGUNDOS_COFRE);
+
+        if (nPopup < 0 || nCofre < 0) return; // ya avisó por consola
+
+        EditorUtility.DisplayDialog("Duración de buffs",
+            $"Popup: {nPopup} buff(s) a {BUFF_SEGUNDOS_POPUP / 60:0} min.\n" +
+            $"Cofres: {nCofre} buff(s) a {BUFF_SEGUNDOS_COFRE / 60:0} min.\n" +
+            "Guarda la escena.", "Ok");
+    }
+
+    // Fija buffSegundos en todas las entradas Buff de la lista 'campoLista' del
+    // gestor. Devuelve cuántas tocó, o -1 si no encontró gestor/lista.
+    private static int PonerDuracionBuffs(Component mgr, string campoLista, float segundos)
+    {
+        if (mgr == null)
+        {
+            Debug.LogError($"[MecánicasAtención] No encontré el gestor con la lista '{campoLista}' en la escena.");
+            return -1;
+        }
+
+        SerializedObject so = new SerializedObject(mgr);
+        SerializedProperty lista = so.FindProperty(campoLista);
+        if (lista == null || !lista.isArray)
+        {
+            Debug.LogError($"[MecánicasAtención] '{mgr.GetType().Name}' no tiene la lista '{campoLista}'.");
+            return -1;
+        }
+
+        int n = 0;
+        for (int i = 0; i < lista.arraySize; i++)
+        {
+            SerializedProperty e = lista.GetArrayElementAtIndex(i);
+            if (e.FindPropertyRelative("tipo").enumValueIndex != (int)TipoRecompensaAtencion.Buff) continue;
+            e.FindPropertyRelative("buffSegundos").floatValue = segundos;
+            n++;
+        }
+        so.ApplyModifiedProperties();
+
+        EditorUtility.SetDirty(mgr);
+        EditorSceneManager.MarkSceneDirty(mgr.gameObject.scene);
+        Debug.Log($"[MecánicasAtención] {n} buff(s) de '{mgr.GetType().Name}' a {segundos}s.");
+        return n;
+    }
+
     // Añade el latido (PulsadorUI) al icono de "botín nuevo" (el cofre de abajo-izq del
     // panel del monstruo), para que llame la atención cuando aparece. Se lo pone al
     // 'objetoVisible' del UIBotonNuevoEquipo (lo que se muestra/oculta con los drops).
