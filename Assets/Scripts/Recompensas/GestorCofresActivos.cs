@@ -8,8 +8,8 @@ using UnityEngine.UI;
 // Una cadena de N recompensas al día. Cada una se desbloquea tras acumular X segundos
 // de juego ACTIVO (el temporizador solo corre con el juego abierto en primer plano; no
 // avanza offline). Cuando está disponible, la IMAGEN DE RECOMPENSA late y el jugador la
-// pulsa para recibir un premio CADA VEZ MAYOR. Las cuentas atrás crecen y suman ~1 h de
-// juego activo. Al completar las N del día, muestra la cuenta atrás hasta el reset
+// pulsa para recibir un premio CADA VEZ MAYOR. Las cuentas atrás crecen y suman ~70 min
+// de juego activo. Al completar las N del día, muestra la cuenta atrás hasta el reset
 // (medianoche UTC), como los intentos de mazmorra.
 //
 // El widget es un objeto REAL de la escena (persistente, editable, con arte): lo crea la
@@ -24,9 +24,9 @@ public class GestorCofresActivos : MonoBehaviour
     [SerializeField] private ActiveSkillManager activeSkillManager;
 
     [Header("Cadena de recompensas")]
-    [Tooltip("Segundos de juego ACTIVO para desbloquear cada recompensa (crecientes, ~1h en total).")]
+    [Tooltip("Segundos de juego ACTIVO para desbloquear cada recompensa (crecientes, ~70 min en total).")]
     [SerializeField]
-    private float[] duracionesSegundos = { 180f, 300f, 360f, 480f, 540f, 540f, 600f, 600f };
+    private float[] duracionesSegundos = { 180f, 300f, 360f, 480f, 540f, 540f, 600f, 600f, 600f };
 
     [Tooltip("Recompensa de cada etapa (misma longitud que las duraciones; crece por etapa). " +
              "Si hay menos entradas que etapas, se usa la última.")]
@@ -41,6 +41,8 @@ public class GestorCofresActivos : MonoBehaviour
         new EntradaRecompensa { tipo = TipoRecompensaAtencion.Equipo,    tierEquipo = TierEquipo.Tier3 },
         new EntradaRecompensa { tipo = TipoRecompensaAtencion.Buff,      buffTipo = TipoBuff.Dano, buffMultiplicador = 2, buffSegundos = 300 },
         new EntradaRecompensa { tipo = TipoRecompensaAtencion.Llave,     cantidadBase = 1 },
+        // 9ª y última (decisión 2026-07-16): el premio gordo del día es un Ticket de Arena.
+        new EntradaRecompensa { tipo = TipoRecompensaAtencion.TicketArena, cantidadBase = 1 },
     };
 
     [Header("Iconos de premio (los cablea el menú 'Cablear iconos de loot')")]

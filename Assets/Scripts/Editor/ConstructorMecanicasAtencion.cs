@@ -263,6 +263,152 @@ public static class ConstructorMecanicasAtencion
         p.objectReferenceValue = s;
     }
 
+    // ─────────────────────────────────────────────────────────────────────────
+    // LOOT RARO (decisión 2026-07-16): añade a la tabla del POPUP el Ticket de
+    // Arena y las DOS llaves de mazmorra como premios raros (1/50 cada uno), y a
+    // la cadena de cofres una 9ª etapa final con un Ticket de Arena (600s más).
+    // Edita los valores REALES de la escena. Reejecutable (idempotente): si las
+    // entradas ya existen solo recalcula sus pesos (por si ajustaste el resto).
+    // ─────────────────────────────────────────────────────────────────────────
+    private const float UNO_ENTRE = 50f;             // rareza objetivo: 1 de cada 50
+    private const float DURACION_COFRE_TICKET = 600f; // cuenta atrás de la 9ª etapa
+
+    [MenuItem("Punk Slayer/Recompensas/Añadir loot raro (tickets y llaves 1-50 + cofre 9)")]
+    public static void AnadirLootRaro()
+    {
+        GestorRecompensaFugaz popup = BuscarComponente<GestorRecompensaFugaz>();
+        if (popup != null) AjustarTablaPopup(popup);
+        else Debug.LogError("[MecánicasAtención] No encontré GestorRecompensaFugaz en la escena.");
+
+        GestorCofresActivos cofre = BuscarComponente<GestorCofresActivos>();
+        if (cofre != null) AnadirCofreTicket(cofre);
+        else Debug.LogError("[MecánicasAtención] No encontré GestorCofresActivos en la escena.");
+
+        if (popup != null && cofre != null)
+            EditorUtility.DisplayDialog("Loot raro",
+                "Popup: Ticket de Arena + Llave de Botín + Llave de Núcleos a 1/50 cada uno.\n" +
+                "Cofres: 9ª etapa final con 1 Ticket de Arena (" + DURACION_COFRE_TICKET + "s).\n" +
+                "Guarda la escena. Detalle de pesos en la consola.", "Ok");
+    }
+
+    private static void AjustarTablaPopup(GestorRecompensaFugaz popup)
+    {
+        SerializedObject so = new SerializedObject(popup);
+        SerializedProperty tabla = so.FindProperty("tabla");
+        if (tabla == null || !tabla.isArray)
+        {
+            Debug.LogError("[MecánicasAtención] El popup no tiene la lista 'tabla'.");
+            return;
+        }
+
+        // Asegura las tres entradas raras (las crea al final si faltan).
+        int iTicket = AsegurarEntrada(tabla, TipoRecompensaAtencion.TicketArena, null);
+        int iLlaveEq = AsegurarEntrada(tabla, TipoRecompensaAtencion.Llave, ControladorMazmorra.ID_EQUIPO);
+        int iLlaveNu = AsegurarEntrada(tabla, TipoRecompensaAtencion.Llave, ControladorMazmorra.ID_NUCLEOS);
+
+        // Peso para que CADA rara sea 1/UNO_ENTRE del total: w = S / (UNO_ENTRE - 3),
+        // con S = suma de pesos del resto de la tabla (leída de la escena, no de
+        // los defaults del código).
+        float suma = 0f;
+        for (int i = 0; i < tabla.arraySize; i++)
+        {
+            if (i == iTicket || i == iLlaveEq || i == iLlaveNu) continue;
+            suma += Mathf.Max(0f, tabla.GetArrayElementAtIndex(i).FindPropertyRelative("peso").floatValue);
+        }
+        if (suma <= 0f)
+        {
+            Debug.LogError("[MecánicasAtención] La tabla del popup no tiene pesos > 0; no ajusto las raras.");
+            return;
+        }
+
+        float w = suma / (UNO_ENTRE - 3f);
+        tabla.GetArrayElementAtIndex(iTicket).FindPropertyRelative("peso").floatValue = w;
+        tabla.GetArrayElementAtIndex(iLlaveEq).FindPropertyRelative("peso").floatValue = w;
+        tabla.GetArrayElementAtIndex(iLlaveNu).FindPropertyRelative("peso").floatValue = w;
+        so.ApplyModifiedProperties();
+
+        EditorUtility.SetDirty(popup);
+        EditorSceneManager.MarkSceneDirty(popup.gameObject.scene);
+        float total = suma + 3f * w;
+        Debug.Log($"[MecánicasAtención] Popup: raras a peso {w:0.###} cada una " +
+                  $"(resto {suma:0.###} → cada rara = {w / total:0.00%} ≈ 1/{total / w:0.#}).");
+    }
+
+    // Devuelve el índice de la entrada (tipo + llave concreta) o la crea al final.
+    // 'idLlave' solo aplica al tipo Llave; una Llave con id "" (al azar) NO cuenta
+    // como la entrada buscada: aquí queremos una por mazmorra concreta.
+    private static int AsegurarEntrada(SerializedProperty tabla, TipoRecompensaAtencion tipo, string idLlave)
+    {
+        for (int i = 0; i < tabla.arraySize; i++)
+        {
+            SerializedProperty e = tabla.GetArrayElementAtIndex(i);
+            if (e.FindPropertyRelative("tipo").enumValueIndex != (int)tipo) continue;
+            if (tipo == TipoRecompensaAtencion.Llave &&
+                e.FindPropertyRelative("idMazmorraLlave").stringValue != idLlave) continue;
+            return i;
+        }
+
+        tabla.arraySize++;
+        int idx = tabla.arraySize - 1;
+        SerializedProperty nueva = tabla.GetArrayElementAtIndex(idx);
+        // El elemento nuevo nace clonando al anterior: se fijan TODOS los campos
+        // que afectan a estos premios (el peso lo pone el llamante).
+        nueva.FindPropertyRelative("tipo").enumValueIndex = (int)tipo;
+        nueva.FindPropertyRelative("peso").floatValue = 0f;
+        nueva.FindPropertyRelative("cantidadBase").doubleValue = 1;
+        nueva.FindPropertyRelative("cantidadPorPiso").doubleValue = 0;
+        nueva.FindPropertyRelative("multiplicador").doubleValue = 1;
+        nueva.FindPropertyRelative("ligarAFuente").boolValue = false;
+        nueva.FindPropertyRelative("idMazmorraLlave").stringValue = idLlave ?? "";
+        Debug.Log($"[MecánicasAtención] Popup: creada entrada {tipo}" +
+                  (string.IsNullOrEmpty(idLlave) ? "" : $" ({idLlave})") + ".");
+        return idx;
+    }
+
+    private static void AnadirCofreTicket(GestorCofresActivos cofre)
+    {
+        SerializedObject so = new SerializedObject(cofre);
+        SerializedProperty dur = so.FindProperty("duracionesSegundos");
+        SerializedProperty recs = so.FindProperty("recompensasPorCofre");
+        if (dur == null || recs == null || !dur.isArray || !recs.isArray)
+        {
+            Debug.LogError("[MecánicasAtención] El cofre no tiene 'duracionesSegundos'/'recompensasPorCofre'.");
+            return;
+        }
+
+        // Idempotente: si la última recompensa ya es el Ticket, no duplica etapa.
+        bool yaEsta = recs.arraySize > 0 &&
+            recs.GetArrayElementAtIndex(recs.arraySize - 1).FindPropertyRelative("tipo").enumValueIndex
+                == (int)TipoRecompensaAtencion.TicketArena;
+
+        if (!yaEsta)
+        {
+            recs.arraySize++;
+            SerializedProperty nueva = recs.GetArrayElementAtIndex(recs.arraySize - 1);
+            nueva.FindPropertyRelative("tipo").enumValueIndex = (int)TipoRecompensaAtencion.TicketArena;
+            nueva.FindPropertyRelative("peso").floatValue = 1f; // los cofres no usan peso
+            nueva.FindPropertyRelative("cantidadBase").doubleValue = 1;
+            nueva.FindPropertyRelative("cantidadPorPiso").doubleValue = 0;
+            nueva.FindPropertyRelative("multiplicador").doubleValue = 1;
+            nueva.FindPropertyRelative("ligarAFuente").boolValue = false;
+            nueva.FindPropertyRelative("idMazmorraLlave").stringValue = "";
+        }
+
+        // El nº de etapas lo manda duracionesSegundos: se alarga hasta cubrir la
+        // lista de recompensas (la 9ª nace con DURACION_COFRE_TICKET).
+        while (dur.arraySize < recs.arraySize)
+        {
+            dur.arraySize++;
+            dur.GetArrayElementAtIndex(dur.arraySize - 1).floatValue = DURACION_COFRE_TICKET;
+        }
+        so.ApplyModifiedProperties();
+
+        EditorUtility.SetDirty(cofre);
+        EditorSceneManager.MarkSceneDirty(cofre.gameObject.scene);
+        Debug.Log($"[MecánicasAtención] Cofres: {(yaEsta ? "la última etapa ya era" : "añadida 9ª etapa")} " +
+                  $"Ticket de Arena ({dur.arraySize} etapas en total).");
+    }
+
     // Añade el latido (PulsadorUI) al icono de "botín nuevo" (el cofre de abajo-izq del
     // panel del monstruo), para que llame la atención cuando aparece. Se lo pone al
     // 'objetoVisible' del UIBotonNuevoEquipo (lo que se muestra/oculta con los drops).

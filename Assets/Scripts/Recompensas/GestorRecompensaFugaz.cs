@@ -43,6 +43,9 @@ public class GestorRecompensaFugaz : MonoBehaviour
     // Esquirlas van ligadas a su fuente (mejor nivel de mazmorra o Purga del piso máx).
     // En Esquirlas, cantidadBase solo alimenta el fallback a Oro pre-piso-100
     // (80 × 0.25 = oro de 20 enemigos, el mismo premio que la entrada de Oro).
+    // Las tres RARAS del final (llaves y ticket, decisión 2026-07-16) salen 1/50
+    // cada una: peso 0.36 ≈ 17/47 sobre la suma 17 del resto. El menú "Añadir
+    // loot raro" recalcula el peso exacto contra la tabla REAL de la escena.
     [SerializeField]
     private List<EntradaRecompensa> tabla = new List<EntradaRecompensa>
     {
@@ -53,6 +56,9 @@ public class GestorRecompensaFugaz : MonoBehaviour
         new EntradaRecompensa { tipo = TipoRecompensaAtencion.Buff,               peso = 1f, buffTipo = TipoBuff.Oro,  buffMultiplicador = 2, buffSegundos = 60 },
         new EntradaRecompensa { tipo = TipoRecompensaAtencion.Buff,               peso = 1f, buffTipo = TipoBuff.Dano, buffMultiplicador = 2, buffSegundos = 60 },
         new EntradaRecompensa { tipo = TipoRecompensaAtencion.Esquirlas,          peso = 1f, cantidadBase = 80, ligarAFuente = true, multiplicador = 0.25 },
+        new EntradaRecompensa { tipo = TipoRecompensaAtencion.Llave,              peso = 0.36f, cantidadBase = 1, idMazmorraLlave = ControladorMazmorra.ID_EQUIPO },
+        new EntradaRecompensa { tipo = TipoRecompensaAtencion.Llave,              peso = 0.36f, cantidadBase = 1, idMazmorraLlave = ControladorMazmorra.ID_NUCLEOS },
+        new EntradaRecompensa { tipo = TipoRecompensaAtencion.TicketArena,        peso = 0.36f, cantidadBase = 1 },
     };
 
     [Header("Iconos de premio, solo para la revelación (menú 'Cablear iconos de loot')")]
