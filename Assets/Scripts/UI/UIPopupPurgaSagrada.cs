@@ -21,6 +21,10 @@ public class UIPopupPurgaSagrada : MonoBehaviour
     [SerializeField] private Button botonCancelar;
     [SerializeField] private TextMeshProUGUI textoBotonConfirmar;
 
+    // Última preview pintada: el popup se repinta solo si cambia mientras está
+    // abierto (el piso máximo puede subir con el juego corriendo detrás).
+    private long previewVista = -1;
+
     private void Awake()
     {
         if (gameManager == null)
@@ -49,6 +53,17 @@ public class UIPopupPurgaSagrada : MonoBehaviour
         ActualizarContenido();
     }
 
+    // Este componente vive en un objeto siempre activo (el panel es un hijo), así
+    // que solo vigila cuando el popup está abierto de verdad.
+    private void Update()
+    {
+        if (gameManager == null || panelPopup == null || !panelPopup.activeInHierarchy)
+            return;
+
+        if (gameManager.CalcularEsquirlasGanadasPorPurga() != previewVista)
+            ActualizarContenido();
+    }
+
     public void Cerrar()
     {
         if (panelPopup != null)
@@ -61,6 +76,7 @@ public class UIPopupPurgaSagrada : MonoBehaviour
             return;
 
         long esquirlasGanadas = gameManager.CalcularEsquirlasGanadasPorPurga();
+        previewVista = esquirlasGanadas;
         bool puedePurgar = esquirlasGanadas > 0;
         int pisoMinimo = gameManager.ObtenerPisoMinimoEsquirlasSagradas();
 

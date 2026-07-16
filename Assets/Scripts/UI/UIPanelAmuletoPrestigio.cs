@@ -22,6 +22,11 @@ public class UIPanelAmuletosPrestigio : MonoBehaviour
 
     private readonly List<UIAmuletoPrestigio> tarjetasCreadas = new List<UIAmuletoPrestigio>();
 
+    // Últimos valores pintados: el panel se repinta solo cuando alguno cambia
+    // (purga, recompensas del popup, compra/venta...), sin esperar a reabrirlo.
+    private long esquirlasVistas = -1;
+    private long previewPurgaVista = -1;
+
     private void Awake()
     {
         if (gameManager == null)
@@ -32,6 +37,18 @@ public class UIPanelAmuletosPrestigio : MonoBehaviour
     {
         ConstruirSiHaceFalta();
         ActualizarPanel();
+    }
+
+    // Con el panel abierto, vigila las esquirlas (y la preview de purga, que sube
+    // sola al avanzar de piso) y repinta al vuelo. Inactivo = no corre (coste cero).
+    private void Update()
+    {
+        if (gameManager == null)
+            return;
+
+        if (gameManager.ObtenerEsquirlasSagradas() != esquirlasVistas ||
+            gameManager.CalcularEsquirlasGanadasPorPurga() != previewPurgaVista)
+            ActualizarPanel();
     }
 
     public void ConstruirSiHaceFalta()
@@ -84,11 +101,14 @@ public class UIPanelAmuletosPrestigio : MonoBehaviour
                 "Realiza tu primera Purga Sagrada para despertar este poder.";
         }
 
+        esquirlasVistas = gameManager.ObtenerEsquirlasSagradas();
+        previewPurgaVista = gameManager.CalcularEsquirlasGanadasPorPurga();
+
         if (textoEsquirlas != null)
-            textoEsquirlas.text = $"Esquirlas Sagradas: {gameManager.ObtenerEsquirlasSagradas()}";
+            textoEsquirlas.text = $"Esquirlas Sagradas: {esquirlasVistas}";
 
         if (textoEsquirlasPorPurga != null)
-            textoEsquirlasPorPurga.text = $"Al purgar ganarías: {gameManager.CalcularEsquirlasGanadasPorPurga()}";
+            textoEsquirlasPorPurga.text = $"Al purgar ganarías: {previewPurgaVista}";
 
         for (int i = 0; i < tarjetasCreadas.Count; i++)
         {
