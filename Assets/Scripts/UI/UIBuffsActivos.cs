@@ -74,7 +74,12 @@ public class UIBuffsActivos : MonoBehaviour
             ultimoSegundo[i] = seg;
 
             double mult = g.ObtenerMultiplicador(c.tipo);
-            c.texto.text = $"×{mult:0.#} · {seg / 60}:{seg % 60:00}";
+            // Menos de una hora: "m:ss". A partir de la hora (los buffs se acumulan
+            // hasta 24 h): "1h 05m" — con horas, los segundos ya no aportan.
+            string tiempo = seg < 3600
+                ? $"{seg / 60}:{seg % 60:00}"
+                : $"{seg / 3600}h {(seg % 3600) / 60:00}m";
+            c.texto.text = $"×{mult:0.#} · {tiempo}";
         }
     }
 

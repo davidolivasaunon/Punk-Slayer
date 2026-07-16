@@ -53,29 +53,35 @@ public class GestorBuffs : MonoBehaviour
         if (Instance == this) Instance = null;
     }
 
+    // Al acumularse los buffs (#51), el tiempo restante no puede pasar de este tope.
+    private const double MAX_HORAS_BUFF = 24.0;
+
     // Activa o EXTIENDE un buff (#51): con uno del mismo tipo en marcha, la duración
     // nueva se SUMA a su tiempo restante (un popup de +10 min sobre un cofre de 30
     // deja 40, y al revés igual) y se conserva el mayor multiplicador. Sin buff
-    // activo, empieza uno nuevo desde ahora.
+    // activo, empieza uno nuevo desde ahora. Tope: 24 h de restante.
     public void ActivarBuff(TipoBuff tipo, double mult, float segundos)
     {
         if (mult <= 1.0 || segundos <= 0f) return;
 
         long ahora = DateTime.UtcNow.Ticks;
         long extra = (long)(segundos * TimeSpan.TicksPerSecond);
+        long topeFin = ahora + (long)(MAX_HORAS_BUFF * 3600.0 * TimeSpan.TicksPerSecond);
 
+        long fin;
+        double multFinal;
         if (activos.TryGetValue(tipo, out BuffActivo prev) && prev.finTicks > ahora)
         {
-            activos[tipo] = new BuffActivo
-            {
-                mult = Math.Max(prev.mult, mult),
-                finTicks = prev.finTicks + extra
-            };
+            fin = prev.finTicks + extra;
+            multFinal = Math.Max(prev.mult, mult);
         }
         else
         {
-            activos[tipo] = new BuffActivo { mult = mult, finTicks = ahora + extra };
+            fin = ahora + extra;
+            multFinal = mult;
         }
+
+        activos[tipo] = new BuffActivo { mult = multFinal, finTicks = Math.Min(fin, topeFin) };
     }
 
     // Multiplicador activo del tipo (1.0 si no hay buff o ya caducó).
