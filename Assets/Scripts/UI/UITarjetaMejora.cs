@@ -14,11 +14,14 @@ public class UITarjetaMejora : MonoBehaviour
     public Button botonComprar;
     public TextMeshProUGUI textoBotonComprar;
 
-    [Header("Colores")]
-    public Color colorComprada = new Color(0.141f, 0.106f, 0.200f);            // #241B33 morado oscuro (hecho)
-    public Color colorDisponibleConDinero = new Color(0.227f, 0.133f, 0.400f); // #3A2266 morado vivo (puedes)
-    public Color colorDisponibleSinDinero = new Color(0.227f, 0.165f, 0.094f); // #3A2A18 ámbar oscuro (sin oro)
-    public Color colorFaltaNivel = new Color(0.102f, 0.102f, 0.133f);          // #1A1A22 gris oscuro (bloqueada)
+    // Campos RENOMBRADOS a propósito (#46): los nombres antiguos tenían valores
+    // serializados en el prefab casi iguales entre sí; al renombrar, Unity los
+    // descarta y estos defaults (bien diferenciados) entran sin tocar el editor.
+    [Header("Fondo de la tarjeta por estado")]
+    public Color colorTarjetaComprada = new Color(0.10f, 0.28f, 0.18f);   // verde oscuro
+    public Color colorTarjetaDisponible = new Color(0.227f, 0.133f, 0.40f); // morado vivo del tema
+    public Color colorTarjetaSinOro = new Color(0.35f, 0.10f, 0.12f);     // rojo vino
+    public Color colorTarjetaBloqueada = new Color(0.07f, 0.07f, 0.09f);  // casi negro
 
     // ── Estado visible en el propio BOTÓN (#46): además del fondo de la tarjeta,
     // el botón cambia de texto y color según el estado, para distinguir de un
@@ -97,14 +100,14 @@ public class UITarjetaMejora : MonoBehaviour
         string textoCoste = $"{gameManager.FormatearNumero(mejora.coste)} ₵";
 
         if (mejora.comprada)
-            AplicarEstado(EstadoMejora.Comprada, colorComprada, false, "✓ Comprada");
+            AplicarEstado(EstadoMejora.Comprada, colorTarjetaComprada, false, "✓ Comprada");
         else if (heroe.nivel < mejora.nivelNecesario)
             // Bloqueada: el botón dice POR QUÉ (el nivel que falta), no el coste.
-            AplicarEstado(EstadoMejora.Bloqueada, colorFaltaNivel, false, $"Nivel {mejora.nivelNecesario}");
+            AplicarEstado(EstadoMejora.Bloqueada, colorTarjetaBloqueada, false, $"Nivel {mejora.nivelNecesario}");
         else if (gameManager.TieneOroSuficiente(mejora.coste))
-            AplicarEstado(EstadoMejora.Disponible, colorDisponibleConDinero, puedeComprar, textoCoste); // puedeComprar respeta el orden de la cadena
+            AplicarEstado(EstadoMejora.Disponible, colorTarjetaDisponible, puedeComprar, textoCoste); // puedeComprar respeta el orden de la cadena
         else
-            AplicarEstado(EstadoMejora.SinOro, colorDisponibleSinDinero, false, textoCoste);
+            AplicarEstado(EstadoMejora.SinOro, colorTarjetaSinOro, false, textoCoste);
     }
 
     private void AplicarEstado(EstadoMejora estado, Color colorFondo, bool botonActivo, string textoBoton)

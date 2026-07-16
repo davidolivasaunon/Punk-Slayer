@@ -11,11 +11,14 @@ public class UIMejora : MonoBehaviour
     public TextMeshProUGUI textoNivel;
     public GameObject marcaComprada;
 
-    [Header("Colores")]
-    public Color colorComprada = Color.green;
-    public Color colorDisponibleConDinero = Color.green;
-    public Color colorDisponibleSinDinero = Color.yellow;
-    public Color colorFaltaNivel = Color.gray;
+    // Campos RENOMBRADOS a propósito (#46): los valores serializados antiguos eran
+    // tan oscuros que el borde no se distinguía; al renombrar, Unity los descarta
+    // y entran estos defaults saturados (es un borde fino: necesita chillar).
+    [Header("Borde del icono por estado")]
+    public Color colorBordeComprada = new Color(0.18f, 0.80f, 0.44f);   // verde
+    public Color colorBordeDisponible = new Color(0.95f, 0.77f, 0.06f); // dorado
+    public Color colorBordeSinOro = new Color(0.91f, 0.30f, 0.24f);     // rojo
+    public Color colorBordeBloqueada = new Color(0.35f, 0.35f, 0.42f);  // gris
 
     private GameManager gameManager;
     private int indiceHeroe;
@@ -78,19 +81,19 @@ public class UIMejora : MonoBehaviour
         {
             if (mejora.comprada)
             {
-                imagenFondo.color = colorComprada;
+                imagenFondo.color = colorBordeComprada;
             }
             else if (heroe.nivel < mejora.nivelNecesario)
             {
-                imagenFondo.color = colorFaltaNivel;
+                imagenFondo.color = colorBordeBloqueada;
             }
             else if (gameManager.TieneOroSuficiente(mejora.coste))
             {
-                imagenFondo.color = colorDisponibleConDinero;
+                imagenFondo.color = colorBordeDisponible;
             }
             else
             {
-                imagenFondo.color = colorDisponibleSinDinero;
+                imagenFondo.color = colorBordeSinOro;
             }
         }
     }
