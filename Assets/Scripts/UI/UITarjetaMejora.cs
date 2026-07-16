@@ -20,6 +20,25 @@ public class UITarjetaMejora : MonoBehaviour
     public Color colorDisponibleSinDinero = new Color(0.227f, 0.165f, 0.094f); // #3A2A18 ámbar oscuro (sin oro)
     public Color colorFaltaNivel = new Color(0.102f, 0.102f, 0.133f);          // #1A1A22 gris oscuro (bloqueada)
 
+    // ── Estado visible en el propio BOTÓN (#46): además del fondo de la tarjeta,
+    // el botón cambia de texto y color según el estado, para distinguir de un
+    // vistazo comprada / disponible / sin oro / bloqueada por nivel.
+    [Header("Botón por estado (tinte; si asignas sprite para un estado, manda el sprite)")]
+    public Color colorBotonComprada = new Color(0.15f, 0.42f, 0.28f);    // verde apagado
+    public Color colorBotonDisponible = new Color(0.94f, 0.72f, 0.20f);  // dorado
+    public Color colorBotonSinOro = new Color(0.52f, 0.18f, 0.18f);      // rojo apagado
+    public Color colorBotonBloqueada = new Color(0.22f, 0.22f, 0.28f);   // gris
+    public Sprite spriteBotonComprada;
+    public Sprite spriteBotonDisponible;
+    public Sprite spriteBotonSinOro;
+    public Sprite spriteBotonBloqueada;
+
+    [Header("Texto del botón por estado")]
+    public Color colorTextoBotonNormal = Color.white;
+    public Color colorTextoBotonSinOro = new Color(1f, 0.55f, 0.5f);     // coste en rojo claro
+
+    private enum EstadoMejora { Comprada, Disponible, SinOro, Bloqueada }
+
     private PopupMejorasHeroe popupPadre;
     private GameManager gameManager;
     private int indiceHeroe;
@@ -78,25 +97,61 @@ public class UITarjetaMejora : MonoBehaviour
         string textoCoste = $"{gameManager.FormatearNumero(mejora.coste)} ₵";
 
         if (mejora.comprada)
-            AplicarEstado(colorComprada, false, "Comprada");
+            AplicarEstado(EstadoMejora.Comprada, colorComprada, false, "✓ Comprada");
         else if (heroe.nivel < mejora.nivelNecesario)
-            AplicarEstado(colorFaltaNivel, false, textoCoste);
+            // Bloqueada: el botón dice POR QUÉ (el nivel que falta), no el coste.
+            AplicarEstado(EstadoMejora.Bloqueada, colorFaltaNivel, false, $"Nivel {mejora.nivelNecesario}");
         else if (gameManager.TieneOroSuficiente(mejora.coste))
-            AplicarEstado(colorDisponibleConDinero, puedeComprar, textoCoste); // puedeComprar respeta el orden de la cadena
+            AplicarEstado(EstadoMejora.Disponible, colorDisponibleConDinero, puedeComprar, textoCoste); // puedeComprar respeta el orden de la cadena
         else
-            AplicarEstado(colorDisponibleSinDinero, false, textoCoste);
+            AplicarEstado(EstadoMejora.SinOro, colorDisponibleSinDinero, false, textoCoste);
     }
 
-    private void AplicarEstado(Color color, bool botonActivo, string textoBoton)
+    private void AplicarEstado(EstadoMejora estado, Color colorFondo, bool botonActivo, string textoBoton)
     {
         if (textoBotonComprar != null)
+        {
             textoBotonComprar.text = textoBoton;
+            textoBotonComprar.color = estado == EstadoMejora.SinOro
+                ? colorTextoBotonSinOro
+                : colorTextoBotonNormal;
+        }
 
         if (botonComprar != null)
+        {
             botonComprar.interactable = botonActivo;
 
+            // El botón también cambia de cara: sprite por estado si lo hay, y si
+            // no, tinte de color (verde/dorado/rojo/gris).
+            Image imgBoton = botonComprar.image != null
+                ? botonComprar.image
+                : botonComprar.GetComponent<Image>();
+            if (imgBoton != null)
+            {
+                Sprite sprite;
+                Color tinte;
+                switch (estado)
+                {
+                    case EstadoMejora.Comprada:   sprite = spriteBotonComprada;   tinte = colorBotonComprada;   break;
+                    case EstadoMejora.Disponible: sprite = spriteBotonDisponible; tinte = colorBotonDisponible; break;
+                    case EstadoMejora.SinOro:     sprite = spriteBotonSinOro;     tinte = colorBotonSinOro;     break;
+                    default:                      sprite = spriteBotonBloqueada;  tinte = colorBotonBloqueada;  break;
+                }
+
+                if (sprite != null)
+                {
+                    imgBoton.sprite = sprite;
+                    imgBoton.color = Color.white;
+                }
+                else
+                {
+                    imgBoton.color = tinte;
+                }
+            }
+        }
+
         if (imagenFondo != null)
-            imagenFondo.color = color;
+            imagenFondo.color = colorFondo;
     }
 
     private string ObtenerTextoEfecto(Mejora mejora)
