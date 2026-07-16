@@ -84,14 +84,11 @@ public static class CrearBotonesRarezaVenta
             fila = existente.gameObject;
         }
 
-        // Layout horizontal: los chips (que crea el código) se reparten el ancho.
-        HorizontalLayoutGroup layout = fila.GetComponent<HorizontalLayoutGroup>();
-        if (layout == null) layout = fila.AddComponent<HorizontalLayoutGroup>();
-        layout.spacing = 8f;
-        layout.childControlWidth = true;
-        layout.childControlHeight = true;
-        layout.childForceExpandWidth = true;
-        layout.childForceExpandHeight = true;
+        // El reparto (cuadrícula 5×2 de las 10 rarezas) lo monta el propio
+        // componente en runtime; aquí solo se limpia el layout horizontal que
+        // dejaban las pasadas antiguas de este menú.
+        HorizontalLayoutGroup layoutViejo = fila.GetComponent<HorizontalLayoutGroup>();
+        if (layoutViejo != null) Object.DestroyImmediate(layoutViejo);
 
         UIBotonesRarezaVenta comp = fila.GetComponent<UIBotonesRarezaVenta>();
         if (comp == null) comp = fila.AddComponent<UIBotonesRarezaVenta>();

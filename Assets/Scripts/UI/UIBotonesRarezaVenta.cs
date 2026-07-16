@@ -5,57 +5,116 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // ─────────────────────────────────────────────────────────────────────────────
-// FILA DE BOTONES DE RAREZA para la venta múltiple (#42). Sustituye al viejo
-// desplegable "Marcar hasta rareza…": un botón por rareza PRESENTE en la lista,
-// y cada uno alterna marcar/desmarcar TODAS las piezas vendibles de esa rareza
-// (aditivo entre rarezas: puedes encender T1 y T3 a la vez).
-// · Encendido (toda la rareza marcada): fondo del color del tier, texto oscuro.
-// · Apagado: fondo del color del tier muy atenuado, texto del color del tier.
-// Los chips los construye este código en runtime (son dinámicos, como lo eran
-// las opciones del desplegable); el contenedor con su layout lo crea el menú
-// "Tools/Idle/Botones de rareza en venta (quitar desplegable)".
+// CUADRÍCULA DE RAREZAS para la venta múltiple (#42). Sustituye al viejo
+// desplegable "Marcar hasta rareza…" por una cuadrícula FIJA de 5×2 con las 10
+// rarezas SIEMPRE visibles y en el mismo orden (mockup aprobado 2026-07-16):
+// el jugador se acostumbra a un menú que no baila. Cada cuadrado es un toggle
+// de TODA su rareza (aditivo entre rarezas). Tres estados, sin texto:
+//   · MARCADA   → relleno del color del tier + check oscuro.
+//   · CON PIEZAS → borde del color del tier, fondo oscuro.
+//   · SIN PIEZAS → gris muy atenuado, no pulsable.
+// Los cuadrados los construye este código en runtime; el contenedor lo crea el
+// menú "Tools/Idle/Botones de rareza en venta (quitar desplegable)".
 // ─────────────────────────────────────────────────────────────────────────────
 public class UIBotonesRarezaVenta : MonoBehaviour
 {
-    [Tooltip("Tamaño de fuente de la etiqueta de cada chip.")]
-    [SerializeField] private float tamanoFuente = 26f;
+    private const int COLUMNAS = 5;
+
+    [Tooltip("Hueco entre cuadrados, en píxeles.")]
+    [SerializeField] private float espaciado = 8f;
+
+    private static readonly Color FondoOscuro = new Color(0.08f, 0.08f, 0.11f, 0.95f);
+    private static readonly Color MarcoApagado = new Color(0.20f, 0.20f, 0.24f, 0.5f);
+    private static readonly Color FondoApagado = new Color(0.08f, 0.08f, 0.11f, 0.4f);
+    private static readonly Color CheckOscuro = new Color(0.06f, 0.06f, 0.08f);
+
+    private static readonly TierEquipo[] TODOS =
+        (TierEquipo[])Enum.GetValues(typeof(TierEquipo));
 
     private readonly List<Button> botones = new List<Button>();
-    private readonly List<Image> fondos = new List<Image>();
-    private readonly List<TextMeshProUGUI> etiquetas = new List<TextMeshProUGUI>();
+    private readonly List<Image> marcos = new List<Image>();   // raíz: hace de borde
+    private readonly List<Image> fondos = new List<Image>();   // interior, inset
+    private readonly List<TextMeshProUGUI> checks = new List<TextMeshProUGUI>();
 
-    // Repinta la fila: un chip por rareza de 'presentes' (en orden), con su estado
-    // actual según 'rarezaMarcada'; al pulsarse llama a 'alPulsar' con su tier.
+    private GridLayoutGroup grid;
+
+    private void Awake()
+    {
+        // Migración en caliente: pasadas antiguas del menú dejaban un layout
+        // horizontal (fila única); ahora el reparto es una cuadrícula de 5×2.
+        HorizontalLayoutGroup viejo = GetComponent<HorizontalLayoutGroup>();
+        if (viejo != null) Destroy(viejo);
+
+        grid = GetComponent<GridLayoutGroup>();
+        if (grid == null) grid = gameObject.AddComponent<GridLayoutGroup>();
+        grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+        grid.constraintCount = COLUMNAS;
+        grid.childAlignment = TextAnchor.MiddleCenter;
+    }
+
+    private void OnRectTransformDimensionsChange()
+    {
+        AjustarCeldas();
+    }
+
+    // Repinta la cuadrícula completa: 'presentes' son las rarezas con piezas
+    // vendibles ahora mismo; 'rarezaMarcada' dice si TODA una rareza está
+    // marcada; 'alPulsar' recibe el tier del cuadrado tocado.
     public void Refrescar(List<TierEquipo> presentes,
                           Func<TierEquipo, bool> rarezaMarcada,
                           Action<TierEquipo> alPulsar)
     {
-        if (presentes == null) return;
+        while (botones.Count < TODOS.Length) CrearChip();
+        AjustarCeldas();
 
-        for (int i = 0; i < presentes.Count; i++)
+        for (int i = 0; i < TODOS.Length; i++)
         {
-            if (i >= botones.Count) CrearChip();
-
-            TierEquipo tier = presentes[i]; // captura por valor para el listener
-            botones[i].gameObject.SetActive(true);
-            botones[i].onClick.RemoveAllListeners();
-            if (alPulsar != null) botones[i].onClick.AddListener(() => alPulsar(tier));
-
-            bool encendido = rarezaMarcada != null && rarezaMarcada(tier);
+            TierEquipo tier = TODOS[i]; // captura por valor para el listener
+            bool hayPiezas = presentes != null && presentes.Contains(tier);
+            bool marcada = hayPiezas && rarezaMarcada != null && rarezaMarcada(tier);
             Color colorTier = EquipoTextos.ColorDeTier(tier);
 
-            fondos[i].color = encendido
-                ? colorTier
-                : new Color(colorTier.r * 0.22f, colorTier.g * 0.22f, colorTier.b * 0.22f, 0.9f);
+            botones[i].onClick.RemoveAllListeners();
+            botones[i].interactable = hayPiezas;
+            if (hayPiezas && alPulsar != null)
+                botones[i].onClick.AddListener(() => alPulsar(tier));
 
-            etiquetas[i].text = EquipoTextos.EtiquetaTier(tier);
-            etiquetas[i].color = encendido ? new Color(0.08f, 0.08f, 0.10f) : colorTier;
-            etiquetas[i].fontSize = tamanoFuente;
+            if (!hayPiezas)
+            {
+                marcos[i].color = MarcoApagado;
+                fondos[i].color = FondoApagado;
+                checks[i].enabled = false;
+            }
+            else if (marcada)
+            {
+                marcos[i].color = colorTier;
+                fondos[i].color = colorTier;
+                checks[i].enabled = true;
+                checks[i].color = CheckOscuro;
+            }
+            else
+            {
+                marcos[i].color = colorTier;   // el marco hace de borde
+                fondos[i].color = FondoOscuro;
+                checks[i].enabled = false;
+            }
         }
+    }
 
-        // Chips sobrantes del pool, apagados.
-        for (int i = presentes.Count; i < botones.Count; i++)
-            botones[i].gameObject.SetActive(false);
+    // Tamaño de celda para que las 10 quepan en 5 columnas × 2 filas llenando
+    // el contenedor (se recalcula si el rect cambia).
+    private void AjustarCeldas()
+    {
+        if (grid == null) return;
+
+        Rect r = ((RectTransform)transform).rect;
+        if (r.width <= 0f || r.height <= 0f) return;
+
+        int filas = Mathf.CeilToInt(TODOS.Length / (float)COLUMNAS);
+        float ancho = (r.width - espaciado * (COLUMNAS - 1)) / COLUMNAS;
+        float alto = (r.height - espaciado * (filas - 1)) / filas;
+        grid.cellSize = new Vector2(Mathf.Max(8f, ancho), Mathf.Max(8f, alto));
+        grid.spacing = new Vector2(espaciado, espaciado);
     }
 
     private void CrearChip()
@@ -64,31 +123,47 @@ public class UIBotonesRarezaVenta : MonoBehaviour
         go.layer = gameObject.layer;
         go.transform.SetParent(transform, false);
 
-        Image fondo = go.GetComponent<Image>();
-        fondo.raycastTarget = true;
+        Image marco = go.GetComponent<Image>();
+        marco.raycastTarget = true;
 
         Button boton = go.GetComponent<Button>();
-        boton.targetGraphic = fondo;
-        // Sin ColorTint: el color del fondo ES el estado; no queremos que Unity lo pise.
+        boton.targetGraphic = marco;
+        // Sin ColorTint: el color del cuadrado ES el estado; no queremos que Unity lo pise.
         boton.transition = Selectable.Transition.None;
 
-        GameObject textoGo = new GameObject("Etiqueta", typeof(RectTransform));
-        textoGo.layer = go.layer;
-        textoGo.transform.SetParent(go.transform, false);
-        RectTransform rtTexto = textoGo.GetComponent<RectTransform>();
-        rtTexto.anchorMin = Vector2.zero;
-        rtTexto.anchorMax = Vector2.one;
-        rtTexto.offsetMin = Vector2.zero;
-        rtTexto.offsetMax = Vector2.zero;
+        // Interior con inset: deja ver el marco (raíz) como borde de 3 px.
+        GameObject fondoGo = new GameObject("Fondo", typeof(RectTransform), typeof(Image));
+        fondoGo.layer = go.layer;
+        fondoGo.transform.SetParent(go.transform, false);
+        RectTransform rtFondo = fondoGo.GetComponent<RectTransform>();
+        rtFondo.anchorMin = Vector2.zero;
+        rtFondo.anchorMax = Vector2.one;
+        rtFondo.offsetMin = new Vector2(3f, 3f);
+        rtFondo.offsetMax = new Vector2(-3f, -3f);
+        Image fondo = fondoGo.GetComponent<Image>();
+        fondo.raycastTarget = false;
 
-        TextMeshProUGUI tmp = textoGo.AddComponent<TextMeshProUGUI>();
-        tmp.alignment = TextAlignmentOptions.Center;
-        tmp.enableAutoSizing = false;
-        tmp.fontStyle = FontStyles.Bold;
-        tmp.raycastTarget = false;
+        GameObject checkGo = new GameObject("Check", typeof(RectTransform));
+        checkGo.layer = go.layer;
+        checkGo.transform.SetParent(fondoGo.transform, false);
+        RectTransform rtCheck = checkGo.GetComponent<RectTransform>();
+        rtCheck.anchorMin = Vector2.zero;
+        rtCheck.anchorMax = Vector2.one;
+        rtCheck.offsetMin = Vector2.zero;
+        rtCheck.offsetMax = Vector2.zero;
+        TextMeshProUGUI check = checkGo.AddComponent<TextMeshProUGUI>();
+        check.text = "✓";
+        check.alignment = TextAlignmentOptions.Center;
+        check.enableAutoSizing = true;
+        check.fontSizeMin = 10f;
+        check.fontSizeMax = 60f;
+        check.fontStyle = FontStyles.Bold;
+        check.raycastTarget = false;
+        check.enabled = false;
 
         botones.Add(boton);
+        marcos.Add(marco);
         fondos.Add(fondo);
-        etiquetas.Add(tmp);
+        checks.Add(check);
     }
 }
