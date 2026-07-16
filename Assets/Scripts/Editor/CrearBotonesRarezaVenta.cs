@@ -100,6 +100,43 @@ public static class CrearBotonesRarezaVenta
         AsignarSprite(soFila, "spriteCheck", "Assets/UI/Frames/Inventario/CheckRareza.png");
         soFila.ApplyModifiedProperties();
 
+        // Arte del RESTO de la banda (concepto troceado 2026-07-16): marco con
+        // rayas divisorias en la Image del panel de venta, y botón Vender con
+        // sprite por estado (SpriteSwap: encendido normal, apagado disabled).
+        Image marcoVenta = so.FindProperty("marcoVenta").objectReferenceValue as Image;
+        Sprite marcoSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/UI/Frames/Inventario/MarcoVenta.png");
+        if (marcoVenta != null && marcoSprite != null)
+        {
+            SerializedObject soMarco = new SerializedObject(marcoVenta);
+            soMarco.FindProperty("m_Sprite").objectReferenceValue = marcoSprite;
+            soMarco.FindProperty("m_Color").colorValue = Color.white;
+            soMarco.ApplyModifiedProperties();
+            EditorUtility.SetDirty(marcoVenta);
+        }
+
+        Button botonVender = so.FindProperty("botonVender").objectReferenceValue as Button;
+        Sprite venderOn = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/UI/Frames/Inventario/BotonVender(Activado).png");
+        Sprite venderOff = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/UI/Frames/Inventario/BotonVender(Desactivado).png");
+        if (botonVender != null && venderOn != null && venderOff != null)
+        {
+            Image imgVender = botonVender.image != null ? botonVender.image : botonVender.GetComponent<Image>();
+            if (imgVender != null)
+            {
+                SerializedObject soImg = new SerializedObject(imgVender);
+                soImg.FindProperty("m_Sprite").objectReferenceValue = venderOn;
+                soImg.FindProperty("m_Color").colorValue = Color.white;
+                soImg.ApplyModifiedProperties();
+                EditorUtility.SetDirty(imgVender);
+            }
+
+            SerializedObject soBoton = new SerializedObject(botonVender);
+            soBoton.FindProperty("m_Transition").enumValueIndex = (int)Selectable.Transition.SpriteSwap;
+            soBoton.FindProperty("m_SpriteState.m_DisabledSprite").objectReferenceValue = venderOff;
+            soBoton.FindProperty("m_SpriteState.m_PressedSprite").objectReferenceValue = venderOff;
+            soBoton.ApplyModifiedProperties();
+            EditorUtility.SetDirty(botonVender);
+        }
+
         propFila.objectReferenceValue = comp;
         so.ApplyModifiedProperties();
 
