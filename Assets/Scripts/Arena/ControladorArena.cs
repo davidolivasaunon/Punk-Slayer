@@ -19,6 +19,9 @@ public class ResultadoArena
 // ─────────────────────────────────────────────────────────────────────────────
 // CONTROLADOR DE ARENA PvP  (MonoBehaviour: lógica del modo)
 // · 5 combates diarios (se gastan al pelear, gane o pierda). Reset por fecha UTC.
+// · Sin combates diarios se puede pelear COBRANDO UN TICKET de Arena (moneda
+//   permanente que dan las recompensas de atención; espejo de las llaves de
+//   mazmorra). Se cobra al pelear, gane o pierda, como el combate diario.
 // · Matchmaking entre vecinos del ranking de arena: 2 por encima + 2 por debajo;
 //   si no hay suficientes de un lado, se rellena con el otro (el #1 solo pelea
 //   hacia abajo).
@@ -77,9 +80,23 @@ public class ControladorArena : MonoBehaviour
         return e != null ? e.combates : 0;
     }
 
+    // Si se puede pelear AHORA: con combates diarios o pagando un ticket.
     public bool PuedePelear()
     {
-        return combatesInfinitos || CombatesRestantes() > 0;
+        return combatesInfinitos || CombatesRestantes() > 0 || TicketsDisponibles() > 0;
+    }
+
+    // Tickets de Arena acumulados (el saldo vive en GameManager/EstadoArena).
+    public long TicketsDisponibles()
+    {
+        return gameManager != null ? gameManager.ObtenerTicketsArena() : 0;
+    }
+
+    // True si pelear AHORA cobraría un ticket (sin combates diarios pero con ticket).
+    // La UI lo usa para poner el precio en el botón ("Pelear · 1 Ticket").
+    public bool PeleariaConTicket()
+    {
+        return !combatesInfinitos && CombatesRestantes() <= 0 && TicketsDisponibles() > 0;
     }
 
     private bool ComprobarResetDiario(EstadoArena e)
@@ -179,9 +196,18 @@ public class ControladorArena : MonoBehaviour
             return null;
         }
 
-        // Gasta combate (al pelear, gane o pierda).
+        // Gasta combate diario o, sin diarios, 1 ticket (al pelear, gane o pierda;
+        // el botón de la UI ya mostró el precio).
         if (!combatesInfinitos)
-            estado.combates = Mathf.Max(0, estado.combates - 1);
+        {
+            if (estado.combates > 0)
+                estado.combates--;
+            else if (gameManager == null || !gameManager.GastarTicketsArena(1))
+            {
+                OnSinCombates?.Invoke();
+                return null;
+            }
+        }
 
         // Simulación instantánea (yo = lado A).
         StatsCombate yo = StatsCombate.DesdeDios();

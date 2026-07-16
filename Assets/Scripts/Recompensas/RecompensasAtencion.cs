@@ -14,7 +14,8 @@ public enum TipoRecompensaAtencion
     Esquirlas,
     Equipo,
     Llave,
-    Buff
+    Buff,
+    TicketArena // SIEMPRE añadir al final: las tablas de la escena serializan el índice
 }
 
 // UNA entrada de recompensa configurable en el Inspector. La usan las dos mecánicas:
@@ -28,7 +29,7 @@ public class EntradaRecompensa
     [Tooltip("Peso relativo en la tirada aleatoria (solo lo usa el popup fugaz).")]
     public float peso = 1f;
 
-    [Tooltip("Oro: nº de enemigos del piso máximo cuyo oro se otorga.\nChatarra/Núcleos: cantidad base plana.")]
+    [Tooltip("Oro: nº de enemigos del piso máximo cuyo oro se otorga.\nChatarra/Núcleos: cantidad base plana.\nLlave/Ticket de Arena: nº de unidades (mínimo 1).")]
     public double cantidadBase = 30;
 
     [Tooltip("Chatarra/Núcleos: cantidad extra por piso máximo desbloqueado.")]
@@ -77,6 +78,7 @@ public class IconosRecompensaAtencion
     public Sprite buffDano;
     public Sprite llaveEquipo;
     public Sprite llaveNucleos;
+    public Sprite ticketArena;
 
     // Sprite del premio de una entrada (null si no hay arte para ese premio).
     // Llave sin mazmorra fija ("" = al azar) enseña la de equipo como genérica.
@@ -104,6 +106,7 @@ public class IconosRecompensaAtencion
                 return e.buffTipo == TipoBuff.Dano ? buffDano : buffOro;
             case TipoRecompensaAtencion.Llave:
                 return e.idMazmorraLlave == ControladorMazmorra.ID_NUCLEOS ? llaveNucleos : llaveEquipo;
+            case TipoRecompensaAtencion.TicketArena:    return ticketArena;
         }
         return null;
     }
@@ -195,6 +198,14 @@ public static class RecompensasAtencion
                 gm.AnadirLlaves(idMazmorra, cantidad);
                 string prefijo = cantidad == 1 ? "+1 " : "+" + gm.FormatearNumero(cantidad) + " ";
                 return prefijo + NombreLlave(idMazmorra);
+            }
+            case TipoRecompensaAtencion.TicketArena:
+            {
+                long cantidad = ClampLong(Math.Max(1, e.cantidadBase) * mult);
+                gm.AnadirTicketsArena(cantidad);
+                return cantidad == 1
+                    ? "+1 Ticket de Arena"
+                    : "+" + gm.FormatearNumero(cantidad) + " Tickets de Arena";
             }
             case TipoRecompensaAtencion.Equipo:
                 return OtorgarEquipo(e, gm, ref tipoOtorgado);

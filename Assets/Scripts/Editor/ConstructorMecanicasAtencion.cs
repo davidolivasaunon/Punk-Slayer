@@ -205,6 +205,7 @@ public static class ConstructorMecanicasAtencion
         AsignarSprite(iconos, "buffDano",     CARPETA_LOOT + "/dmg_buff.png");
         AsignarSprite(iconos, "llaveEquipo",  CARPETA_LOOT + "/equipo_key.png");
         AsignarSprite(iconos, "llaveNucleos", CARPETA_LOOT + "/nexo_key.png");
+        AsignarSprite(iconos, "ticketArena",  CARPETA_LOOT + "/ticketArena.png");
         AsignarSprite(iconos, "habilidad",    "Assets/UI/Frames/NuevaUI/IconoHabilidad.png");
         AsignarSprite(iconos, "equipo",       "Assets/UI/Frames/NuevaUI/Cofre_Equipo.png");
 

@@ -157,6 +157,8 @@ public class GameManager : MonoBehaviour
     private readonly Dictionary<string, long> llavesPorMazmorra = new Dictionary<string, long>();
     // Aviso a la UI (pantalla de mazmorra) cuando cambia algún contador de llaves.
     public event Action OnLlavesCambiadas;
+    // Aviso a la UI (pantalla de Arena) cuando cambia el contador de tickets.
+    public event Action OnTicketsArenaCambiados;
 
     // ─── Progreso de Mazmorras PvE ───────────────────────────────────────────
     // El GameManager es el "dueño" de estos datos persistentes (como las
@@ -1563,6 +1565,36 @@ public class GameManager : MonoBehaviour
         OnLlavesCambiadas?.Invoke();
     }
 
+    // ─── Tickets de Arena (moneda permanente; espejo de las llaves) ───────────
+    // Viven dentro de EstadoArena para viajar con su bloque del save (el reset
+    // diario de combates NO los toca). Los dan las recompensas de atención; se
+    // cobra 1 al Pelear sin combates diarios.
+    public long ObtenerTicketsArena()
+    {
+        return arena != null ? arena.tickets : 0;
+    }
+
+    public void AnadirTicketsArena(long cantidad)
+    {
+        if (cantidad <= 0 || arena == null) return;
+        arena.tickets = (long.MaxValue - arena.tickets < cantidad)
+            ? long.MaxValue
+            : arena.tickets + cantidad;
+        OnTicketsArenaCambiados?.Invoke();
+        MarcarGuardadoPendiente();
+    }
+
+    // Gasta tickets si hay suficientes. Devuelve true si se pudo cobrar.
+    public bool GastarTicketsArena(long cantidad)
+    {
+        if (cantidad <= 0) return true;
+        if (arena == null || arena.tickets < cantidad) return false;
+        arena.tickets -= cantidad;
+        OnTicketsArenaCambiados?.Invoke();
+        MarcarGuardadoPendiente();
+        return true;
+    }
+
     // ─── Buffs temporales ─────────────────────────────────────────────────────
     // Multiplicador activo de un buff (1.0 si no hay gestor o no está activo).
     public double MultiplicadorBuff(TipoBuff tipo)
@@ -2630,6 +2662,7 @@ public class GameManager : MonoBehaviour
 
         // Estado de Arena (retrocompatible: save antiguo → 5 combates por defecto).
         arena = data.arena ?? new EstadoArena();
+        OnTicketsArenaCambiados?.Invoke(); // por si la Arena está abierta al cargar
 
         amuletosPrestigioGuardados.Clear();
 

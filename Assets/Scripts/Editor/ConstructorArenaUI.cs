@@ -22,6 +22,7 @@ public static class ConstructorArenaUI
     private const string NOMBRE_TARJETA = "TarjetaMiPuesto";
     private const string NOMBRE_UTILIDADES = "FilaUtilidades";
     private const string NOMBRE_TEXTO_PODER = "TextoPoder";
+    private const string NOMBRE_PILL_TICKETS = "PillTickets";
 
     // Acento morado del tema común (placeholders; el arte final lo pone el usuario).
     private static readonly Color MORADO_FONDO = new Color(0.32f, 0.22f, 0.55f, 0.55f);
@@ -129,6 +130,101 @@ public static class ConstructorArenaUI
             "Tarjeta 'Tu puesto' y fila de utilidades creadas y cableadas.\n" +
             "Ajusta posición/arte a gusto; los textos los pinta UIArena en runtime.\n" +
             "Si tenías la pill vieja 'Tu puesto: #...' o el botón Refrescar antiguos, bórralos a mano.", "Ok");
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // PILL DE TICKETS (cartera; issue #53): crea "PillTickets" junto a la pill de
+    // intentos (misma geometría, desplazada a la derecha), con el arte del ticket
+    // de Assets/UI/Loot, y la cablea en UIArena (raizTickets/textoTickets). De
+    // paso cablea textoBotonPelear (el TMP bajo botonPelear) para que el botón
+    // pueda mostrar el precio ("Pelear · 1 Ticket"). Idempotente.
+    // ─────────────────────────────────────────────────────────────────────────
+    [MenuItem("Punk Slayer/Arena/Crear pill de tickets (cartera)")]
+    public static void CrearPillTickets()
+    {
+        UIArena ui = BuscarUIArena();
+        if (ui == null)
+        {
+            EditorUtility.DisplayDialog("Pill de tickets",
+                "No encuentro UIArena en la escena. Selecciona el panel de la Arena en la jerarquía.", "Ok");
+            return;
+        }
+
+        SerializedObject so = new SerializedObject(ui);
+
+        // Geometría de referencia: la pill de intentos (padre del textoCombates).
+        var propCombates = so.FindProperty("textoCombates");
+        var textoCombates = propCombates != null ? propCombates.objectReferenceValue as TextMeshProUGUI : null;
+        RectTransform refRect = textoCombates != null ? textoCombates.transform.parent as RectTransform : null;
+        Transform padre;
+        if (refRect != null && refRect.parent != null)
+        {
+            padre = refRect.parent; // hermana de PillIntentos, en la fila de utilidades
+        }
+        else
+        {
+            GameObject panel = so.FindProperty("panelArena").objectReferenceValue as GameObject;
+            padre = panel != null ? panel.transform : ui.transform;
+        }
+
+        // Idempotente: fuera la pill anterior bajo ese padre.
+        Transform previa = padre.Find(NOMBRE_PILL_TICKETS);
+        if (previa != null) Object.DestroyImmediate(previa.gameObject);
+
+        GameObject pill;
+        if (refRect != null)
+        {
+            // Copia los anclajes de la pill de intentos, desplazados a su derecha.
+            float ancho = refRect.anchorMax.x - refRect.anchorMin.x;
+            float x0 = refRect.anchorMax.x + 0.02f;
+            pill = CrearRect(NOMBRE_PILL_TICKETS, padre,
+                new Vector2(x0, refRect.anchorMin.y),
+                new Vector2(x0 + ancho * 0.75f, refRect.anchorMax.y));
+        }
+        else
+        {
+            pill = CrearRect(NOMBRE_PILL_TICKETS, padre,
+                new Vector2(0.38f, 0.735f), new Vector2(0.62f, 0.79f));
+        }
+        Image fondoPill = pill.AddComponent<Image>();
+        fondoPill.color = GRIS_PLACA;
+        fondoPill.raycastTarget = false;
+
+        GameObject icono = CrearRect("IconoTicket", pill.transform,
+            new Vector2(0.06f, 0.14f), new Vector2(0.40f, 0.86f));
+        Image imgIcono = icono.AddComponent<Image>();
+        imgIcono.preserveAspect = true;
+        imgIcono.raycastTarget = false;
+        Sprite ticket = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/UI/Loot/ticketArena.png");
+        if (ticket != null) imgIcono.sprite = ticket;
+        else imgIcono.color = MORADO_CLARO; // placeholder si falta el arte
+
+        TextMeshProUGUI tTickets = CrearTexto("TextoTickets", pill.transform,
+            new Vector2(0.42f, 0f), new Vector2(0.96f, 1f), "0", 30f, TextAlignmentOptions.Center);
+
+        // ── Cableado en UIArena ──
+        so.FindProperty("raizTickets").objectReferenceValue = pill;
+        so.FindProperty("textoTickets").objectReferenceValue = tTickets;
+
+        // El precio va en la etiqueta del botón PELEAR (si tiene TMP y no estaba cableada).
+        var propTextoPelear = so.FindProperty("textoBotonPelear");
+        if (propTextoPelear != null && propTextoPelear.objectReferenceValue == null)
+        {
+            var botonPelear = so.FindProperty("botonPelear").objectReferenceValue as Button;
+            TextMeshProUGUI etiqueta = botonPelear != null
+                ? botonPelear.GetComponentInChildren<TextMeshProUGUI>(true) : null;
+            if (etiqueta != null) propTextoPelear.objectReferenceValue = etiqueta;
+            else Debug.LogWarning("[Arena] El botón PELEAR no tiene TMP hijo: cablea textoBotonPelear a mano si quieres el precio en el botón.");
+        }
+        so.ApplyModifiedProperties();
+
+        Undo.RegisterCreatedObjectUndo(pill, "Crear pill de tickets");
+        EditorSceneManager.MarkSceneDirty(ui.gameObject.scene);
+        Selection.activeGameObject = pill;
+
+        EditorUtility.DisplayDialog("Pill de tickets",
+            "PillTickets creada y cableada (saldo + precio en el botón PELEAR).\n" +
+            "Ajusta posición/arte a gusto; el número lo pinta UIArena en runtime.", "Ok");
     }
 
     [MenuItem("Punk Slayer/Arena/Cablear marco del nº1 en el prefab de fila")]

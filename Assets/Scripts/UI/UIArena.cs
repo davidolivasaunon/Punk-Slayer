@@ -29,6 +29,18 @@ public class UIArena : MonoBehaviour
     [SerializeField] private Button botonRefrescar;        // opcional
     [SerializeField] private Button botonSalir;            // cierra todo el popup
 
+    [Header("Tickets de Arena (combate extra; la pill la monta el menú Punk Slayer/Arena)")]
+    [Tooltip("Pill del contador de tickets (junto a la de intentos). El saldo SOLO se muestra aquí; el botón PELEAR enseña el precio. Opcional.")]
+    [SerializeField] private GameObject raizTickets;
+    [Tooltip("Número de tickets dentro de la pill.")]
+    [SerializeField] private TextMeshProUGUI textoTickets;
+    [Tooltip("Etiqueta del botón PELEAR, para ponerle el precio ('Pelear · 1 Ticket'). Opcional.")]
+    [SerializeField] private TextMeshProUGUI textoBotonPelear;
+    [Tooltip("Color del número con tickets disponibles (morado del tema).")]
+    [SerializeField] private Color colorTickets = new Color(0.72f, 0.60f, 1.00f);
+    [Tooltip("Color del número a 0 tickets (pill apagada).")]
+    [SerializeField] private Color colorTicketsCero = new Color(1f, 1f, 1f, 0.35f);
+
     [Header("Tarjeta 'Tu puesto' (fija sobre el ranking; la monta el menú Punk Slayer/Arena)")]
     // Si la tarjeta está cableada, tu fila deja de añadirse al final del scroll:
     // vives siempre en la tarjeta (y resaltado en la lista si entras en el top).
@@ -104,6 +116,10 @@ public class UIArena : MonoBehaviour
             controlador.OnEstadoCambiado += RefrescarCabecera;
             controlador.OnSinCombates += AvisarSinCombates;
         }
+        // Los tickets pueden caer desde fuera (recompensas de atención) con la
+        // pantalla abierta; el GameManager avisa.
+        if (gameManager == null) gameManager = FindAnyObjectByType<GameManager>();
+        if (gameManager != null) gameManager.OnTicketsArenaCambiados += RefrescarCabecera;
     }
 
     private void OnDisable()
@@ -114,6 +130,7 @@ public class UIArena : MonoBehaviour
             controlador.OnEstadoCambiado -= RefrescarCabecera;
             controlador.OnSinCombates -= AvisarSinCombates;
         }
+        if (gameManager != null) gameManager.OnTicketsArenaCambiados -= RefrescarCabecera;
     }
 
     // ─── Apertura de la pestaña (la llama el botón "Arena" / la barra de pestañas)
@@ -152,6 +169,20 @@ public class UIArena : MonoBehaviour
             int c = controlador != null ? controlador.CombatesRestantes() : 0;
             textoCombates.text = $"{c}/{ControladorArena.MAX_COMBATES_ARENA}";
         }
+
+        // Tickets: la pill es el ÚNICO sitio donde se ve el saldo (el botón
+        // PELEAR solo muestra el precio cuando toca pagar con ticket).
+        long tickets = controlador != null ? controlador.TicketsDisponibles() : 0;
+        if (textoTickets != null)
+        {
+            textoTickets.text = tickets.ToString();
+            textoTickets.color = tickets > 0 ? colorTickets : colorTicketsCero;
+        }
+
+        bool conTicket = controlador != null && controlador.PeleariaConTicket();
+        if (textoBotonPelear != null)
+            textoBotonPelear.text = conTicket ? "Pelear · 1 Ticket" : "Pelear";
+
         if (botonPelear != null)
             botonPelear.interactable = controlador != null && controlador.PuedePelear();
 
@@ -427,7 +458,7 @@ public class UIArena : MonoBehaviour
         if (panelResultado != null) panelResultado.SetActive(true);
         if (textoTituloResultado != null) textoTituloResultado.text = "Sin combates";
         if (textoDetalleResultado != null)
-            textoDetalleResultado.text = "No te quedan combates por hoy.\nVuelve mañana (reset diario).";
+            textoDetalleResultado.text = "Sin combates ni tickets por hoy.\nVuelve mañana (reset diario) o consigue tickets en las recompensas.";
         if (textoDelta != null) textoDelta.text = "";
     }
 

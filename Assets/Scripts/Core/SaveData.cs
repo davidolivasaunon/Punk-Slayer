@@ -152,6 +152,10 @@ public class EstadoArena
 {
     public int combates = 5;        // combates restantes hoy
     public string fechaReset = "";  // "yyyy-MM-dd" (UTC) del último reset
+    // Tickets de Arena: moneda PERMANENTE (espejo de las llaves de mazmorra).
+    // Pagan un combate cuando no quedan diarios; el reset diario NO los toca.
+    // Campo nuevo al final → retrocompatible (save antiguo = 0).
+    public long tickets = 0;
 }
 
 [Serializable]
