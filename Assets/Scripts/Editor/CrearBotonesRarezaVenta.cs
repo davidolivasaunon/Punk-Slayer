@@ -93,6 +93,13 @@ public static class CrearBotonesRarezaVenta
         UIBotonesRarezaVenta comp = fila.GetComponent<UIBotonesRarezaVenta>();
         if (comp == null) comp = fila.AddComponent<UIBotonesRarezaVenta>();
 
+        // Arte: socket gris tintable (obligatorio para el look final) y check
+        // (opcional; sin él se usa el "✓" de texto). Reejecutable.
+        SerializedObject soFila = new SerializedObject(comp);
+        AsignarSprite(soFila, "spriteSocket", "Assets/UI/Frames/Inventario/SocketRareza.png");
+        AsignarSprite(soFila, "spriteCheck", "Assets/UI/Frames/Inventario/CheckRareza.png");
+        soFila.ApplyModifiedProperties();
+
         propFila.objectReferenceValue = comp;
         so.ApplyModifiedProperties();
 
@@ -101,6 +108,22 @@ public static class CrearBotonesRarezaVenta
         Debug.Log($"[BotonesRareza] '{menu.GetType().Name}': fila lista y cableada" +
                   (habiaDropdown ? " (desplegable eliminado)." : " (recableada)."));
         return 1;
+    }
+
+    // Carga el PNG como Sprite y lo asigna al campo; si el asset no existe aún
+    // (p. ej. el check todavía sin recortar), avisa y deja el campo como esté.
+    private static void AsignarSprite(SerializedObject so, string campo, string ruta)
+    {
+        SerializedProperty p = so.FindProperty(campo);
+        if (p == null) return;
+
+        Sprite s = AssetDatabase.LoadAssetAtPath<Sprite>(ruta);
+        if (s == null)
+        {
+            Debug.LogWarning($"[BotonesRareza] Sin sprite en '{ruta}' (campo '{campo}'); se queda como está.");
+            return;
+        }
+        p.objectReferenceValue = s;
     }
 
     // Primer componente T de la escena cargada (incluye inactivos, excluye prefabs).
