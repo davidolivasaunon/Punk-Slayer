@@ -13,8 +13,12 @@ using UnityEngine.UI;
 //   · MARCADA   → relleno del color del tier + check oscuro.
 //   · CON PIEZAS → borde del color del tier, fondo oscuro.
 //   · SIN PIEZAS → gris muy atenuado, no pulsable.
-// Los cuadrados los construye este código en runtime; el contenedor lo crea el
-// menú "Tools/Idle/Botones de rareza en venta (quitar desplegable)".
+// La colocación es MANUAL (sin LayoutGroup): este objeto vive dentro de una
+// banda que se activa/desactiva y los LayoutGroup añadidos en runtime se
+// perdían pasadas de layout según el orden de activación (los cuadrados se
+// apilaban en el centro). Posicionar por código en cada repintado es
+// determinista siempre. Los cuadrados los construye este código en runtime; el
+// contenedor lo crea "Tools/Idle/Botones de rareza en venta".
 // ─────────────────────────────────────────────────────────────────────────────
 public class UIBotonesRarezaVenta : MonoBehaviour
 {
@@ -36,25 +40,11 @@ public class UIBotonesRarezaVenta : MonoBehaviour
     private readonly List<Image> fondos = new List<Image>();   // interior, inset
     private readonly List<TextMeshProUGUI> checks = new List<TextMeshProUGUI>();
 
-    private GridLayoutGroup grid;
-
-    private void Awake()
-    {
-        // Migración en caliente: pasadas antiguas del menú dejaban un layout
-        // horizontal (fila única); ahora el reparto es una cuadrícula de 5×2.
-        HorizontalLayoutGroup viejo = GetComponent<HorizontalLayoutGroup>();
-        if (viejo != null) Destroy(viejo);
-
-        grid = GetComponent<GridLayoutGroup>();
-        if (grid == null) grid = gameObject.AddComponent<GridLayoutGroup>();
-        grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-        grid.constraintCount = COLUMNAS;
-        grid.childAlignment = TextAnchor.MiddleCenter;
-    }
+    private bool layoutsLimpiados;
 
     private void OnRectTransformDimensionsChange()
     {
-        AjustarCeldas();
+        if (botones.Count > 0) Recolocar();
     }
 
     // Repinta la cuadrícula completa: 'presentes' son las rarezas con piezas
@@ -64,8 +54,17 @@ public class UIBotonesRarezaVenta : MonoBehaviour
                           Func<TierEquipo, bool> rarezaMarcada,
                           Action<TierEquipo> alPulsar)
     {
+        // Pasadas antiguas del menú de editor dejaban un LayoutGroup en el
+        // contenedor: fuera, que pisaría la colocación manual.
+        if (!layoutsLimpiados)
+        {
+            layoutsLimpiados = true;
+            foreach (LayoutGroup lg in GetComponents<LayoutGroup>())
+                Destroy(lg);
+        }
+
         while (botones.Count < TODOS.Length) CrearChip();
-        AjustarCeldas();
+        Recolocar();
 
         for (int i = 0; i < TODOS.Length; i++)
         {
@@ -101,20 +100,27 @@ public class UIBotonesRarezaVenta : MonoBehaviour
         }
     }
 
-    // Tamaño de celda para que las 10 quepan en 5 columnas × 2 filas llenando
-    // el contenedor (se recalcula si el rect cambia).
-    private void AjustarCeldas()
+    // Coloca los cuadrados a mano en 5 columnas × 2 filas llenando el rect del
+    // contenedor (anclados arriba-izquierda; se recalcula si el rect cambia).
+    private void Recolocar()
     {
-        if (grid == null) return;
-
         Rect r = ((RectTransform)transform).rect;
         if (r.width <= 0f || r.height <= 0f) return;
 
         int filas = Mathf.CeilToInt(TODOS.Length / (float)COLUMNAS);
-        float ancho = (r.width - espaciado * (COLUMNAS - 1)) / COLUMNAS;
-        float alto = (r.height - espaciado * (filas - 1)) / filas;
-        grid.cellSize = new Vector2(Mathf.Max(8f, ancho), Mathf.Max(8f, alto));
-        grid.spacing = new Vector2(espaciado, espaciado);
+        float ancho = Mathf.Max(8f, (r.width - espaciado * (COLUMNAS - 1)) / COLUMNAS);
+        float alto = Mathf.Max(8f, (r.height - espaciado * (filas - 1)) / filas);
+
+        for (int i = 0; i < botones.Count; i++)
+        {
+            RectTransform rt = (RectTransform)botones[i].transform;
+            int col = i % COLUMNAS;
+            int fila = i / COLUMNAS;
+            rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
+            rt.pivot = new Vector2(0f, 1f);
+            rt.sizeDelta = new Vector2(ancho, alto);
+            rt.anchoredPosition = new Vector2(col * (ancho + espaciado), -fila * (alto + espaciado));
+        }
     }
 
     private void CrearChip()
