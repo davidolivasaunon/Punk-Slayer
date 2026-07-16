@@ -48,6 +48,9 @@ sysinfo.txt
 # Volcados de depuración locales
 DumpInventario.txt
 
+# Notas en sucio (se pasan a limpio como GitHub Issues)
+Notas.md
+
 # Copias de recuperación que crea Unity tras un cierre forzoso
 Assets/_Recovery/
 Assets/_Recovery.meta
