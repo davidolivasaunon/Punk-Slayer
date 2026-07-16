@@ -671,7 +671,9 @@ public class ActiveSkillManager : MonoBehaviour
 
     // Recompensa "activar habilidad aleatoria" (popup fugaz de atención): elige una
     // habilidad DESBLOQUEADA (excluye la Purga Sagrada, que es de prestigio) y la
-    // lanza GRATIS ignorando su cooldown. Prueba varias por si alguna no es usable
+    // lanza GRATIS: ignora el cooldown que tuviera y NO deja el suyo al terminar
+    // (#54: no la activó el jugador, así que no paga enfriamiento — vuelve a estar
+    // lista en cuanto acaba el efecto). Prueba varias por si alguna no es usable
     // ahora mismo (sin enemigo vivo, efecto ya activo, etc.). Devuelve el nombre de
     // la habilidad activada, o null si no pudo activar ninguna (el que llama hace
     // fallback a otra recompensa).
@@ -702,6 +704,11 @@ public class ActiveSkillManager : MonoBehaviour
             if (PuedeUsarHabilidad(tipo))
             {
                 UsarHabilidad(tipo);
+                // Usar…() acaba de poner el cooldown completo: se limpia para que
+                // la activación regalada no lo cobre. Mientras el efecto dura, el
+                // re-uso sigue bloqueado por EstaEfectoActivo; el guardado que
+                // persiste este estado lo hace el popup justo después de otorgar.
+                ForzarCooldownListo(tipo);
                 RefrescarUI();
                 return ObtenerNombre(tipo);
             }
