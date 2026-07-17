@@ -114,6 +114,12 @@ public static class CrearBotonesRarezaVenta
             EditorUtility.SetDirty(marcoVenta);
         }
 
+        // Posición del Vender EN MODO SELECCIÓN (pedida por David 2026-07-16):
+        // hueco derecho del marco nuevo, X 0.76–0.95 · Y 0.60–0.85.
+        SerializedProperty propAnclas = so.FindProperty("anchorVenderSeleccion");
+        if (propAnclas != null)
+            propAnclas.vector4Value = new Vector4(0.76f, 0.60f, 0.95f, 0.85f);
+
         Button botonVender = so.FindProperty("botonVender").objectReferenceValue as Button;
         Sprite venderOn = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/UI/Frames/Inventario/BotonVender(Activado).png");
         Sprite venderOff = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/UI/Frames/Inventario/BotonVender(Desactivado).png");
