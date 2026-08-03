@@ -93,11 +93,11 @@ public static class CrearBotonesRarezaVenta
         UIBotonesRarezaVenta comp = fila.GetComponent<UIBotonesRarezaVenta>();
         if (comp == null) comp = fila.AddComponent<UIBotonesRarezaVenta>();
 
-        // Arte: socket gris tintable (obligatorio para el look final) y check
-        // (opcional; sin él se usa el "✓" de texto). Reejecutable.
+        // Arte: socket tintable y su gemelo con el check integrado (ambos en
+        // blanco; el código los tinta del color del tier). Reejecutable.
         SerializedObject soFila = new SerializedObject(comp);
         AsignarSprite(soFila, "spriteSocket", "Assets/UI/Frames/Inventario/SocketRareza.png");
-        AsignarSprite(soFila, "spriteCheck", "Assets/UI/Frames/Inventario/CheckRareza.png");
+        AsignarSprite(soFila, "spriteSocketCheck", "Assets/UI/Frames/Inventario/SocketRarezaCheck.png");
         soFila.ApplyModifiedProperties();
 
         // Arte del RESTO de la banda (concepto troceado 2026-07-16): marco con

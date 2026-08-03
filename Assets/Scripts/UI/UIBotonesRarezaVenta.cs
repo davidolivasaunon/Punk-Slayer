@@ -10,7 +10,7 @@ using UnityEngine.UI;
 // rarezas SIEMPRE visibles y en el mismo orden (mockup aprobado 2026-07-16):
 // el jugador se acostumbra a un menú que no baila. Cada cuadrado es un toggle
 // de TODA su rareza (aditivo entre rarezas). Tres estados, sin texto:
-//   · MARCADA   → relleno del color del tier + check oscuro.
+//   · MARCADA   → el socket cambia al sprite con check integrado, tintado del tier.
 //   · CON PIEZAS → borde del color del tier, fondo oscuro.
 //   · SIN PIEZAS → gris muy atenuado, no pulsable.
 // La colocación es MANUAL (sin LayoutGroup): este objeto vive dentro de una
@@ -30,8 +30,8 @@ public class UIBotonesRarezaVenta : MonoBehaviour
     [Header("Arte (lo cablea Tools/Idle/Botones de rareza en venta)")]
     [Tooltip("Socket en escala de grises (SocketRareza.png): el código lo tinta con el color de cada tier. Sin sprite, cuadrados planos.")]
     [SerializeField] private Sprite spriteSocket;
-    [Tooltip("Check de 'rareza marcada' (opcional). Sin sprite se usa un '✓' de texto.")]
-    [SerializeField] private Sprite spriteCheck;
+    [Tooltip("Socket con el check integrado (SocketRarezaCheck.png, en blanco): al marcar sustituye al socket y se tinta igual. Sin sprite, relleno de color + '✓' de texto.")]
+    [SerializeField] private Sprite spriteSocketCheck;
     [Tooltip("Con arte de socket: fracción del cuadrado que ocupa el relleno interior (deja ver el marco).")]
     [SerializeField, Range(0f, 0.4f)] private float insetRelleno = 0.12f;
 
@@ -47,7 +47,6 @@ public class UIBotonesRarezaVenta : MonoBehaviour
     private readonly List<Image> marcos = new List<Image>();   // raíz: borde (o socket tintado)
     private readonly List<Image> fondos = new List<Image>();   // interior, inset
     private readonly List<TextMeshProUGUI> checksTexto = new List<TextMeshProUGUI>();
-    private readonly List<Image> checksSprite = new List<Image>();
 
     private bool layoutsLimpiados;
 
@@ -89,44 +88,35 @@ public class UIBotonesRarezaVenta : MonoBehaviour
             if (hayPiezas && alPulsar != null)
                 botones[i].onClick.AddListener(() => alPulsar(tier));
 
-            // Con arte: el socket (gris) se tinta entero — el marco blanco coge el
-            // color y el interior oscuro con circuitería se queda oscuro. El fondo
-            // hijo solo pinta el RELLENO al marcar; el resto del tiempo es
-            // transparente para dejar ver la circuitería del arte.
-            marcos[i].sprite = spriteSocket;
+            // Con arte: el socket (blanco/gris) se tinta entero — el marco coge el
+            // color y el interior oscuro con circuitería se queda oscuro. Al marcar
+            // se cambia el sprite entero por el socket-con-check (mismo tinte): el
+            // check oscuro y el relleno vienen dentro del arte. El fondo hijo solo
+            // pinta relleno en el fallback sin arte de check.
+            bool marcadaConArte = marcada && conArte && spriteSocketCheck != null;
+            marcos[i].sprite = marcadaConArte ? spriteSocketCheck : spriteSocket;
             AjustarInsetFondo(fondos[i], conArte);
 
             if (!hayPiezas)
             {
                 marcos[i].color = conArte ? new Color(0.45f, 0.45f, 0.5f, 0.35f) : MarcoApagado;
                 fondos[i].color = conArte ? Color.clear : FondoApagado;
-                MostrarCheck(i, false, colorTier);
+                checksTexto[i].enabled = false;
             }
             else if (marcada)
             {
                 marcos[i].color = colorTier;
-                fondos[i].color = colorTier;
-                MostrarCheck(i, true, colorTier);
+                fondos[i].color = marcadaConArte ? Color.clear : colorTier;
+                checksTexto[i].enabled = !marcadaConArte;
+                checksTexto[i].color = CheckOscuro;
             }
             else
             {
                 marcos[i].color = colorTier;   // el marco hace de borde
                 fondos[i].color = conArte ? Color.clear : FondoOscuro;
-                MostrarCheck(i, false, colorTier);
+                checksTexto[i].enabled = false;
             }
         }
-    }
-
-    // Check por sprite si hay arte cableado; si no, el "✓" de texto.
-    private void MostrarCheck(int i, bool visible, Color colorTier)
-    {
-        bool porSprite = spriteCheck != null;
-        checksSprite[i].sprite = spriteCheck;
-        checksSprite[i].enabled = visible && porSprite;
-        checksTexto[i].enabled = visible && !porSprite;
-        if (!visible) return;
-        if (porSprite) checksSprite[i].color = Color.white; // el arte trae su color
-        else checksTexto[i].color = CheckOscuro;
     }
 
     // El relleno interior deja ver el marco: inset fraccional con arte (el marco
@@ -199,6 +189,7 @@ public class UIBotonesRarezaVenta : MonoBehaviour
         Image fondo = fondoGo.GetComponent<Image>();
         fondo.raycastTarget = false;
 
+        // "✓" de texto: solo es el fallback cuando no hay arte de socket-con-check.
         GameObject checkGo = new GameObject("Check", typeof(RectTransform));
         checkGo.layer = go.layer;
         checkGo.transform.SetParent(fondoGo.transform, false);
@@ -217,25 +208,9 @@ public class UIBotonesRarezaVenta : MonoBehaviour
         check.raycastTarget = false;
         check.enabled = false;
 
-        // Variante en sprite del check (se usa si hay arte cableado), con un
-        // pequeño margen para que respire dentro del relleno.
-        GameObject checkImgGo = new GameObject("CheckSprite", typeof(RectTransform), typeof(Image));
-        checkImgGo.layer = go.layer;
-        checkImgGo.transform.SetParent(fondoGo.transform, false);
-        RectTransform rtCheckImg = checkImgGo.GetComponent<RectTransform>();
-        rtCheckImg.anchorMin = new Vector2(0.15f, 0.15f);
-        rtCheckImg.anchorMax = new Vector2(0.85f, 0.85f);
-        rtCheckImg.offsetMin = Vector2.zero;
-        rtCheckImg.offsetMax = Vector2.zero;
-        Image checkImg = checkImgGo.GetComponent<Image>();
-        checkImg.raycastTarget = false;
-        checkImg.preserveAspect = true;
-        checkImg.enabled = false;
-
         botones.Add(boton);
         marcos.Add(marco);
         fondos.Add(fondo);
         checksTexto.Add(check);
-        checksSprite.Add(checkImg);
     }
 }
