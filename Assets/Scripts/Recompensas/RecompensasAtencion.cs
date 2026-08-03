@@ -144,10 +144,11 @@ public static class RecompensasAtencion
             tipo = TipoRecompensaAtencion.Oro; // fallback
         }
 
-        // Esquirlas ligadas a fuente: si una Purga ahora mismo no daría ninguna
-        // (piso por debajo del mínimo), cae a Oro para que el cofre no salga vacío.
+        // Esquirlas ligadas a fuente: si el RÉCORD de piso (no el de la run actual,
+        // que la Purga resetea) sigue por debajo del mínimo, cae a Oro para que el
+        // cofre no salga vacío.
         if (tipo == TipoRecompensaAtencion.Esquirlas && e.ligarAFuente &&
-            gm.CalcularEsquirlasGanadasPorPurga() < 1)
+            gm.CalcularEsquirlasGanadasPorPisoMaximoHistorico() < 1)
             tipo = TipoRecompensaAtencion.Oro;
 
         tipoOtorgado = tipo;
@@ -184,9 +185,12 @@ public static class RecompensasAtencion
             }
             case TipoRecompensaAtencion.Esquirlas:
             {
+                // Piso RÉCORD (no el de la run actual): así este premio no se
+                // desploma justo después de una Purga, cuando nivelMaximoDesbloqueado
+                // vuelve a 1 pero el jugador ya ha llegado mucho más lejos alguna vez.
                 double bruta = e.ligarAFuente
-                    ? gm.CalcularEsquirlasGanadasPorPurga()
-                    : e.cantidadBase + e.cantidadPorPiso * pisoMax;
+                    ? gm.CalcularEsquirlasGanadasPorPisoMaximoHistorico()
+                    : e.cantidadBase + e.cantidadPorPiso * gm.ObtenerPisoMaximoHistorico();
                 long cantidad = ClampLong(bruta * mult);
                 gm.AnadirEsquirlasSagradas(cantidad);
                 return "+" + gm.FormatearNumero(cantidad) + " Esquirlas";
@@ -232,7 +236,7 @@ public static class RecompensasAtencion
             return TipoRecompensaAtencion.Oro;
 
         if (e.tipo == TipoRecompensaAtencion.Esquirlas && e.ligarAFuente &&
-            gm != null && gm.CalcularEsquirlasGanadasPorPurga() < 1)
+            gm != null && gm.CalcularEsquirlasGanadasPorPisoMaximoHistorico() < 1)
             return TipoRecompensaAtencion.Oro;
 
         if (e.tipo == TipoRecompensaAtencion.Equipo && GestorEquipoDios.Instance == null)

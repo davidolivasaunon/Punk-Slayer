@@ -14,6 +14,9 @@ public class SaveData
     public int nivelActual;
     public int punksDerrotados;
     public int nivelMaximoDesbloqueado = 1;
+    // Récord de piso de cualquier run (sobrevive a la Purga Sagrada). 0 en saves
+    // anteriores a este campo: GameManager lo semilla con nivelMaximoDesbloqueado al cargar.
+    public int pisoMaximoHistorico = 0;
     public bool avanceAutomatico = true;
 
     // Estado de jefe

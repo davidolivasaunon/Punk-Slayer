@@ -76,6 +76,10 @@ public class GameManager : MonoBehaviour
 
     [Header("Control de Pisos")]
     public int nivelMaximoDesbloqueado = 1;
+    // Récord de piso alcanzado en CUALQUIER run: a diferencia de nivelMaximoDesbloqueado,
+    // la Purga Sagrada NO lo resetea. Lo usan las recompensas de "atención" (popup fugaz,
+    // cofres por tiempo) para no desplomarse justo después de ascender.
+    public int pisoMaximoHistorico = 1;
     [SerializeField] private bool avanceAutomatico = true;
 
     [Header("UI Control de Pisos")]
@@ -757,6 +761,7 @@ public class GameManager : MonoBehaviour
         if (nuevoNivel > nivelMaximoDesbloqueado)
         {
             nivelMaximoDesbloqueado = nuevoNivel;
+            if (nivelMaximoDesbloqueado > pisoMaximoHistorico) pisoMaximoHistorico = nivelMaximoDesbloqueado;
             if (GestorRanking.Instance != null) _ = GestorRanking.Instance.SubirPiso(nivelMaximoDesbloqueado);
             Debug.Log($"Nuevo piso desbloqueado: {nivelMaximoDesbloqueado}");
         }
@@ -1123,6 +1128,19 @@ public class GameManager : MonoBehaviour
     public long CalcularEsquirlasGanadasPorPurga()
     {
         return CalcularEsquirlasGanadasPorPiso(nivelMaximoDesbloqueado);
+    }
+
+    // Récord de piso de CUALQUIER run (sobrevive a la Purga). Lo usan las recompensas
+    // de atención (popup fugaz, cofres por tiempo) para no depender del piso volátil
+    // de la run actual: justo tras ascender, nivelMaximoDesbloqueado vuelve a 1.
+    public int ObtenerPisoMaximoHistorico()
+    {
+        return Mathf.Max(pisoMaximoHistorico, nivelMaximoDesbloqueado);
+    }
+
+    public long CalcularEsquirlasGanadasPorPisoMaximoHistorico()
+    {
+        return CalcularEsquirlasGanadasPorPiso(ObtenerPisoMaximoHistorico());
     }
 
     public int ObtenerPisoMinimoEsquirlasSagradas()
@@ -2704,6 +2722,11 @@ public class GameManager : MonoBehaviour
             nivelMaximoDesbloqueado = nivelActual;
         }
 
+        // Partidas antiguas (guardadas antes de este campo) traen pisoMaximoHistorico=0:
+        // se semilla con lo mejor que ya conste (no hay forma de recuperar récords de
+        // runs ya purgadas de antes de este cambio, pero nunca puede bajar de aquí).
+        pisoMaximoHistorico = Mathf.Max(data.pisoMaximoHistorico, nivelMaximoDesbloqueado);
+
         avanceAutomatico = data.avanceAutomatico;
         // En tu juego, todo nivel múltiplo de 10 es jefe.
         esNivelDeJefe = nivelActual % 10 == 0;
@@ -3171,6 +3194,7 @@ public class GameManager : MonoBehaviour
         data.nivelActual = nivelActual;
         data.punksDerrotados = punksDerrotados;
         data.nivelMaximoDesbloqueado = nivelMaximoDesbloqueado;
+        data.pisoMaximoHistorico = ObtenerPisoMaximoHistorico();
         data.avanceAutomatico = avanceAutomatico;
         data.esNivelDeJefe = esNivelDeJefe;
         data.tiempoJefeRestante = tiempoJefeRestante;
@@ -3323,6 +3347,7 @@ public class GameManager : MonoBehaviour
         oroActual = 0;
         nivelActual = 1;
         nivelMaximoDesbloqueado = 1;
+        pisoMaximoHistorico = 1;
         punksDerrotados = 0;
 
         esNivelDeJefe = false;
