@@ -34,6 +34,10 @@ public class UIMazmorra : MonoBehaviour
     [SerializeField] private Button botonVolver;
     [Tooltip("Cierra el popup de mazmorras entero.")]
     [SerializeField] private Button botonCerrarPopup;
+    [Tooltip("Raíz de la lista de mazmorras (SelectorMazmorras). Ahora que el fondo es compartido " +
+             "y vive en PanelMazmorra (padre de selector y pantallas), hay que ocultarla a mano al " +
+             "abrir una mazmorra concreta; antes quedaba tapada por el fondo propio de cada pantalla.")]
+    [SerializeField] private GameObject raizSelector;
 
     [Header("Llaves (intento extra)")]
     [Tooltip("Pill del contador de llaves de ESTA mazmorra (junto a los intentos). El saldo SOLO se muestra aquí; el botón enseña el precio. Opcional.")]
@@ -155,6 +159,7 @@ public class UIMazmorra : MonoBehaviour
     public void Abrir(string id)
     {
         idMazmorra = id;
+        if (raizSelector != null) raizSelector.SetActive(false);
         if (panelMazmorra != null) panelMazmorra.SetActive(true);
         if (panelBotin != null) panelBotin.SetActive(false);
         if (panelResultado != null) panelResultado.SetActive(false);
@@ -176,6 +181,7 @@ public class UIMazmorra : MonoBehaviour
         if (panelBotin != null) panelBotin.SetActive(false);
         if (panelResultado != null) panelResultado.SetActive(false);
         Cerrar();
+        if (raizSelector != null) raizSelector.SetActive(true);
     }
 
     // Botón "cerrar todo": oculta el popup de mazmorras entero.
@@ -183,6 +189,8 @@ public class UIMazmorra : MonoBehaviour
     {
         if (popupRaiz != null) popupRaiz.SetActive(false);
         else if (panelMazmorra != null) panelMazmorra.SetActive(false); // fallback
+        // Deja el selector listo para la próxima vez que se abra el popup.
+        if (raizSelector != null) raizSelector.SetActive(true);
     }
 
     private int NivelABatir()
