@@ -48148,6 +48148,10 @@ MonoBehaviour:
   botonPelear: {fileID: 471457455}
   botonRefrescar: {fileID: 11821214}
   botonSalir: {fileID: 1218805871}
+  contenidoPestana:
+  - {fileID: 190733042}
+  - {fileID: 1149399871}
+  - {fileID: 1116801521}
   raizTickets: {fileID: 357493969}
   textoTickets: {fileID: 1613423024}
   textoBotonPelear: {fileID: 2027659061}

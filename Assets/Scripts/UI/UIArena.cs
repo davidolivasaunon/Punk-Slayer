@@ -28,6 +28,11 @@ public class UIArena : MonoBehaviour
     [SerializeField] private Button botonPelear;           // abre el popup de selección
     [SerializeField] private Button botonRefrescar;        // opcional
     [SerializeField] private Button botonSalir;            // cierra todo el popup
+    [Tooltip("Cabecera + ranking + pie de la pestaña Arena (Cabecera, RankingArena, Pie). " +
+             "Comparten fondo con panelSeleccionRival (mismo PantallaArena): al no tener cada " +
+             "uno su propio fondo, hay que ocultarlos a mano mientras la lista de rivales está " +
+             "abierta o se ven todos superpuestos.")]
+    [SerializeField] private GameObject[] contenidoPestana;
 
     [Header("Tickets de Arena (combate extra; la pill la monta el menú Punk Slayer/Arena)")]
     [Tooltip("Pill del contador de tickets (junto a la de intentos). El saldo SOLO se muestra aquí; el botón PELEAR enseña el precio. Opcional.")]
@@ -139,6 +144,7 @@ public class UIArena : MonoBehaviour
         if (panelArena != null) panelArena.SetActive(true);
         if (panelSeleccionRival != null) panelSeleccionRival.SetActive(false);
         if (panelResultado != null) panelResultado.SetActive(false);
+        MostrarContenidoPestana(true); // por si se cerró el popup con la selección de rival abierta
         Refrescar();
     }
 
@@ -283,6 +289,7 @@ public class UIArena : MonoBehaviour
     // ─── Popup de selección de rival (pantalla 2) ────────────────────────────
     private void AbrirSeleccion()
     {
+        MostrarContenidoPestana(false); // si no, se ve la cabecera/ranking/pie detrás
         if (panelSeleccionRival != null) panelSeleccionRival.SetActive(true);
         // Si ya hay datos en caché los muestra de inmediato; CargarRivales actualiza en background.
         if (rivalesCacheados != null) PintarRivales(rivalesCacheados);
@@ -292,6 +299,16 @@ public class UIArena : MonoBehaviour
     private void CerrarSeleccion()
     {
         if (panelSeleccionRival != null) panelSeleccionRival.SetActive(false);
+        MostrarContenidoPestana(true);
+    }
+
+    // Cabecera/ranking/pie de la pestaña Arena: se ocultan mientras panelSeleccionRival
+    // está abierto (comparten fondo, ver el tooltip de contenidoPestana).
+    private void MostrarContenidoPestana(bool visible)
+    {
+        if (contenidoPestana == null) return;
+        for (int i = 0; i < contenidoPestana.Length; i++)
+            if (contenidoPestana[i] != null) contenidoPestana[i].SetActive(visible);
     }
 
     private async System.Threading.Tasks.Task CargarRivales()
