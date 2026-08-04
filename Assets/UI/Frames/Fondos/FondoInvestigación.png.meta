@@ -1,13 +1,10 @@
 fileFormatVersion: 2
-guid: 629524d423a8bc840bb5dcbe5ec3b141
+guid: 17eb5671f184cd248808b69e26d6982f
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 3658162759761935330
-    second: Fondo_fullscreen_safe_v2_0
-  - first:
-      213: -669415924309574163
-    second: Fondo_fullscreen_safe_v2_1
+      213: -7603990484189457669
+    second: "FondoInvestigaci\xF3n (1)_0"
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -129,13 +126,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Fondo_fullscreen_safe_v2_0
+      name: "FondoInvestigaci\xF3n (1)_0"
       rect:
         serializedVersion: 2
-        x: 60
-        y: 68
-        width: 1338
-        height: 2943
+        x: 31
+        y: 36
+        width: 791
+        height: 1752
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -144,30 +141,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 2eb3c22f5a764c230800000000000000
-      internalID: 3658162759761935330
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Fondo_fullscreen_safe_v2_1
-      rect:
-        serializedVersion: 2
-        x: 1403
-        y: 2732
-        width: 6
-        height: 11
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: dedb98873c1c5b6f0800000000000000
-      internalID: -669415924309574163
+      spriteID: bf2df6a31f2397690800000000000000
+      internalID: -7603990484189457669
       vertices: []
       indices: 
       edges: []
@@ -186,8 +161,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Fondo_fullscreen_safe_v2_0: 3658162759761935330
-      Fondo_fullscreen_safe_v2_1: -669415924309574163
+      "FondoInvestigaci\xF3n (1)_0": -7603990484189457669
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
