@@ -130,8 +130,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 1.2k
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: e63f8418ce33e6e40a7b8572bdb822b9, type: 2}
-  m_sharedMaterial: {fileID: -713069728800403552, guid: e63f8418ce33e6e40a7b8572bdb822b9, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 1c1c0d4b6f9f0394db3c10fd19046fb4, type: 2}
+  m_sharedMaterial: {fileID: -5288639441522445937, guid: 1c1c0d4b6f9f0394db3c10fd19046fb4, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -267,8 +267,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "Nombre del H\xE9roe"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 974a8f5554c555644b1bc9cc53c07911, type: 2}
-  m_sharedMaterial: {fileID: 7423025002758174680, guid: 974a8f5554c555644b1bc9cc53c07911, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 857ccd7d1626a1d4bb8e2cfd3d4ed616, type: 2}
+  m_sharedMaterial: {fileID: -2158749531491290320, guid: 857ccd7d1626a1d4bb8e2cfd3d4ed616, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -698,8 +698,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Tipo de Reliquia? Oro/DPS/CLICK/HABILIDAD...
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: e1b47624faa0ee34eb5b409de23f74c7, type: 2}
-  m_sharedMaterial: {fileID: 8291960501860031777, guid: e1b47624faa0ee34eb5b409de23f74c7, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 02b61aee8d658c948b8032dadf02fb21, type: 2}
+  m_sharedMaterial: {fileID: -1443505121264193328, guid: 02b61aee8d658c948b8032dadf02fb21, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1228,8 +1228,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 'Nivel: <color=#58A6FF>14</color>'
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: e63f8418ce33e6e40a7b8572bdb822b9, type: 2}
-  m_sharedMaterial: {fileID: -713069728800403552, guid: e63f8418ce33e6e40a7b8572bdb822b9, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 1c1c0d4b6f9f0394db3c10fd19046fb4, type: 2}
+  m_sharedMaterial: {fileID: -5288639441522445937, guid: 1c1c0d4b6f9f0394db3c10fd19046fb4, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
