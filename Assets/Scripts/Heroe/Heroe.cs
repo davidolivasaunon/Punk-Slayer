@@ -134,28 +134,46 @@ public class Heroe
     //   Ejemplos:
     //     DpsPuro nivel 2000 -> 3 ^ ((2000-1000)/25) = 3 ^ 40
     //     Hibrido nivel 1100 -> 2 ^ ((1100-1000)/25) = 2 ^ 4 = 16
-    private double ObtenerMultiplicadorEscaladoAutomatico()
+    // Constantes públicas para que la UI pueda explicar la regla sin duplicar números mágicos.
+    public const int NIVEL_INICIO_ESCALADO = 1000;
+    public const int INTERVALO_MEJORA_ESCALADO = 25;
+
+    // Base del escalado según el tipo de héroe (1.0 = ese héroe no escala).
+    public double ObtenerBaseEscaladoAutomatico()
     {
-        const int nivelInicioEscalado = 1000;
-        const int intervaloMejora = 25;
-
-        // Por debajo del nivel de inicio: daño lineal, sin escalado.
-        if (nivel < nivelInicioEscalado)
-            return 1;
-
-        // Base del escalado según el tipo de héroe.
-        double baseEscalado;
         switch (tipoHeroe)
         {
-            case TipoHeroe.DpsPuro: baseEscalado = 2.5; break;
-            case TipoHeroe.Hibrido: baseEscalado = 2.0; break;
-            case TipoHeroe.Support: baseEscalado = 1.5; break;
-            case TipoHeroe.Clicks:  baseEscalado = 1.0; break; // x1 = sin escalado
-            default:                baseEscalado = 1.0; break;
+            case TipoHeroe.DpsPuro: return 2.5;
+            case TipoHeroe.Hibrido: return 2.0;
+            case TipoHeroe.Support: return 1.5;
+            case TipoHeroe.Clicks:  return 1.0; // x1 = sin escalado
+            default:                return 1.0;
         }
+    }
+
+    // Nivel en el que caerá el PRÓXIMO salto de escalado (el primero por encima
+    // del nivel actual). Útil para la UI aunque el héroe todavía no haya llegado a 1000.
+    public int ObtenerProximoNivelSaltoEscalado()
+    {
+        if (nivel < NIVEL_INICIO_ESCALADO)
+            return NIVEL_INICIO_ESCALADO + INTERVALO_MEJORA_ESCALADO;
+
+        int saltos = (nivel - NIVEL_INICIO_ESCALADO) / INTERVALO_MEJORA_ESCALADO;
+        return NIVEL_INICIO_ESCALADO + (saltos + 1) * INTERVALO_MEJORA_ESCALADO;
+    }
+
+    // Multiplicador de escalado automático vigente al nivel actual (público: lo usa
+    // tanto el cálculo de daño como la UI para mostrar "multiplicador actual").
+    public double ObtenerMultiplicadorEscaladoActual()
+    {
+        // Por debajo del nivel de inicio: daño lineal, sin escalado.
+        if (nivel < NIVEL_INICIO_ESCALADO)
+            return 1;
+
+        double baseEscalado = ObtenerBaseEscaladoAutomatico();
 
         // (nivel - 1000) >= 0 garantizado aquí, así que la división entera == floor.
-        int saltos = (nivel - nivelInicioEscalado) / intervaloMejora;
+        int saltos = (nivel - NIVEL_INICIO_ESCALADO) / INTERVALO_MEJORA_ESCALADO;
 
         return System.Math.Pow(baseEscalado, saltos);
     }
@@ -168,7 +186,7 @@ public class Heroe
 
         double dañoTotal = dañoBase * nivel;
 
-        dañoTotal *= ObtenerMultiplicadorEscaladoAutomatico();
+        dañoTotal *= ObtenerMultiplicadorEscaladoActual();
 
         foreach (Mejora m in listaMejoras)
         {

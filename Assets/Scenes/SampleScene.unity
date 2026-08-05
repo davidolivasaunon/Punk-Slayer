@@ -1757,7 +1757,7 @@ MonoBehaviour:
   m_fontSizeMin: 50
   m_fontSizeMax: 65
   m_fontStyle: 1
-  m_HorizontalAlignment: 1
+  m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -5087,7 +5087,7 @@ Camera:
     serializedVersion: 2
     m_Bits: 64
   m_RenderingPath: -1
-  m_TargetTexture: {fileID: 455359848}
+  m_TargetTexture: {fileID: 2105723307}
   m_TargetDisplay: 0
   m_TargetEye: 3
   m_HDR: 0
@@ -5972,6 +5972,43 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 178082157}
   m_CullTransparentMesh: 1
+--- !u!84 &181219711
+RenderTexture:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RT_HeroeRig
+  m_ImageContentsHash:
+    serializedVersion: 2
+    Hash: 00000000000000000000000000000000
+  m_IsAlphaChannelOptional: 0
+  serializedVersion: 6
+  m_Width: 802
+  m_Height: 1171
+  m_AntiAliasing: 1
+  m_MipCount: -1
+  m_DepthStencilFormat: 90
+  m_ColorFormat: 4
+  m_MipMap: 0
+  m_GenerateMips: 1
+  m_SRGB: 1
+  m_UseDynamicScale: 0
+  m_UseDynamicScaleExplicit: 0
+  m_BindMS: 0
+  m_EnableCompatibleFormat: 1
+  m_EnableRandomWrite: 0
+  m_TextureSettings:
+    serializedVersion: 2
+    m_FilterMode: 1
+    m_Aniso: 1
+    m_MipBias: 0
+    m_WrapU: 1
+    m_WrapV: 1
+    m_WrapW: 1
+  m_Dimension: 2
+  m_VolumeDepth: 1
+  m_ShadowSamplingMode: 2
 --- !u!1 &190733042
 GameObject:
   m_ObjectHideFlags: 0
@@ -11730,7 +11767,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 520610054}
+  m_Texture: {fileID: 181219711}
   m_UVRect:
     serializedVersion: 2
     x: 0
@@ -13444,7 +13481,7 @@ RectTransform:
   m_Father: {fileID: 1561088034}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.04, y: 0.1}
-  m_AnchorMax: {x: 0.98, y: 0.63}
+  m_AnchorMax: {x: 0.98, y: 0.6}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -14229,43 +14266,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 452363934}
   m_CullTransparentMesh: 1
---- !u!84 &455359848
-RenderTexture:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: RT_MonstruoRig
-  m_ImageContentsHash:
-    serializedVersion: 2
-    Hash: 00000000000000000000000000000000
-  m_IsAlphaChannelOptional: 0
-  serializedVersion: 6
-  m_Width: 802
-  m_Height: 1171
-  m_AntiAliasing: 1
-  m_MipCount: -1
-  m_DepthStencilFormat: 90
-  m_ColorFormat: 4
-  m_MipMap: 0
-  m_GenerateMips: 1
-  m_SRGB: 1
-  m_UseDynamicScale: 0
-  m_UseDynamicScaleExplicit: 0
-  m_BindMS: 0
-  m_EnableCompatibleFormat: 1
-  m_EnableRandomWrite: 0
-  m_TextureSettings:
-    serializedVersion: 2
-    m_FilterMode: 1
-    m_Aniso: 1
-    m_MipBias: 0
-    m_WrapU: 1
-    m_WrapV: 1
-    m_WrapW: 1
-  m_Dimension: 2
-  m_VolumeDepth: 1
-  m_ShadowSamplingMode: 2
 --- !u!1 &456778557
 GameObject:
   m_ObjectHideFlags: 0
@@ -16073,6 +16073,143 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 490551863}
   m_CullTransparentMesh: 1
+--- !u!1 &494591842
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 494591843}
+  - component: {fileID: 494591845}
+  - component: {fileID: 494591844}
+  m_Layer: 5
+  m_Name: TextoEscalado
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &494591843
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 494591842}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1561088034}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.1, y: 0.6}
+  m_AnchorMax: {x: 0.9, y: 0.64}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &494591844
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 494591842}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: New Text
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: fb4bd564547dbaf4aaf8a694188a6b95, type: 2}
+  m_sharedMaterial: {fileID: 5344585772303894406, guid: fb4bd564547dbaf4aaf8a694188a6b95, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: -1183493901
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 72
+  m_fontSizeBase: 36
+  m_fontWeight: 400
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 18
+  m_fontSizeMax: 72
+  m_fontStyle: 0
+  m_HorizontalAlignment: 2
+  m_VerticalAlignment: 512
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_characterHorizontalScale: 1
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 1
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656b
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!222 &494591845
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 494591842}
+  m_CullTransparentMesh: 1
 --- !u!1 &500855766
 GameObject:
   m_ObjectHideFlags: 0
@@ -17132,43 +17269,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 519550588}
   m_CullTransparentMesh: 1
---- !u!84 &520610054
-RenderTexture:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: RT_HeroeRig
-  m_ImageContentsHash:
-    serializedVersion: 2
-    Hash: 00000000000000000000000000000000
-  m_IsAlphaChannelOptional: 0
-  serializedVersion: 6
-  m_Width: 802
-  m_Height: 1171
-  m_AntiAliasing: 1
-  m_MipCount: -1
-  m_DepthStencilFormat: 90
-  m_ColorFormat: 4
-  m_MipMap: 0
-  m_GenerateMips: 1
-  m_SRGB: 1
-  m_UseDynamicScale: 0
-  m_UseDynamicScaleExplicit: 0
-  m_BindMS: 0
-  m_EnableCompatibleFormat: 1
-  m_EnableRandomWrite: 0
-  m_TextureSettings:
-    serializedVersion: 2
-    m_FilterMode: 1
-    m_Aniso: 1
-    m_MipBias: 0
-    m_WrapU: 1
-    m_WrapV: 1
-    m_WrapW: 1
-  m_Dimension: 2
-  m_VolumeDepth: 1
-  m_ShadowSamplingMode: 2
 --- !u!1 &522099922
 GameObject:
   m_ObjectHideFlags: 0
@@ -30690,7 +30790,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 455359848}
+  m_Texture: {fileID: 2105723307}
   m_UVRect:
     serializedVersion: 2
     x: 0
@@ -36921,6 +37021,162 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 990010001}
   m_CullTransparentMesh: 1
+--- !u!114 &990020001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 26798758}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68987dc154154c66b9260fc74f93dbf1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PopupExclusivo
+--- !u!114 &990020002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1782849081}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68987dc154154c66b9260fc74f93dbf1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PopupExclusivo
+--- !u!114 &990020003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 778728699}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68987dc154154c66b9260fc74f93dbf1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PopupExclusivo
+--- !u!114 &990020004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 591843929}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68987dc154154c66b9260fc74f93dbf1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PopupExclusivo
+--- !u!114 &990020005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1158880978}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68987dc154154c66b9260fc74f93dbf1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PopupExclusivo
+--- !u!114 &990020006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1282888036}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68987dc154154c66b9260fc74f93dbf1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PopupExclusivo
+--- !u!114 &990020007
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1583738487}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68987dc154154c66b9260fc74f93dbf1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PopupExclusivo
+--- !u!114 &990020008
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1188258733}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68987dc154154c66b9260fc74f93dbf1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PopupExclusivo
+--- !u!114 &990020009
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 871142574}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68987dc154154c66b9260fc74f93dbf1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PopupExclusivo
+--- !u!114 &990020010
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 965348933}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68987dc154154c66b9260fc74f93dbf1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PopupExclusivo
+--- !u!114 &990020011
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1807511011}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68987dc154154c66b9260fc74f93dbf1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PopupExclusivo
+--- !u!114 &990020012
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1193523396}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68987dc154154c66b9260fc74f93dbf1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PopupExclusivo
+--- !u!114 &990020013
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1621653407}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68987dc154154c66b9260fc74f93dbf1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PopupExclusivo
 --- !u!1 &992743695
 GameObject:
   m_ObjectHideFlags: 0
@@ -40154,7 +40410,7 @@ MonoBehaviour:
     esNodoEspecial: 0
   - id: h_h4_1
     nombre: Ventana de Marca I
-    descripcion: "+ duraci\xF3n de Botín de Sangre."
+    descripcion: "+ duraci\xF3n de Bot\xEDn de Sangre."
     icono: {fileID: 989377929208720995, guid: 9d74dbecd19196948b276d1a28dba4fa, type: 3}
     categoria: 2
     prerequisitos:
@@ -40362,7 +40618,7 @@ MonoBehaviour:
     esNodoEspecial: 0
   - id: h_h4_2
     nombre: Ventana de Marca II
-    descripcion: "+ duraci\xF3n de Botín de Sangre."
+    descripcion: "+ duraci\xF3n de Bot\xEDn de Sangre."
     icono: {fileID: 989377929208720995, guid: 9d74dbecd19196948b276d1a28dba4fa, type: 3}
     categoria: 2
     prerequisitos:
@@ -40662,7 +40918,7 @@ MonoBehaviour:
     esNodoEspecial: 0
   - id: h_h4_3
     nombre: Ventana de Marca III
-    descripcion: "+ duraci\xF3n de Botín de Sangre."
+    descripcion: "+ duraci\xF3n de Bot\xEDn de Sangre."
     icono: {fileID: 989377929208720995, guid: 9d74dbecd19196948b276d1a28dba4fa, type: 3}
     categoria: 2
     prerequisitos:
@@ -40985,7 +41241,7 @@ MonoBehaviour:
     esNodoEspecial: 0
   - id: h_h4_4
     nombre: Ventana de Marca IV
-    descripcion: "+ duraci\xF3n de Botín de Sangre."
+    descripcion: "+ duraci\xF3n de Bot\xEDn de Sangre."
     icono: {fileID: 989377929208720995, guid: 9d74dbecd19196948b276d1a28dba4fa, type: 3}
     categoria: 2
     prerequisitos:
@@ -41285,7 +41541,7 @@ MonoBehaviour:
     esNodoEspecial: 0
   - id: h_h4_5
     nombre: Ventana de Marca V
-    descripcion: "+ duraci\xF3n de Botín de Sangre."
+    descripcion: "+ duraci\xF3n de Bot\xEDn de Sangre."
     icono: {fileID: 989377929208720995, guid: 9d74dbecd19196948b276d1a28dba4fa, type: 3}
     categoria: 2
     prerequisitos:
@@ -41607,7 +41863,7 @@ MonoBehaviour:
     esNodoEspecial: 0
   - id: h_h4_6
     nombre: Ventana de Marca VI
-    descripcion: "+ duraci\xF3n de Botín de Sangre."
+    descripcion: "+ duraci\xF3n de Bot\xEDn de Sangre."
     icono: {fileID: 989377929208720995, guid: 9d74dbecd19196948b276d1a28dba4fa, type: 3}
     categoria: 2
     prerequisitos:
@@ -41975,7 +42231,7 @@ MonoBehaviour:
     esNodoEspecial: 0
   - id: h_h4_7
     nombre: Ventana de Marca VII
-    descripcion: "+ duraci\xF3n de Botín de Sangre."
+    descripcion: "+ duraci\xF3n de Bot\xEDn de Sangre."
     icono: {fileID: 989377929208720995, guid: 9d74dbecd19196948b276d1a28dba4fa, type: 3}
     categoria: 2
     prerequisitos:
@@ -42344,7 +42600,7 @@ MonoBehaviour:
     esNodoEspecial: 0
   - id: h_h4_8
     nombre: Ventana de Marca VIII
-    descripcion: "+ duraci\xF3n de Botín de Sangre."
+    descripcion: "+ duraci\xF3n de Bot\xEDn de Sangre."
     icono: {fileID: 989377929208720995, guid: 9d74dbecd19196948b276d1a28dba4fa, type: 3}
     categoria: 2
     prerequisitos:
@@ -50604,7 +50860,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 80.8
+  m_fontSize: 87.75
   m_fontSizeBase: 24
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -61804,9 +62060,10 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 43768473}
-  - {fileID: 2113641627}
-  - {fileID: 400101945}
   - {fileID: 2111880855}
+  - {fileID: 494591843}
+  - {fileID: 400101945}
+  - {fileID: 2113641627}
   m_Father: {fileID: 1782849082}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.1, y: 0.1}
@@ -68977,6 +69234,7 @@ MonoBehaviour:
   imagenHeroe: {fileID: 1342926533}
   contenedorTarjetas: {fileID: 998343745}
   prefabTarjetaMejora: {fileID: 628203729315754845, guid: 6a236859e021aca4d9fe1dd1efc0b87a, type: 3}
+  textoEscalado: {fileID: 494591844}
   botonCerrar: {fileID: 2113641629}
   refrescarMientrasEstaAbierto: 1
   intervaloRefresco: 0.15
@@ -71195,7 +71453,7 @@ MonoBehaviour:
       descripcion: "Valle nunca juega limpio si puede jugar mejor. Sus manos conocen
         atajos, trucos y el instante exacto para apretar el gatillo cuando m\xE1s
         duele. Aumenta un 5% la probabilidad de cr\xEDtico en los clicks."
-    - nombre: Punto Débil
+    - nombre: "Punto D\xE9bil"
       coste: 25000000000
       tipoMejora: 10
       valorEfecto: 2
@@ -72027,7 +72285,7 @@ MonoBehaviour:
         mano. Y cuando encuentra una fortuna, no se queda con unas pocas monedas;
         arrastra el bot\xEDn entero hasta el grupo con una sonrisa de aut\xE9ntico
         profesional. Aumenta el oro global un 50%."
-    - nombre: Botín de Sangre
+    - nombre: "Bot\xEDn de Sangre"
       coste: 1.25e+19
       tipoMejora: 10
       valorEfecto: 2
@@ -72038,7 +72296,7 @@ MonoBehaviour:
       descripcion: "Cuando Gabriel decide hacer una \u201Cvisita seria\u201D, no
         vuelve con migajas. Revienta escondites, levanta alijos enteros y reparte
         el bot\xEDn con esa generosidad interesada que lo hace tan \xFAtil como sospechoso.
-        Activa Botín de Sangre"
+        Activa Bot\xEDn de Sangre"
   - nombre: Celia, la Reina del Ruido
     nivel: 0
     precioBase: 22110000000000000
@@ -72650,7 +72908,7 @@ MonoBehaviour:
     exponenteCoste: 1.22
   - id: 7
     nombre: Sello del Diezmo
-    descripcion: Reduce el tiempo de recarga de Botín de Sangre
+    descripcion: "Reduce el tiempo de recarga de Bot\xEDn de Sangre"
     icono: {fileID: -6773961379477829866, guid: 8d169e0bb982c684f8f1617390101330, type: 3}
     tipoEfecto: 9
     modoEfecto: 0
@@ -79279,7 +79537,7 @@ Camera:
     serializedVersion: 2
     m_Bits: 128
   m_RenderingPath: -1
-  m_TargetTexture: {fileID: 520610054}
+  m_TargetTexture: {fileID: 181219711}
   m_TargetDisplay: 0
   m_TargetEye: 3
   m_HDR: 0
@@ -81331,6 +81589,43 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: -20, y: -20}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!84 &2105723307
+RenderTexture:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RT_MonstruoRig
+  m_ImageContentsHash:
+    serializedVersion: 2
+    Hash: 00000000000000000000000000000000
+  m_IsAlphaChannelOptional: 0
+  serializedVersion: 6
+  m_Width: 802
+  m_Height: 1171
+  m_AntiAliasing: 1
+  m_MipCount: -1
+  m_DepthStencilFormat: 90
+  m_ColorFormat: 4
+  m_MipMap: 0
+  m_GenerateMips: 1
+  m_SRGB: 1
+  m_UseDynamicScale: 0
+  m_UseDynamicScaleExplicit: 0
+  m_BindMS: 0
+  m_EnableCompatibleFormat: 1
+  m_EnableRandomWrite: 0
+  m_TextureSettings:
+    serializedVersion: 2
+    m_FilterMode: 1
+    m_Aniso: 1
+    m_MipBias: 0
+    m_WrapU: 1
+    m_WrapV: 1
+    m_WrapW: 1
+  m_Dimension: 2
+  m_VolumeDepth: 1
+  m_ShadowSamplingMode: 2
 --- !u!1 &2109646857
 GameObject:
   m_ObjectHideFlags: 0
@@ -81965,8 +82260,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 8565379845120246841, guid: aa6cdfaff7d31a74aa351aa9569461c7, type: 3}
-  m_Type: 1
+  m_Sprite: {fileID: 808992231084386198, guid: 42cfddda97dd66945b2f2ca0ddce6a9e, type: 3}
+  m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -82756,160 +83051,3 @@ SceneRoots:
   - {fileID: 107787052}
   - {fileID: 1135730961}
   - {fileID: 1009672905}
---- !u!114 &990020001
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 26798758}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 68987dc154154c66b9260fc74f93dbf1, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::PopupExclusivo
---- !u!114 &990020002
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1782849081}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 68987dc154154c66b9260fc74f93dbf1, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::PopupExclusivo
---- !u!114 &990020003
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 778728699}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 68987dc154154c66b9260fc74f93dbf1, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::PopupExclusivo
---- !u!114 &990020004
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 591843929}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 68987dc154154c66b9260fc74f93dbf1, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::PopupExclusivo
---- !u!114 &990020005
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1158880978}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 68987dc154154c66b9260fc74f93dbf1, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::PopupExclusivo
---- !u!114 &990020006
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1282888036}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 68987dc154154c66b9260fc74f93dbf1, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::PopupExclusivo
---- !u!114 &990020007
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1583738487}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 68987dc154154c66b9260fc74f93dbf1, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::PopupExclusivo
---- !u!114 &990020008
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1188258733}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 68987dc154154c66b9260fc74f93dbf1, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::PopupExclusivo
---- !u!114 &990020009
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 871142574}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 68987dc154154c66b9260fc74f93dbf1, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::PopupExclusivo
---- !u!114 &990020010
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 965348933}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 68987dc154154c66b9260fc74f93dbf1, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::PopupExclusivo
---- !u!114 &990020011
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1807511011}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 68987dc154154c66b9260fc74f93dbf1, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::PopupExclusivo
---- !u!114 &990020012
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1193523396}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 68987dc154154c66b9260fc74f93dbf1, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::PopupExclusivo
---- !u!114 &990020013
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1621653407}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 68987dc154154c66b9260fc74f93dbf1, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::PopupExclusivo
-
