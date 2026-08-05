@@ -875,7 +875,7 @@ public class GameManager : MonoBehaviour
         oroGanado *= ObtenerMultiplicadorOroInvestigacion();
 
 
-        // Marca de Recompensa.
+        // Botín de Sangre.
         // En muerte real sí se aplica.
         // En offline recomiendo NO aplicarla.
         if (aplicarMarcaRecompensa)
@@ -1081,8 +1081,8 @@ public class GameManager : MonoBehaviour
         // Incluye Sobrecarga Heroica.
         // Incluye efectos de daño recibido como Hackeo de Sistemas.
         // No incluye autoclicker.
-        // No incluye Lluvia de Golpes porque es daño instantáneo.
-        // No incluye Marca de Recompensa porque afecta al oro.
+        // No incluye Lluvia de Hostias porque es daño instantáneo.
+        // No incluye Botín de Sangre porque afecta al oro.
 
         double dps = ObtenerDpsAutomaticoTotalActual();
 

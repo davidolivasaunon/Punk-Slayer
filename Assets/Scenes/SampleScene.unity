@@ -40086,7 +40086,7 @@ MonoBehaviour:
     esNodoEspecial: 0
   - id: h_h1_1
     nombre: Enfriamiento I
-    descripcion: "Reduce el CD de Lluvia de Golpes (\u221230s por nodo)."
+    descripcion: "Reduce el CD de Lluvia de Hostias (\u221230s por nodo)."
     icono: {fileID: 1469890157589596234, guid: fee9f5d0e6cd1fb41a6b9a68960949af, type: 3}
     categoria: 2
     prerequisitos: []
@@ -40154,7 +40154,7 @@ MonoBehaviour:
     esNodoEspecial: 0
   - id: h_h4_1
     nombre: Ventana de Marca I
-    descripcion: "+ duraci\xF3n de Marca de Recompensa."
+    descripcion: "+ duraci\xF3n de Botín de Sangre."
     icono: {fileID: 989377929208720995, guid: 9d74dbecd19196948b276d1a28dba4fa, type: 3}
     categoria: 2
     prerequisitos:
@@ -40247,7 +40247,7 @@ MonoBehaviour:
     esNodoEspecial: 1
   - id: h_h1_2
     nombre: Enfriamiento II
-    descripcion: "Reduce el CD de Lluvia de Golpes (\u221230s por nodo)."
+    descripcion: "Reduce el CD de Lluvia de Hostias (\u221230s por nodo)."
     icono: {fileID: 1469890157589596234, guid: fee9f5d0e6cd1fb41a6b9a68960949af, type: 3}
     categoria: 2
     prerequisitos:
@@ -40362,7 +40362,7 @@ MonoBehaviour:
     esNodoEspecial: 0
   - id: h_h4_2
     nombre: Ventana de Marca II
-    descripcion: "+ duraci\xF3n de Marca de Recompensa."
+    descripcion: "+ duraci\xF3n de Botín de Sangre."
     icono: {fileID: 989377929208720995, guid: 9d74dbecd19196948b276d1a28dba4fa, type: 3}
     categoria: 2
     prerequisitos:
@@ -40524,7 +40524,7 @@ MonoBehaviour:
     esNodoEspecial: 1
   - id: h_h1_3
     nombre: Enfriamiento III
-    descripcion: "Reduce el CD de Lluvia de Golpes (\u221230s por nodo)."
+    descripcion: "Reduce el CD de Lluvia de Hostias (\u221230s por nodo)."
     icono: {fileID: 1469890157589596234, guid: fee9f5d0e6cd1fb41a6b9a68960949af, type: 3}
     categoria: 2
     prerequisitos:
@@ -40662,7 +40662,7 @@ MonoBehaviour:
     esNodoEspecial: 0
   - id: h_h4_3
     nombre: Ventana de Marca III
-    descripcion: "+ duraci\xF3n de Marca de Recompensa."
+    descripcion: "+ duraci\xF3n de Botín de Sangre."
     icono: {fileID: 989377929208720995, guid: 9d74dbecd19196948b276d1a28dba4fa, type: 3}
     categoria: 2
     prerequisitos:
@@ -40824,7 +40824,7 @@ MonoBehaviour:
     esNodoEspecial: 1
   - id: h_h1_4
     nombre: Enfriamiento IV
-    descripcion: "Reduce el CD de Lluvia de Golpes (\u221230s por nodo)."
+    descripcion: "Reduce el CD de Lluvia de Hostias (\u221230s por nodo)."
     icono: {fileID: 1469890157589596234, guid: fee9f5d0e6cd1fb41a6b9a68960949af, type: 3}
     categoria: 2
     prerequisitos:
@@ -40985,7 +40985,7 @@ MonoBehaviour:
     esNodoEspecial: 0
   - id: h_h4_4
     nombre: Ventana de Marca IV
-    descripcion: "+ duraci\xF3n de Marca de Recompensa."
+    descripcion: "+ duraci\xF3n de Botín de Sangre."
     icono: {fileID: 989377929208720995, guid: 9d74dbecd19196948b276d1a28dba4fa, type: 3}
     categoria: 2
     prerequisitos:
@@ -41285,7 +41285,7 @@ MonoBehaviour:
     esNodoEspecial: 0
   - id: h_h4_5
     nombre: Ventana de Marca V
-    descripcion: "+ duraci\xF3n de Marca de Recompensa."
+    descripcion: "+ duraci\xF3n de Botín de Sangre."
     icono: {fileID: 989377929208720995, guid: 9d74dbecd19196948b276d1a28dba4fa, type: 3}
     categoria: 2
     prerequisitos:
@@ -41607,7 +41607,7 @@ MonoBehaviour:
     esNodoEspecial: 0
   - id: h_h4_6
     nombre: Ventana de Marca VI
-    descripcion: "+ duraci\xF3n de Marca de Recompensa."
+    descripcion: "+ duraci\xF3n de Botín de Sangre."
     icono: {fileID: 989377929208720995, guid: 9d74dbecd19196948b276d1a28dba4fa, type: 3}
     categoria: 2
     prerequisitos:
@@ -41975,7 +41975,7 @@ MonoBehaviour:
     esNodoEspecial: 0
   - id: h_h4_7
     nombre: Ventana de Marca VII
-    descripcion: "+ duraci\xF3n de Marca de Recompensa."
+    descripcion: "+ duraci\xF3n de Botín de Sangre."
     icono: {fileID: 989377929208720995, guid: 9d74dbecd19196948b276d1a28dba4fa, type: 3}
     categoria: 2
     prerequisitos:
@@ -42344,7 +42344,7 @@ MonoBehaviour:
     esNodoEspecial: 0
   - id: h_h4_8
     nombre: Ventana de Marca VIII
-    descripcion: "+ duraci\xF3n de Marca de Recompensa."
+    descripcion: "+ duraci\xF3n de Botín de Sangre."
     icono: {fileID: 989377929208720995, guid: 9d74dbecd19196948b276d1a28dba4fa, type: 3}
     categoria: 2
     prerequisitos:
@@ -71195,7 +71195,7 @@ MonoBehaviour:
       descripcion: "Valle nunca juega limpio si puede jugar mejor. Sus manos conocen
         atajos, trucos y el instante exacto para apretar el gatillo cuando m\xE1s
         duele. Aumenta un 5% la probabilidad de cr\xEDtico en los clicks."
-    - nombre: Marca del Corsario
+    - nombre: Punto Débil
       coste: 25000000000
       tipoMejora: 10
       valorEfecto: 2
@@ -72027,7 +72027,7 @@ MonoBehaviour:
         mano. Y cuando encuentra una fortuna, no se queda con unas pocas monedas;
         arrastra el bot\xEDn entero hasta el grupo con una sonrisa de aut\xE9ntico
         profesional. Aumenta el oro global un 50%."
-    - nombre: Marca de Recompensa
+    - nombre: Botín de Sangre
       coste: 1.25e+19
       tipoMejora: 10
       valorEfecto: 2
@@ -72038,7 +72038,7 @@ MonoBehaviour:
       descripcion: "Cuando Gabriel decide hacer una \u201Cvisita seria\u201D, no
         vuelve con migajas. Revienta escondites, levanta alijos enteros y reparte
         el bot\xEDn con esa generosidad interesada que lo hace tan \xFAtil como sospechoso.
-        Activa Marca de Recompensa"
+        Activa Botín de Sangre"
   - nombre: Celia, la Reina del Ruido
     nivel: 0
     precioBase: 22110000000000000
@@ -72608,7 +72608,7 @@ MonoBehaviour:
     exponenteCoste: 1.3
   - id: 4
     nombre: Rosario de Tormenta
-    descripcion: Reduce el tiempo de recarga de Lluvia de Golpes
+    descripcion: Reduce el tiempo de recarga de Lluvia de Hostias
     icono: {fileID: 3629514052859113016, guid: ddb8a7f9ed2e98141b656990a0e4b1d2, type: 3}
     tipoEfecto: 9
     modoEfecto: 0
@@ -72650,7 +72650,7 @@ MonoBehaviour:
     exponenteCoste: 1.22
   - id: 7
     nombre: Sello del Diezmo
-    descripcion: Reduce el tiempo de recarga de Marca de Recompensa
+    descripcion: Reduce el tiempo de recarga de Botín de Sangre
     icono: {fileID: -6773961379477829866, guid: 8d169e0bb982c684f8f1617390101330, type: 3}
     tipoEfecto: 9
     modoEfecto: 0

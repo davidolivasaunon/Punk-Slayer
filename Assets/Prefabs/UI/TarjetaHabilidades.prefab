@@ -871,7 +871,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Lluvia de Golpes
+  m_text: Lluvia de Hostias
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 857ccd7d1626a1d4bb8e2cfd3d4ed616, type: 2}
   m_sharedMaterial: {fileID: -2158749531491290320, guid: 857ccd7d1626a1d4bb8e2cfd3d4ed616, type: 2}

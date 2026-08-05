@@ -36,11 +36,11 @@ public class ActiveSkillManager : MonoBehaviour
     [Header("Debug")]
     [SerializeField] private bool desbloquearTodasParaProbar = false;
 
-    [Header("Lluvia de Golpes")]
+    [Header("Lluvia de Hostias")]
     [SerializeField] private float lluviaSegundosDps = 30f;
     [SerializeField] private float lluviaCooldown = 300f;
 
-    [Header("Golpe Crítico Garantizado")]
+    [Header("Punto Débil")]
     [SerializeField] private float golpeCriticoDuracion = 30f;
     [SerializeField] private float golpeCriticoCooldown = 240f;
 
@@ -51,7 +51,7 @@ public class ActiveSkillManager : MonoBehaviour
     [Tooltip("Cascada de Fallos: clics apilados durante el Hackeo para llegar al tope de vulnerabilidad.")]
     [SerializeField] private int hackeoClicksParaTope = 1000;
 
-    [Header("Marca de Recompensa")]
+    [Header("Botín de Sangre")]
     [SerializeField] private float marcaDuracion = 30f;
     [SerializeField] private float marcaCooldown = 240f;
     [SerializeField] private double marcaMultiplicadorOroNormal = 10.0;
@@ -243,7 +243,7 @@ public class ActiveSkillManager : MonoBehaviour
 
         gameManager.GuardarPartida();
 
-        Debug.Log("Golpe Crítico Garantizado activado.");
+        Debug.Log("Punto Débil activado.");
     }
 
     public bool DebeForzarCriticoClick()
@@ -362,7 +362,7 @@ public class ActiveSkillManager : MonoBehaviour
 
         gameManager.GuardarPartida();
 
-        Debug.Log("Marca de Recompensa activada.");
+        Debug.Log("Botín de Sangre activada.");
     }
 
     // Multiplicador de oro de la Marca YA mejorado por Investigación (Botín Ampliado,
@@ -734,16 +734,16 @@ public class ActiveSkillManager : MonoBehaviour
         switch (tipo)
         {
             case TipoHabilidadActiva.LluviaDeGolpes:
-                return "Lluvia de Golpes";
+                return "Lluvia de Hostias";
 
             case TipoHabilidadActiva.GolpeCriticoGarantizado:
-                return "Golpe Crítico Garantizado";
+                return "Punto Débil";
 
             case TipoHabilidadActiva.HackeoDeSistemas:
                 return "Hackeo de Sistemas";
 
             case TipoHabilidadActiva.MarcaDeRecompensa:
-                return "Marca de Recompensa";
+                return "Botín de Sangre";
 
             case TipoHabilidadActiva.SobrecargaHeroica:
                 return "Sobrecarga Heroica";
