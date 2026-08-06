@@ -6,10 +6,22 @@ using UnityEngine.UI;
 /// Botón circular compacto para usar una habilidad activa desde el HUD de combate
 /// (los 6 botones a la derecha del enemigo).
 ///
-/// Muestra tres estados:
-///   - LISTA:    círculo con su icono iluminado, sin quesito.
-///   - ACTIVA:   icono iluminado + quesito que se vacía mostrando el tiempo de efecto restante.
-///   - COOLDOWN: icono oscurecido + quesito que se vacía mostrando el cooldown restante.
+/// Estructura esperada (la monta Tools/Idle/Cablear marcos de habilidad):
+///   BotonHabilidadN (Button + este script, sin máscara)
+///   ├── Marco            ← anillo neón exterior, SIN recortar, tintado por estado
+///   ├── ContenedorIcono  ← círculo con Mask: recorta la imagen y el quesito
+///   │   ├── ImagenIcono  ← arte de la habilidad, en círculo dentro del marco
+///   │   └── Quesito      ← sombra radial SOLO durante el cooldown
+///   ├── Tiempo           ← contador (activa y cooldown)
+///   └── Candado          ← solo mientras está bloqueada
+///
+/// Reparto de la comunicación visual:
+///   - Marco:   su color indica el estado (bloqueada / disponible / activa / cooldown).
+///   - Icono:   iluminado siempre salvo bloqueada (oscuro). En cooldown NO se oscurece.
+///   - Quesito: SOLO en cooldown — sombra bien opaca que se vacía revelando el icono
+///              a color normal (ese contraste es lo que hace legible el progreso).
+///              Cuando la habilidad está ACTIVA no hay quesito: lo dicen el contador
+///              y el color del marco.
 ///
 /// Se refresca solo cada frame para que el quesito radial se mueva suave (no depende
 /// del refresco "lento" del ActiveSkillManager).
@@ -24,32 +36,37 @@ public class UIBotonHabilidadRadial : MonoBehaviour
     public bool ocultarSiBloqueada = false;
 
     [Header("Referencias UI")]
-    [Tooltip("Imagen con el icono de la habilidad (el círculo).")]
+    [Tooltip("Imagen con el arte de la habilidad (dentro del contenedor circular con máscara).")]
     public Image imagenIcono;
 
-    [Tooltip("Imagen del 'quesito'. Debe estar en modo Image Type = Filled, Fill Method = Radial 360.")]
+    [Tooltip("Imagen del 'quesito'. Debe estar en modo Image Type = Filled, Fill Method = Radial 360. Solo se ve durante el cooldown.")]
     public Image imagenQuesito;
 
-    [Tooltip("Opcional: brillo/halo que solo se ve cuando la habilidad está LISTA o ACTIVA.")]
-    public GameObject brillo;
+    [Tooltip("Anillo neón exterior. Se tinta según el estado (bloqueada/disponible/activa/cooldown).")]
+    public Image imagenMarco;
 
     [Tooltip("Opcional: candado que solo se ve mientras la habilidad está BLOQUEADA.")]
     public GameObject candado;
 
-    [Tooltip("Opcional: texto con los segundos restantes (cooldown o efecto).")]
+    [Tooltip("Opcional: texto con los segundos restantes (efecto activo o cooldown).")]
     public TextMeshProUGUI textoTiempo;
 
     [Header("Colores del icono")]
-    [Tooltip("Tinte del icono cuando la habilidad está DESBLOQUEADA (lista, activa o en cooldown). Se deja a color real para que el quesito de cooldown 'revele' el color al vaciarse.")]
+    [Tooltip("Tinte del icono en cualquier estado desbloqueado. En cooldown el icono NO se oscurece: lo tapa el quesito, y lo que este va revelando se ve a color normal.")]
     public Color tinteIluminado = Color.white;
-    [Tooltip("Tinte del icono cuando la habilidad está BLOQUEADA y aun así se muestra (ocultarSiBloqueada = false).")]
-    public Color tinteBloqueado = new Color(0.35f, 0.35f, 0.35f, 1f);
+    [Tooltip("Tinte del icono cuando está BLOQUEADA.")]
+    public Color tinteOscuro = new Color(0.35f, 0.35f, 0.35f, 1f);
 
-    [Header("Colores del quesito")]
-    [Tooltip("Color del quesito mientras la habilidad está ACTIVA (efecto en curso).")]
-    public Color colorQuesitoActiva = new Color(0.36f, 0.79f, 0.65f, 0.7f);  // verde esmeralda translúcido
-    [Tooltip("Color del quesito mientras la habilidad está en COOLDOWN (sombra que tapa el icono y se va vaciando).")]
-    public Color colorQuesitoCooldown = new Color(0f, 0f, 0f, 0.7f);          // sombra oscura
+    [Header("Colores del marco")]
+    [Tooltip("Tintes multiplicativos sobre el sprite (que ya es morado): 'blanco' = su morado neón natural, los grises lo van apagando. Retócalos libremente desde el Inspector.")]
+    public Color colorMarcoBloqueada = new Color(0.32f, 0.32f, 0.35f, 1f);      // mismo apagado que cooldown; manda el candado
+    public Color colorMarcoDisponible = new Color(0.62f, 0.62f, 0.68f, 1f);     // "metálico": lavanda apagado
+    public Color colorMarcoActiva = Color.white;                                // morado neón a tope
+    public Color colorMarcoCooldown = new Color(0.32f, 0.32f, 0.35f, 1f);       // apagado de verdad
+
+    [Header("Quesito")]
+    [Tooltip("Color de la sombra radial durante el cooldown. Bien opaca: el contraste con el icono a color normal es lo que hace legible el progreso.")]
+    public Color colorQuesito = new Color(0f, 0f, 0f, 0.93f);
 
     [Header("Rendimiento")]
     [Tooltip("Cada cuánto se recalcula el estado lógico (lista/activa/cd). El quesito se interpola cada frame igual.")]
@@ -64,6 +81,7 @@ public class UIBotonHabilidadRadial : MonoBehaviour
     private bool desbloqueada;
     private bool puedeUsarse;
     private bool efectoActivo;
+    private bool enCooldown;
 
     private void Awake()
     {
@@ -95,8 +113,9 @@ public class UIBotonHabilidadRadial : MonoBehaviour
         if (manager != null)
             manager.UsarHabilidad(tipoHabilidad);
 
-        // Refresco inmediato para que el quesito de cooldown aparezca al instante.
+        // Refresco inmediato para que el cambio de estado se vea al instante.
         RefrescarEstado();
+        ActualizarTiempos();
     }
 
     private void Update()
@@ -120,13 +139,13 @@ public class UIBotonHabilidadRadial : MonoBehaviour
             RefrescarEstado();
         }
 
-        // El quesito se actualiza cada frame para que el barrido sea suave.
+        // Quesito y contador se actualizan cada frame para que se muevan suaves.
         if (desbloqueada)
-            ActualizarQuesito();
+            ActualizarTiempos();
     }
 
     /// <summary>
-    /// Recalcula los flags lógicos y aplica icono / visibilidad / interactividad.
+    /// Recalcula los flags lógicos y aplica icono / marco / candado / interactividad.
     /// </summary>
     private void RefrescarEstado()
     {
@@ -146,28 +165,39 @@ public class UIBotonHabilidadRadial : MonoBehaviour
 
         puedeUsarse = desbloqueada && manager.PuedeUsarHabilidad(tipoHabilidad);
         efectoActivo = desbloqueada && manager.EstaEfectoActivo(tipoHabilidad);
+        enCooldown = desbloqueada && !efectoActivo && manager.ObtenerCooldownRestante(tipoHabilidad) > 0f;
 
-        // Icono: si está desbloqueada se ve siempre a color real (incluso en cooldown).
-        // El cooldown NO oscurece el icono; lo tapa el quesito oscuro, que al vaciarse
-        // va revelando el color real de la habilidad.
+        // Icono: oscuro solo si está bloqueada. En cooldown se queda a color normal —
+        // el oscurecimiento lo pone el quesito, y así lo que este revela al vaciarse
+        // contrasta y el progreso se lee de un vistazo.
         if (imagenIcono != null)
         {
             Sprite icono = manager.ObtenerIcono(tipoHabilidad);
             if (icono != null)
                 imagenIcono.sprite = icono;
 
-            imagenIcono.color = desbloqueada ? tinteIluminado : tinteBloqueado;
+            imagenIcono.color = desbloqueada ? tinteIluminado : tinteOscuro;
         }
 
-        // Brillo: solo cuando está lista o activa (no en cooldown).
-        if (brillo != null)
-            brillo.SetActive(desbloqueada && (efectoActivo || puedeUsarse));
+        // Marco: su color es quien comunica el estado.
+        // Prioridad: bloqueada > activa > cooldown > disponible.
+        if (imagenMarco != null)
+        {
+            if (!desbloqueada)
+                imagenMarco.color = colorMarcoBloqueada;
+            else if (efectoActivo)
+                imagenMarco.color = colorMarcoActiva;
+            else if (enCooldown)
+                imagenMarco.color = colorMarcoCooldown;
+            else
+                imagenMarco.color = colorMarcoDisponible;
+        }
 
         // Candado: solo mientras está bloqueada.
         if (candado != null)
             candado.SetActive(!desbloqueada);
 
-        // Si está bloqueada, no hay quesito ni tiempo (ActualizarQuesito no corre en ese caso).
+        // Si está bloqueada, ni quesito ni contador.
         if (!desbloqueada)
         {
             if (imagenQuesito != null && imagenQuesito.gameObject.activeSelf)
@@ -185,34 +215,31 @@ public class UIBotonHabilidadRadial : MonoBehaviour
     }
 
     /// <summary>
-    /// Ajusta el quesito radial cada frame según el tiempo restante del estado actual.
-    /// Prioridad: activa > cooldown > lista (sin quesito).
+    /// Ajusta cada frame el quesito (solo cooldown) y el contador (activa o cooldown).
     /// </summary>
-    private void ActualizarQuesito()
+    private void ActualizarTiempos()
     {
         if (imagenQuesito == null && textoTiempo == null)
             return;
 
-        float fill = 0f;
         float segundosRestantes = 0f;
-        Color color = colorQuesitoCooldown;
+        bool hayContador = false;
         bool hayQuesito = false;
+        float fill = 0f;
 
         if (efectoActivo)
         {
+            // ACTIVA: solo contador. El estado lo canta el color del marco.
             float restante = manager.ObtenerEfectoRestante(tipoHabilidad);
-            float total = manager.ObtenerEfectoTotal(tipoHabilidad);
-
-            if (restante > 0f && total > 0f)
+            if (restante > 0f)
             {
-                fill = Mathf.Clamp01(restante / total);
                 segundosRestantes = restante;
-                color = colorQuesitoActiva;
-                hayQuesito = true;
+                hayContador = true;
             }
         }
         else
         {
+            // COOLDOWN: sombra radial que se vacía + contador.
             float restante = manager.ObtenerCooldownRestante(tipoHabilidad);
             float total = manager.ObtenerCooldownTotal(tipoHabilidad);
 
@@ -220,7 +247,7 @@ public class UIBotonHabilidadRadial : MonoBehaviour
             {
                 fill = Mathf.Clamp01(restante / total);
                 segundosRestantes = restante;
-                color = colorQuesitoCooldown;
+                hayContador = true;
                 hayQuesito = true;
             }
         }
@@ -233,16 +260,16 @@ public class UIBotonHabilidadRadial : MonoBehaviour
             if (hayQuesito)
             {
                 imagenQuesito.fillAmount = fill;
-                imagenQuesito.color = color;
+                imagenQuesito.color = colorQuesito;
             }
         }
 
         if (textoTiempo != null)
         {
-            if (textoTiempo.gameObject.activeSelf != hayQuesito)
-                textoTiempo.gameObject.SetActive(hayQuesito);
+            if (textoTiempo.gameObject.activeSelf != hayContador)
+                textoTiempo.gameObject.SetActive(hayContador);
 
-            if (hayQuesito)
+            if (hayContador)
                 textoTiempo.text = FormatearTiempo(segundosRestantes);
         }
     }
