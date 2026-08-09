@@ -23,9 +23,9 @@ public class UIBandejaNuevoEquipo : MonoBehaviour
     [SerializeField] private Button botonVender;
     [SerializeField] private TextMeshProUGUI textoBotonVender;
     [Tooltip("Anclas (minX,minY,maxX,maxY) del botón Vender EN REPOSO: grande, llena el panel.")]
-    [SerializeField] private Vector4 anchorVenderReposo = new Vector4(0.06f, 0.20f, 0.94f, 0.80f);
+    [SerializeField] private Vector4 anchorVenderReposo = new Vector4(0.2f, 0.1f, 0.8f, 0.9f);
     [Tooltip("Anclas (minX,minY,maxX,maxY) del botón Vender EN SELECCIÓN: pequeño, esquina sup-dcha.")]
-    [SerializeField] private Vector4 anchorVenderSeleccion = new Vector4(0.75f, 0.6f, 0.95f, 0.9f);
+    [SerializeField] private Vector4 anchorVenderSeleccion = new Vector4(0.75f, 0.58f, 0.96f, 0.85f);
 
     [Header("Rejilla (Content del ScrollView)")]
     [SerializeField] private Transform contenedorGrid;
