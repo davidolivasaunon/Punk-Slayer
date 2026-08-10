@@ -14,6 +14,18 @@ public class PopupMejorasHeroe : MonoBehaviour
     public Transform contenedorTarjetas;
     public UITarjetaMejora prefabTarjetaMejora;
 
+    // #62: la cabecera pasa de "retrato gigante centrado" a ficha compacta:
+    // retrato pequeño a la izquierda y, a su derecha, los datos que hacen falta
+    // para decidir una compra sin cerrar el popup (el nivel, que es lo que piden
+    // las mejoras bloqueadas, y el daño que aporta el héroe ahora mismo).
+    // Los tres son opcionales: si no están cableados, la cabecera se comporta
+    // como antes.
+    [Header("Cabecera de ficha (#62)")]
+    [Tooltip("Lo que va tras la coma del nombre (\"el Machacacrestas\"). Si no está, el nombre se muestra entero.")]
+    public TextMeshProUGUI textoEpitetoHeroe;
+    public TextMeshProUGUI textoNivelHeroe;
+    public TextMeshProUGUI textoDpsHeroe;
+
     [Header("Escalado automático (#56)")]
     [Tooltip("Opcional. Explica la regla de x2/x2.5/... cada 25 niveles a partir del nivel 1000.")]
     public TextMeshProUGUI textoEscalado;
@@ -60,6 +72,7 @@ public class PopupMejorasHeroe : MonoBehaviour
 
         ActualizarTarjetasGeneradas();
         ActualizarTextoEscalado();
+        ActualizarCabeceraSiProcede();
     }
 
     public void Mostrar(GameManager manager, int indiceHeroe)
@@ -91,8 +104,7 @@ public class PopupMejorasHeroe : MonoBehaviour
 
         Heroe heroe = gameManager.listaHeroes[indiceHeroeActual];
 
-        if (textoNombreHeroe != null)
-            textoNombreHeroe.text = $"Mejoras de {heroe.nombre}";
+        ActualizarCabecera(heroe);
 
         // Enlaza la imagen del popup con la foto real del héroe mostrado.
         // Fallback: si el héroe no tiene foto, se conserva el sprite puesto a mano
@@ -139,6 +151,59 @@ public class PopupMejorasHeroe : MonoBehaviour
         ActualizarTextoEscalado();
     }
 
+    private void ActualizarCabeceraSiProcede()
+    {
+        if (gameManager == null) return;
+        if (indiceHeroeActual < 0 || indiceHeroeActual >= gameManager.listaHeroes.Count) return;
+
+        ActualizarCabecera(gameManager.listaHeroes[indiceHeroeActual]);
+    }
+
+    // #62: rellena la ficha de la cabecera. El nombre viene de los datos como
+    // "Javilin, el Machacacrestas": se parte por la primera coma para que el
+    // nombre propio pueda ir grande y el epíteto pequeño debajo, en vez de
+    // ocupar dos líneas de titular. Si no hay coma (o no hay hueco para el
+    // epíteto), se muestra el nombre entero como siempre.
+    // Nivel y DPS se refrescan solos porque cambian con el popup abierto: al
+    // comprar una mejora sube el daño, y el nivel puede subir desde la lista.
+    private void ActualizarCabecera(Heroe heroe)
+    {
+        if (heroe == null) return;
+        if (gameManager == null) return;
+
+        if (textoNombreHeroe != null)
+        {
+            int coma = heroe.nombre != null ? heroe.nombre.IndexOf(',') : -1;
+
+            if (coma >= 0 && textoEpitetoHeroe != null)
+            {
+                textoNombreHeroe.text = heroe.nombre.Substring(0, coma).Trim();
+                textoEpitetoHeroe.text = heroe.nombre.Substring(coma + 1).Trim();
+            }
+            else
+            {
+                textoNombreHeroe.text = heroe.nombre;
+                if (textoEpitetoHeroe != null)
+                    textoEpitetoHeroe.text = string.Empty;
+            }
+        }
+
+        if (textoNivelHeroe != null)
+            textoNivelHeroe.text = $"Nivel <color=#9B4DCA>{heroe.nivel}</color>";
+
+        if (textoDpsHeroe != null)
+        {
+            // Mismo criterio que la tarjeta de la lista (UIHeroe): el héroe 0 es
+            // el de clics, así que su daño se llama DPC y no DPS.
+            double daño = gameManager.ObtenerDpsIndividualReal(indiceHeroeActual);
+            string dañoTxt = gameManager.FormatearNumero(daño);
+
+            textoDpsHeroe.text = indiceHeroeActual == 0
+                ? $"DPC <color=#9B4DCA>+{dañoTxt}</color>"
+                : $"DPS <color=#9B4DCA>{dañoTxt}</color>";
+        }
+    }
+
     // #56: línea discreta (sin tarjeta propia, no es una mejora) que explica la
     // regla de escalado automático de nivel. Dos estados nada más:
     //   - Bloqueado (nivel < 1000): no revela el multiplicador, solo que existe.
@@ -177,8 +242,9 @@ public class PopupMejorasHeroe : MonoBehaviour
                 : baseEscalado.ToString("0.#");
             int proximoNivel = heroe.ObtenerProximoNivelSaltoEscalado();
 
-            // Activo: mismo morado que usa el resto de la ficha para resaltar cifras (Nivel, DPS).
-            textoEscalado.text = $"<color=#9B4DCA>Escalado de poder — nivel {proximoNivel}: x{baseTxt}</color>";
+            // Activo: blanco. El morado se confundía con las cifras de la ficha
+            // (Nivel, DPS) y esta línea no es un dato del héroe, es una regla.
+            textoEscalado.text = $"<color=#FFFFFF>Escalado de poder — nivel {proximoNivel}: x{baseTxt}</color>";
         }
     }
 
