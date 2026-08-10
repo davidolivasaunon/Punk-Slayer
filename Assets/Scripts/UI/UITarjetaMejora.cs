@@ -130,12 +130,12 @@ public class UITarjetaMejora : MonoBehaviour
 
         bool puedeComprar = gameManager.PuedeComprarMejora(indiceHeroe, indiceMejora);
 
-        string textoCoste = $"{gameManager.FormatearNumero(mejora.coste)} ₵";
+        string textoCoste = $"{gameManager.FormatearNumero(mejora.coste)} {IconosMoneda.Oro}";
 
         if (mejora.comprada)
             // Sin "✓" delante: la fuente del proyecto no tiene ese glifo y salía
             // un cuadrado. Lo mismo vale para cualquier símbolo que se añada aquí
-            // — el "₵" del coste sí existe y se ve bien.
+            // — el icono del coste no depende de la fuente, va por Sprite Asset.
             AplicarEstado(EstadoMejora.Comprada, colorTarjetaComprada, false, "Comprada");
         else if (heroe.nivel < mejora.nivelNecesario)
             // Bloqueada: el botón dice POR QUÉ (el nivel que falta), no el coste.

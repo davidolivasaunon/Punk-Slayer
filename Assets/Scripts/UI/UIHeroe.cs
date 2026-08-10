@@ -160,13 +160,13 @@ public class UIHeroe : MonoBehaviour, IPointerClickHandler
             {
                 // Modo MAX sin oro ni para 1 nivel: mostramos el coste de 1.
                 double coste1 = datosHeroe.ObtenerCosteParaNiveles(1);
-                textoCoste.text = $"{gameManager.FormatearNumero(coste1)} ₵";
+                textoCoste.text = $"{gameManager.FormatearNumero(coste1)} {IconosMoneda.Oro}";
             }
             else
             {
                 double costeTotal = gameManager.ObtenerCosteCompra(idHeroe, cantidad);
                 string sufijo = cantidad > 1 ? $" (x{cantidad})" : "";
-                textoCoste.text = $"{gameManager.FormatearNumero(costeTotal)} ₵{sufijo}";
+                textoCoste.text = $"{gameManager.FormatearNumero(costeTotal)} {IconosMoneda.Oro}{sufijo}";
             }
         }
 

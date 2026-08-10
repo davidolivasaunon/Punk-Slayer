@@ -642,7 +642,13 @@ public static class ConstructorPopupMejoras
             return;
         }
 
-        string[] etiquetas = { "Comprada", "1,2 K ₵", "1,2 K ₵", "Nivel 50" };
+        string[] etiquetas =
+        {
+            "Comprada",
+            "1,2 K " + IconosMoneda.Oro,
+            "1,2 K " + IconosMoneda.Oro,
+            "Nivel 50"
+        };
 
         for (int i = 0; i < tarjetas.Length; i++)
         {

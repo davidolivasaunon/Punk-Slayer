@@ -13,6 +13,9 @@ public class UIPanelAmuletosPrestigio : MonoBehaviour
 
     [Header("Textos")]
     [SerializeField] private TextMeshProUGUI textoEsquirlas;
+    // La preview "al purgar ganarías" ya solo vive en el popup de la Purga
+    // (UIPopupPurgaSagrada). Aquí se mantiene la referencia solo para poder
+    // apagar el objeto si sigue colgado en la escena.
     [SerializeField] private TextMeshProUGUI textoEsquirlasPorPurga;
     [SerializeField] private TextMeshProUGUI textoBloqueado;
 
@@ -22,10 +25,9 @@ public class UIPanelAmuletosPrestigio : MonoBehaviour
 
     private readonly List<UIAmuletoPrestigio> tarjetasCreadas = new List<UIAmuletoPrestigio>();
 
-    // Últimos valores pintados: el panel se repinta solo cuando alguno cambia
-    // (purga, recompensas del popup, compra/venta...), sin esperar a reabrirlo.
+    // Último valor pintado: el panel se repinta solo cuando cambia (purga,
+    // recompensas del popup, compra/venta...), sin esperar a reabrirlo.
     private long esquirlasVistas = -1;
-    private long previewPurgaVista = -1;
 
     private void Awake()
     {
@@ -39,15 +41,14 @@ public class UIPanelAmuletosPrestigio : MonoBehaviour
         ActualizarPanel();
     }
 
-    // Con el panel abierto, vigila las esquirlas (y la preview de purga, que sube
-    // sola al avanzar de piso) y repinta al vuelo. Inactivo = no corre (coste cero).
+    // Con el panel abierto, vigila las esquirlas y repinta al vuelo.
+    // Inactivo = no corre (coste cero).
     private void Update()
     {
         if (gameManager == null)
             return;
 
-        if (gameManager.ObtenerEsquirlasSagradas() != esquirlasVistas ||
-            gameManager.CalcularEsquirlasGanadasPorPurga() != previewPurgaVista)
+        if (gameManager.ObtenerEsquirlasSagradas() != esquirlasVistas)
             ActualizarPanel();
     }
 
@@ -102,13 +103,12 @@ public class UIPanelAmuletosPrestigio : MonoBehaviour
         }
 
         esquirlasVistas = gameManager.ObtenerEsquirlasSagradas();
-        previewPurgaVista = gameManager.CalcularEsquirlasGanadasPorPurga();
 
         if (textoEsquirlas != null)
-            textoEsquirlas.text = $"Esquirlas Sagradas: {esquirlasVistas}";
+            textoEsquirlas.text = $"{esquirlasVistas} {IconosMoneda.Esquirlas}";
 
-        if (textoEsquirlasPorPurga != null)
-            textoEsquirlasPorPurga.text = $"Al purgar ganarías: {previewPurgaVista}";
+        if (textoEsquirlasPorPurga != null && textoEsquirlasPorPurga.gameObject.activeSelf)
+            textoEsquirlasPorPurga.gameObject.SetActive(false);
 
         for (int i = 0; i < tarjetasCreadas.Count; i++)
         {

@@ -23,8 +23,8 @@ public class UIForja : MonoBehaviour
     [SerializeField] private UIFilaForja prefabFilaForja;
 
     [Header("Acciones")]
-    [SerializeField] private TextMeshProUGUI textoCoste;    // "Coste: 100 chatarra"
-    [SerializeField] private TextMeshProUGUI textoChatarra; // "Chatarra: 1.2K"
+    [SerializeField] private TextMeshProUGUI textoCoste;    // "Coste: 100 <icono chatarra>"
+    [SerializeField] private TextMeshProUGUI textoChatarra; // "1.2K <icono chatarra>"
     [SerializeField] private Button botonForjar;
     [SerializeField] private Button botonCerrar;
 
@@ -113,7 +113,7 @@ public class UIForja : MonoBehaviour
             long coste = ControladorReroll.Instance != null
                 ? ControladorReroll.Instance.Costo(bloqueados)
                 : RerollEquipo.Costo(bloqueados);
-            textoCoste.text = $"Coste: {coste} chatarra";
+            textoCoste.text = $"Coste: {coste} {IconosMoneda.Chatarra}";
         }
 
         if (botonForjar != null)
@@ -125,7 +125,7 @@ public class UIForja : MonoBehaviour
         {
             if (gameManager == null) gameManager = FindAnyObjectByType<GameManager>();
             if (gameManager != null)
-                textoChatarra.text = "Chatarra: " + gameManager.FormatearNumero(gameManager.ObtenerChatarra());
+                textoChatarra.text = gameManager.FormatearNumero(gameManager.ObtenerChatarra()) + " " + IconosMoneda.Chatarra;
         }
     }
 

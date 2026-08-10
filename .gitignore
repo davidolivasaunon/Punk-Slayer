@@ -54,3 +54,6 @@ Notas.md
 # Copias de recuperación que crea Unity tras un cierre forzoso
 Assets/_Recovery/
 Assets/_Recovery.meta
+
+# Permisos locales de Claude Code (rutas absolutas de esta maquina)
+.claude/settings.local.json

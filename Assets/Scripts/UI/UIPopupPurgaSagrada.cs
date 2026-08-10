@@ -92,7 +92,7 @@ public class UIPopupPurgaSagrada : MonoBehaviour
         }
 
         if (textoEsquirlasGanadas != null)
-            textoEsquirlasGanadas.text = $"Ganarás: {esquirlasGanadas} Esquirlas Sagradas";
+            textoEsquirlasGanadas.text = $"Ganarás: {esquirlasGanadas} {IconosMoneda.Esquirlas}";
 
         if (textoAviso != null)
         {

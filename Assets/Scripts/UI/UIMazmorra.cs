@@ -271,7 +271,7 @@ public class UIMazmorra : MonoBehaviour
             && controlador.TipoRecompensaDe(idMazmorra) == TipoRecompensaMazmorra.Nucleos)
         {
             long nucleos = controlador.PreviewNucleos(idMazmorra, nivelSeleccionado);
-            textoRecompensaNucleos.text = $"Recompensa: +{Fmt(nucleos)} Núcleos de Datos";
+            textoRecompensaNucleos.text = $"Recompensa: +{Fmt(nucleos)} {IconosMoneda.Nucleos}";
         }
 
         bool puede = controlador != null && controlador.PuedeJugar(idMazmorra);
@@ -408,7 +408,7 @@ public class UIMazmorra : MonoBehaviour
         if (rm.nucleosGanados > 0)
         {
             if (textoResultado != null)
-                textoResultado.text = $"Recompensa: +{Fmt(rm.nucleosGanados)} Núcleos de Datos";
+                textoResultado.text = $"Recompensa: +{Fmt(rm.nucleosGanados)} {IconosMoneda.Nucleos}";
             if (tituloRecompensa != null) tituloRecompensa.SetActive(false);
             PintarRecompensas(null, false);
             return;

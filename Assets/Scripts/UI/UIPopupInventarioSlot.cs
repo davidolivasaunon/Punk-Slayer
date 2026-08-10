@@ -370,7 +370,7 @@ public class UIPopupInventarioSlot : MonoBehaviour
     {
         if (gameManager == null) gameManager = FindAnyObjectByType<GameManager>();
         if (textoChatarra != null && gameManager != null)
-            textoChatarra.text = "Chatarra: " + gameManager.FormatearNumero(gameManager.ObtenerChatarra());
+            textoChatarra.text = gameManager.FormatearNumero(gameManager.ObtenerChatarra()) + " " + IconosMoneda.Chatarra;
     }
 
     private void Refrescar()

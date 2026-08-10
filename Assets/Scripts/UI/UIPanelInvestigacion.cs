@@ -483,7 +483,7 @@ public class UIPanelInvestigacion : MonoBehaviour
         GestorInvestigacion gestor = GestorInvestigacion.Instance;
 
         if (textoNucleos != null && gameManager != null)
-            textoNucleos.text = $"Núcleos: {gameManager.FormatearNumero(gameManager.ObtenerNucleos())}";
+            textoNucleos.text = $"{gameManager.FormatearNumero(gameManager.ObtenerNucleos())} {IconosMoneda.Nucleos}";
 
         for (int i = 0; i < tarjetas.Count; i++)
             if (tarjetas[i] != null) tarjetas[i].Actualizar();

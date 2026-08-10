@@ -92,7 +92,7 @@ public class UIAmuletoPrestigio : MonoBehaviour
             if (estaMaximo)
                 textoCoste.text = "Coste: MAX";
             else
-                textoCoste.text = $"{coste} Esq";
+                textoCoste.text = $"{coste} {IconosMoneda.Esquirlas}";
         }
 
         if (botonComprar != null)

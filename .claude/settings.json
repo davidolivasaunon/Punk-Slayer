@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -File \".claude/hooks/resumen-issues.ps1\"",
+            "timeout": 20,
+            "statusMessage": "Consultando el tablón de issues..."
+          }
+        ]
+      }
+    ]
+  }
+}

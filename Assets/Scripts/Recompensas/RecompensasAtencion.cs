@@ -162,7 +162,7 @@ public static class RecompensasAtencion
                 double cantidad = oroEnemigo * Math.Max(0, e.cantidadBase) * mult;
                 if (cantidad < 1) cantidad = 1;
                 gm.AnadirOro(cantidad);
-                return "+" + gm.FormatearNumero(cantidad) + " ₵";
+                return "+" + gm.FormatearNumero(cantidad) + " " + IconosMoneda.Oro;
             }
             case TipoRecompensaAtencion.Chatarra:
             {
@@ -171,7 +171,7 @@ public static class RecompensasAtencion
                     : e.cantidadBase + e.cantidadPorPiso * pisoMax;
                 long cantidad = ClampLong(bruta * mult);
                 gm.AnadirChatarra(cantidad);
-                return "+" + gm.FormatearNumero(cantidad) + " Chatarra";
+                return "+" + gm.FormatearNumero(cantidad) + " " + IconosMoneda.Chatarra;
             }
             case TipoRecompensaAtencion.Nucleos:
             {
@@ -181,7 +181,7 @@ public static class RecompensasAtencion
                         ControladorMazmorra.ID_NUCLEOS, NivelMazmorra(ControladorMazmorra.ID_NUCLEOS));
                 long cantidad = ClampLong(bruta * mult);
                 gm.AnadirNucleos(cantidad);
-                return "+" + gm.FormatearNumero(cantidad) + " Núcleos";
+                return "+" + gm.FormatearNumero(cantidad) + " " + IconosMoneda.Nucleos;
             }
             case TipoRecompensaAtencion.Esquirlas:
             {
@@ -193,7 +193,7 @@ public static class RecompensasAtencion
                     : e.cantidadBase + e.cantidadPorPiso * gm.ObtenerPisoMaximoHistorico();
                 long cantidad = ClampLong(bruta * mult);
                 gm.AnadirEsquirlasSagradas(cantidad);
-                return "+" + gm.FormatearNumero(cantidad) + " Esquirlas";
+                return "+" + gm.FormatearNumero(cantidad) + " " + IconosMoneda.Esquirlas;
             }
             case TipoRecompensaAtencion.Llave:
             {
@@ -255,7 +255,7 @@ public static class RecompensasAtencion
             tipoOtorgado = TipoRecompensaAtencion.Oro;
             double oro = gm.OroDeUnEnemigoPisoActual() * 30;
             gm.AnadirOro(oro < 1 ? 1 : oro);
-            return "+" + gm.FormatearNumero(oro) + " ₵";
+            return "+" + gm.FormatearNumero(oro) + " " + IconosMoneda.Oro;
         }
 
         SlotEquipo[] slots = (SlotEquipo[])Enum.GetValues(typeof(SlotEquipo));

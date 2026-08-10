@@ -1470,7 +1470,7 @@ public class GameManager : MonoBehaviour
     public void RefrescarTextoChatarra()
     {
         if (textoChatarra != null)
-            textoChatarra.text = "Chatarra: " + FormatearNumero(chatarra);
+            textoChatarra.text = FormatearNumero(chatarra) + " " + IconosMoneda.Chatarra;
     }
 
     // ─── Núcleos de Datos (moneda de Investigación) ───────────────────────────
@@ -1511,7 +1511,7 @@ public class GameManager : MonoBehaviour
     public void RefrescarTextoNucleos()
     {
         if (textoNucleos != null)
-            textoNucleos.text = "Núcleos: " + FormatearNumero(nucleosDatos);
+            textoNucleos.text = FormatearNumero(nucleosDatos) + " " + IconosMoneda.Nucleos;
     }
 
     // ─── Oro (moneda principal) ───────────────────────────────────────────────
@@ -1522,7 +1522,7 @@ public class GameManager : MonoBehaviour
         if (cantidad <= 0) return;
         oroActual += cantidad;
         if (textoOroComponente != null)
-            textoOroComponente.text = FormatearNumero(oroActual) + " ₵";
+            textoOroComponente.text = FormatearNumero(oroActual) + " " + IconosMoneda.Oro;
         MarcarGuardadoPendiente();
     }
 
@@ -2278,7 +2278,7 @@ public class GameManager : MonoBehaviour
         }
         // 1. Formateamos el oro actual
         if (textoOroComponente != null) 
-            textoOroComponente.text = FormatearNumero(oroActual) + " ₵"; // O " Créditos"
+            textoOroComponente.text = FormatearNumero(oroActual) + " " + IconosMoneda.Oro;
 
         // 2. Vida del punk (delegado en el método ligero, fuente única).
         ActualizarBarraVida();
@@ -2330,7 +2330,7 @@ public class GameManager : MonoBehaviour
         }
 
         if (textoChatarra != null)
-            textoChatarra.text = "Chatarra: " + FormatearNumero(chatarra);
+            textoChatarra.text = FormatearNumero(chatarra) + " " + IconosMoneda.Chatarra;
 
         RefrescarTextoNucleos();
 
@@ -3615,7 +3615,7 @@ public class GameManager : MonoBehaviour
 
         textoGananciasOffline.text =
             $"Mientras estabas fuera, tu banda ha conseguido:\n" +
-            $"<color=#00FFFF>{FormatearNumero(oroGanado)} ₵</color>\n\n" +
+            $"<color=#00FFFF>{FormatearNumero(oroGanado)}</color> {IconosMoneda.Oro}\n\n" +
             $"Tiempo offline: {minutosFuera:F0} min";
 
         Canvas.ForceUpdateCanvases();
