@@ -20,6 +20,36 @@ public class UIHeroe : MonoBehaviour, IPointerClickHandler
     public Color colorBloqueado = Color.red;
     public Color colorDesbloqueado = Color.green;
 
+    // #68: el héroe que aún no has comprado se apaga entero para que la lista
+    // diga de un vistazo qué tienes y qué te falta.
+    //
+    // Ojo con qué se apaga: el botón de precio queda FUERA a propósito. Un héroe
+    // sin comprar que además te puedes permitir es el caso más importante de la
+    // pantalla, y si apagásemos la tarjeta entera el botón se apagaría con ella.
+    // Así el marco se calla pero el botón sigue gritando "cómprame".
+    //
+    // El "siguiente héroe" no se distingue por 'desbloqueado' sino por nivel 0:
+    // GameManager.ComprobarDesbloqueos ya lo pone visible en cuanto el anterior
+    // llega a nivel 1, así que desbloqueado significa "sale en la lista", no
+    // "es tuyo".
+    [Header("Apagado del héroe sin comprar (#68)")]
+    [Tooltip("Marco exterior de la tarjeta. Si se deja vacío se busca por nombre (MarcoTarjeta).")]
+    public Image marcoTarjeta;
+    [Tooltip("Relleno de la tarjeta. Si se deja vacío se busca por nombre (FondoTarjeta).")]
+    public Image fondoTarjeta;
+
+    [Tooltip("Tinte cuando el héroe ya es tuyo (nivel > 0). Blanco = tal cual está el arte.")]
+    public Color tinteHeroeComprado = Color.white;
+    [Tooltip("Tinte del marco y el fondo cuando el héroe todavía no se ha comprado (nivel 0).")]
+    public Color tinteHeroeSinComprar = new Color(0.45f, 0.44f, 0.52f);
+
+    // La foto se apaga MENOS que el chrome, y es a propósito: el héroe que aún
+    // no tienes es el escaparate, es lo que te hace querer ahorrar para él.
+    // Apagar el marco dice "no es tuyo"; apagar el retrato además esconde
+    // justo lo que te lo quiere vender.
+    [Tooltip("Tinte de la foto del héroe sin comprar. Más claro que el del marco a propósito: el arte tiene que seguir viéndose.")]
+    public Color tinteFotoSinComprar = new Color(0.75f, 0.74f, 0.78f);
+
     [Header("Botón de precio (sprites según si se puede comprar)")]
     [Tooltip("Image del botón de precio. Si se deja vacío, se usa la Image del propio BotonSubirNivel.")]
     public Image imagenBotonPrecio;
@@ -154,6 +184,8 @@ public class UIHeroe : MonoBehaviour, IPointerClickHandler
         if (bordeFotoHeroe != null)
             bordeFotoHeroe.color = datosHeroe.nivel > 0 ? colorDesbloqueado : colorBloqueado;
 
+        AplicarApagadoSinComprar(datosHeroe.nivel > 0);
+
         bool puedeComprar = gameManager.PuedeComprarHeroe(idHeroe);
 
         // Sprite del botón de precio según si se puede comprar.
@@ -168,6 +200,46 @@ public class UIHeroe : MonoBehaviour, IPointerClickHandler
             botonSubirNivel.interactable = !bloquearBotonSinOro || puedeComprar;
 
         ActualizarBotonesMejoras();
+    }
+
+    // #68: apaga (o enciende) marco, fondo y foto. El botón de precio NO entra
+    // aquí: se sigue pintando solo con spritePrecioComprable/NoComprable.
+    private void AplicarApagadoSinComprar(bool comprado)
+    {
+        Color tinteChrome = comprado ? tinteHeroeComprado : tinteHeroeSinComprar;
+        Color tinteFoto = comprado ? tinteHeroeComprado : tinteFotoSinComprar;
+
+        ResolverReferenciasApagado();
+
+        if (marcoTarjeta != null) marcoTarjeta.color = tinteChrome;
+        if (fondoTarjeta != null) fondoTarjeta.color = tinteChrome;
+        if (fotoHeroe != null) fotoHeroe.color = tinteFoto;
+    }
+
+    // Las dos referencias nuevas se pueden arrastrar en el inspector, pero si
+    // están vacías se buscan por nombre una sola vez. Es una red de seguridad:
+    // al reconstruir el prefab es fácil dejarlas sin cablear y el apagado
+    // dejaría de verse sin dar ningún error.
+    private bool referenciasApagadoResueltas;
+
+    private void ResolverReferenciasApagado()
+    {
+        if (referenciasApagadoResueltas) return;
+        referenciasApagadoResueltas = true;
+
+        if (marcoTarjeta == null) marcoTarjeta = BuscarImagenHija("MarcoTarjeta");
+        if (fondoTarjeta == null) fondoTarjeta = BuscarImagenHija("FondoTarjeta");
+    }
+
+    private Image BuscarImagenHija(string nombre)
+    {
+        foreach (Image img in GetComponentsInChildren<Image>(true))
+        {
+            if (img.gameObject.name == nombre)
+                return img;
+        }
+
+        return null;
     }
 
     private void CrearBotonesMejoras()
